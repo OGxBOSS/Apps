@@ -1078,6 +1078,8 @@ body.ifon{overflow:hidden}
 
 .ifmusb{position:absolute;top:76px;left:8px;z-index:3;height:26px;width:56px;padding:0;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(16,18,14,.78);color:#8d8a7c;font:800 10px system-ui,sans-serif;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.ifmusb.on{color:#e8e2c4;border-color:rgba(220,220,210,.5)}
 #ov .b.ifgv{background:#3a1512;border-color:#7a2a22;color:#ffb4a8}
+.ifclk{position:absolute;top:9px;right:10px;z-index:3;font:800 15px/1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(180deg,#fffbe8,#ffe79a);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.9));pointer-events:none}
+.ifpls{right:62px!important}
 /* ===== Lovecraft: the launcher ===== */
 .lcw{--ink:#0b1112;--ink2:#132022;--edge:#25393b;--bone:#e9e4d6;--dim:#8ea3a0;--soon:#e5202e;--tea:#5fb3a4;
  position:fixed;inset:0;z-index:99980;background:radial-gradient(120% 70% at 50% -10%,#173033 0%,var(--ink) 55%,#060909 100%);color:var(--bone);display:flex;flex-direction:column;overflow:hidden;
@@ -1193,14 +1195,17 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.10.0</div>
+<div id="ver">v0.11.1</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.10.0";
+const LCVER="0.11.1";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
+// FULL RESET (Nov 2026): every game, coin, cosmetic and saved setting on this phone goes. Only who you are signed in as stays.
+const LC_RESET='z1';(()=>{try{if(localStorage.getItem('lovecraft.reset')===LC_RESET)return;const keep=new Set(['lovecraft.prof','lovecraft.host','lovecraft.reset','doortracker.v1']),ks=[];
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('lovecraft.')||k.startsWith('doortracker.dw'))&&!keep.has(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));localStorage.setItem('lovecraft.reset',LC_RESET)}catch(e){}})();
 // Inside Street Sheet's Games panel: SSH is Street Sheet's side of the bridge (same site, so the two pages can talk directly)
 let SSH=null;try{if(window.parent!==window&&window.parent.SSH)SSH=window.parent.SSH}catch(e){SSH=null}
 window.LC_EMB=!!SSH;
@@ -4979,7 +4984,8 @@ function creature(G,M,cl,zi){const z=M.hz[zi],C=CLS[cl];let x=z.x+.5,y=z.y+.5;fo
 // how hot a spot is right now: 0 clean, 3 deadly. A fallout storm spreads a zone for a while
 function radAt(G,M,x,y){if(!M.rad)return 0;const i=Math.floor(y)*W+Math.floor(x);let lv=i>=0&&i<N?M.rad[i]:0;const s=G.zst;if(s&&s.t>G.tick){const z=M.hz[s.z];if(hyp(x-z.x-.5,y-z.y-.5)<z.r+4)lv=Math.min(3,Math.max(1,lv+1))}return lv}
 // day and night: by day zombie dogs hunt and husks stand turned to stone; at night dogs sleep and husks wake, roam and merge into hordes
-const CYC=3600,DAYT=2400,isNight=T=>T%CYC>=DAYT;
+// the day: 3600 ticks, dawn at 0, nightfall at 2400. Wars begin at noon, halfway through the day
+const CYC=3600,DAYT=2400,DOFF=1200,tod=T=>(T+DOFF)%CYC,isNight=T=>tod(T)>=DAYT;
 const nukeCost=P=>P&&P.core?NUKE.core:NUKE.cost;
 const ev=(G,e)=>{e.t=G.tick;e.n=++G.en;G.ev.push(e);if(G.ev.length>320)G.ev.splice(0,G.ev.length-320)};
 let UM=null,UMG=null;
@@ -5274,8 +5280,8 @@ function step(G,M){setSize(M.W);G.tick++;G.sh=[];G.bx=[];const T=G.tick;UM=new M
 // creatures: they roam their zone, and charge any soldier they see or smell. The pack joins in. They give up far from home
 function zstep(G,M,B){const T=G.tick,night=isNight(T);
  // dusk: more husks crawl out of the hot zones
- if(T%CYC===DAYT&&M.hz){let n=0;for(const u of G.u)if(u.k==='z'&&u.cl==='husk'&&u.hp>0)n+=u.sz||1;M.hz.forEach((z,zi)=>{if(n<16){creature(G,M,'husk',zi);creature(G,M,'husk',zi);n+=2}});ev(G,{k:'dusk'})}
- if(T%CYC===0&&T)ev(G,{k:'dawn'});
+ if(tod(T)===DAYT&&M.hz){let n=0;for(const u of G.u)if(u.k==='z'&&u.cl==='husk'&&u.hp>0)n+=u.sz||1;M.hz.forEach((z,zi)=>{if(n<16){creature(G,M,'husk',zi);creature(G,M,'husk',zi);n+=2}});ev(G,{k:'dusk'})}
+ if(tod(T)===0&&T)ev(G,{k:'dawn'});
  const ok=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return false;if(!acc(G,M,Math.floor(y)*W+Math.floor(x)))return false;const v=tt(G,M,Math.floor(y)*W+Math.floor(x));return v!==BLD&&!hqAt(G,Math.floor(x),Math.floor(y))};
  const go=(u,gx,gy,sp,stop)=>{const ti=tt(G,M,Math.floor(u.y)*W+Math.floor(u.x));sp*=ti===FOR?.8:ti===WAT?.35:ti===MUD?.8:1;const dx=gx-u.x,dy=gy-u.y,d=hyp(dx,dy);if(d<=.05)return d;
   const st=Math.min(sp,Math.max(0,d-(stop||0))),nx=u.x+dx/d*st,ny=u.y+dy/d*st;if(ok(nx,ny)){u.x=nx;u.y=ny}else if(ok(nx,u.y)){u.x=nx}else if(ok(u.x,ny)){u.y=ny}else u.wt=0;return d};
@@ -5516,7 +5522,7 @@ function simTo(G,M,meta,cmds,T,onTick){setSize(M.W);let i=G.ci|0;
  for(let g=0;g<400000;g++){const nt=tsOf(G,G.tick+1);if(nt>T)break;while(i<cmds.length&&cmds[i].ts<=nt){try{apply(G,M,cmds[i])}catch(e){}i++}if(G.over){G.ci=i;break}step(G,M);if(onTick)onTick(G)}
  G.ci=i;return G}
 
-return{GV:1,TRK,ACT,acc,accU,door,SDIR,AMB_T,ambRange,haveIt,get W(){return W},get H(){return H},get N(){return N},setSize,mapFor,MAP0,MAPSTEP,RKN,RKX,PASS,BLDS,PARA,PARTS,SALV_T,RATE,onHill,towerAt,inHole,done,formation,RV,smk,los,tallOf,sweepOf,SMOKE_R,SMOKE_T,JUMP_R,JUMP_T,CYC,DAYT,isNight,COIN,WAGER,wOk,radAt,nukeCost,ENG,BASE,SPEEDS,SLOTS,FLD,CROP,DIRT,ROAD,FOR,WAT,BRG,BLD,RUB,STP,MUD,PAD,TN,CLS,WPN,MECHS,CH,AB,ITEMS,BUY,NUKE,REQ,CAP,COL,
+return{GV:1,tod,TRK,ACT,acc,accU,door,SDIR,AMB_T,ambRange,haveIt,get W(){return W},get H(){return H},get N(){return N},setSize,mapFor,MAP0,MAPSTEP,RKN,RKX,PASS,BLDS,PARA,PARTS,SALV_T,RATE,onHill,towerAt,inHole,done,formation,RV,smk,los,tallOf,sweepOf,SMOKE_R,SMOKE_T,JUMP_R,JUMP_T,CYC,DAYT,isNight,COIN,WAGER,wOk,radAt,nukeCost,ENG,BASE,SPEEDS,SLOTS,FLD,CROP,DIRT,ROAD,FOR,WAT,BRG,BLD,RUB,STP,MUD,PAD,TN,CLS,WPN,MECHS,CH,AB,ITEMS,BUY,NUKE,REQ,CAP,COL,
  gen,fresh,step,apply,simTo,tsOf,tickAt,tt,path,unit,alive,team,hostile,seen,sightOf,hyp,noise,hsh,covOf,armorF,mul}})();
 
 // ===== Iron Fall: the screen =====
@@ -6146,7 +6152,7 @@ function fxDraw(z,sx,sy,now){const pn=performance.now();
   else{g.fillStyle='rgba(140,128,105,'+(.45*(1-p))+')';g.beginPath();g.arc(X,Y,z*(.08+p*.2),0,7);g.fill()}}}
 // weather: drifting fog banks, falling leaves, a cold grey light over everything
 const LEAVES=[];for(let i=0;i<50;i++)LEAVES.push({x:Math.random(),y:Math.random(),s:Math.random(),c:['#7a5a2e','#8c4a22','#6b6236','#a35d2a'][i%4]});
-function darkness(){if(!G)return 0;const T=G.tick%E.CYC,F=150;if(T<F)return 1-T/F;if(T<E.DAYT-F)return 0;if(T<E.DAYT)return (T-(E.DAYT-F))/F;if(T<E.CYC-F)return 1;return 1-(T-(E.CYC-F))/F}
+function darkness(){if(!G)return 0;const T=E.tod?E.tod(G.tick):G.tick%E.CYC,F=150;if(T<F)return 1-T/F;if(T<E.DAYT-F)return 0;if(T<E.DAYT)return (T-(E.DAYT-F))/F;if(T<E.CYC-F)return 1;return 1-(T-(E.CYC-F))/F}
 function weather(cw,ch,now,z){const t=now/1000,dk=DBG.day?0:darkness(),lf=Math.max(.12,Math.min(1,((z||40)-8)/40));
  // gloomy daylight, a cold blue night
  g.fillStyle='rgba(70,80,90,.08)';g.fillRect(0,0,cw,ch);if(dk>0){if(G25())nightLight(cw,ch,dk,z||view.z);else{g.fillStyle='rgba(8,14,38,'+(dk*.55).toFixed(3)+')';g.fillRect(0,0,cw,ch)}}
@@ -6863,27 +6869,36 @@ function gvConfetti(){const t=performance.now();for(let k=0;k<70;k++)CONF.push({
 function confDraw(cw,ch,now){if(!CONF.length)return;const pn=performance.now();g.save();g.lineCap='round';for(let i=CONF.length-1;i>=0;i--){const p=CONF[i],dt=(pn-p.t)/1000,y=(p.y+p.vy*dt)*ch;if(y>ch+30){CONF.splice(i,1);continue}const x=(p.x+p.vx*dt)*cw+Math.sin(dt*p.sp+p.ph)*14,s=p.s,fl=Math.cos(dt*p.sp*1.7+p.ph);
   g.save();g.translate(x,y);g.rotate(Math.sin(dt*p.sp+p.ph)*.35);g.strokeStyle='#8f8a7c';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-s*.5);g.lineTo(0,s*.7);g.stroke();g.fillStyle='#fbfaf5';g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1;g.beginPath();g.rect(0,-s*.5,s*.95*(.35+.65*Math.abs(fl)),s*.6);g.fill();g.stroke();g.restore()}g.restore();dirty=1}
 function giveUpAsk(btn){if(btn.dataset.sure){post({k:'gv'});sfx('ord');close();toast0('You gave up this war');setTimeout(()=>{try{shut();window.LC&&LC.show()}catch(e){}},1400);return}btn.dataset.sure='1';btn.textContent='Tap again to give up for good';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent='Give up this war'}},4000)}
-// ---------- music: a low, uneasy drone made on the phone itself. Slow detuned hums, wind, and now and then a far-off note ----------
-let MUS=null,MUSON=true;try{MUSON=localStorage.getItem(LK+'.mus')!=='0'}catch(e){}
-function musicStart(){if(!MUSON||MUS||!on)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,out=AC.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.5,t+6);out.connect(AC.destination);const nodes=[];
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;lp.Q.value=2;lp.connect(out);const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.045;lg.gain.value=170;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();nodes.push(lfo);
-  for(const [f,ty,v] of [[41.2,'sawtooth',.11],[41.55,'sawtooth',.1],[61.7,'sine',.13],[82.9,'triangle',.05],[58.3,'sine',.07]]){const o=AC.createOscillator(),gn=AC.createGain();o.type=ty;o.frequency.value=f;gn.gain.value=v;o.connect(gn);gn.connect(lp);o.start();nodes.push(o);const w=AC.createOscillator(),wg=AC.createGain();w.frequency.value=.03+Math.random()*.06;wg.gain.value=v*.6;w.connect(wg);wg.connect(gn.gain);w.start();nodes.push(w)}
-  // wind: filtered noise that swells and dies
-  const nb=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),d=nb.getChannelData(0);let last=0;for(let i=0;i<d.length;i++){last=(last+(Math.random()*2-1)*.04)*.985;d[i]=last*6}const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=.7;const ng=AC.createGain();ng.gain.value=.05;ns.connect(bp);bp.connect(ng);ng.connect(out);ns.start();nodes.push(ns);
-  const wl=AC.createOscillator(),wlg=AC.createGain();wl.frequency.value=.07;wlg.gain.value=.045;wl.connect(wlg);wlg.connect(ng.gain);wl.start();nodes.push(wl);
-  // far-off notes from a dark scale, each with a long echo-like tail
-  const sc=[220,233.1,261.6,311.1,329.6,415.3,466.2],note=()=>{if(!MUS)return;try{const n=AC.currentTime,f=sc[Math.floor(Math.random()*sc.length)]*(Math.random()<.3?.5:1),o=AC.createOscillator(),o2=AC.createOscillator(),gn=AC.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*1.006;gn.gain.setValueAtTime(0,n);gn.gain.linearRampToValueAtTime(.035,n+2.5);gn.gain.exponentialRampToValueAtTime(.0004,n+9);o.connect(gn);o2.connect(gn);gn.connect(out);o.start(n);o2.start(n);o.stop(n+9.2);o2.stop(n+9.2)}catch(e){}MUS.nt=setTimeout(note,6000+Math.random()*11000)};
-  MUS={out,nodes,nt:0};MUS.nt=setTimeout(note,5000)}catch(e){MUS=null}}
-function musicStop(){if(!MUS)return;const m=MUS;MUS=null;clearTimeout(m.nt);try{const t=AC.currentTime;m.out.gain.cancelScheduledValues(t);m.out.gain.setValueAtTime(m.out.gain.value,t);m.out.gain.linearRampToValueAtTime(0,t+.8);setTimeout(()=>{for(const n of m.nodes)try{n.stop()}catch(e){}try{m.out.disconnect()}catch(e){}},1000)}catch(e){}}
+// ---------- music: one song, very quiet, on a loop forever. Two players take turns so the end fades into the start with no gap ----------
+let MUS=null,MUSON=true,MUSURL='';try{MUSON=localStorage.getItem(LK+'.mus')!=='0'}catch(e){}
+const MUSVOL=.12,MUSX=4;
+// the song is its own file, music.m4a, sitting next to Lovecraft's index.html (inside Street Sheet the page lives one folder over)
+function musURL(){if(MUSURL)return MUSURL;try{const b=new URL(document.baseURI);MUSURL=new URL(window.LC_EMB&&!/\/lovecraft\/[^/]*$/.test(b.pathname)?'../lovecraft/music.m4a':'music.m4a',b).href}catch(e){MUSURL='music.m4a'}return MUSURL}
+function musicStart(){if(!MUSON||MUS||!on)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const url=musURL();if(!url)return;
+  const out=AC.createGain(),t=AC.currentTime;out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(MUSVOL,t+3);out.connect(AC.destination);
+  const mk=()=>{const a=new Audio();a.src=url;a.preload='auto';a.playsInline=true;a.setAttribute('playsinline','');const s=AC.createMediaElementSource(a),gn=AC.createGain();gn.gain.value=0;s.connect(gn);gn.connect(out);return{a,gn}};
+  const P_=[mk(),mk()];let cur=0;const fade=(p,v,d)=>{const n=AC.currentTime;p.gn.gain.cancelScheduledValues(n);p.gn.gain.setValueAtTime(p.gn.gain.value,n);p.gn.gain.linearRampToValueAtTime(v,n+d)};
+  const begin=i=>{const p=P_[i];try{p.a.currentTime=0}catch(e){}p.a.play().catch(()=>{});fade(p,1,i===cur&&!MUS.started?.05:MUSX)};
+  MUS={out,P:P_,iv:0,started:false};begin(0);MUS.started=true;
+  MUS.iv=setInterval(()=>{if(!MUS)return;const p=P_[cur],d=p.a.duration;if(!d||!isFinite(d)||p.a.paused)return;if(d-p.a.currentTime<=MUSX){const nx=1-cur;fade(p,0,MUSX);begin(nx);const old=p;setTimeout(()=>{try{old.a.pause()}catch(e){}},(MUSX+.5)*1000);cur=nx}},200)}catch(e){MUS=null}}
+function musicStop(){if(!MUS)return;const m=MUS;MUS=null;clearInterval(m.iv);try{const t=AC.currentTime;m.out.gain.cancelScheduledValues(t);m.out.gain.setValueAtTime(m.out.gain.value,t);m.out.gain.linearRampToValueAtTime(0,t+.8);setTimeout(()=>{for(const p of m.P)try{p.a.pause();p.a.removeAttribute('src');p.a.load()}catch(e){}try{m.out.disconnect()}catch(e){}},1000)}catch(e){}}
 function musicTap(){MUSON=!MUSON;try{localStorage.setItem(LK+'.mus',MUSON?'1':'0')}catch(e){}if(MUSON)musicStart();else musicStop();const b=el&&el.querySelector('.ifmusb');if(b){b.classList.toggle('on',MUSON);b.setAttribute('aria-pressed',MUSON?'true':'false')}toast0(MUSON?'Music on':'Music off')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop();else if(on)musicStart()});
+
+// ---------- the clock: 24-hour time in the top right, its colour following the sky. Dawn is 04:00, noon is the middle of the day, nightfall 20:00 ----------
+const CLKC=[[0,'#3c4a7a','#8fa0d8'],[2,'#ffb08a','#ff7a8a'],[5,'#ffe7a8','#ffc46b'],[8,'#fff6d8','#ffe08a'],[12,'#fffbe8','#ffe79a'],[16,'#ffe2a0','#ffb35c'],[19,'#ff9a5a','#d45a7a'],[20.5,'#a98ad8','#5b6ac8'],[22,'#9fb4ff','#4d5fa8'],[24,'#3c4a7a','#8fa0d8']];
+let clkS='';
+function clockTick(){const c=el&&el.querySelector('.ifclk');if(!c)return;if(!G||!E.tod){c.hidden=true;return}c.hidden=false;
+ const tt=E.tod(G.tick),h=(4+tt/150)%24,hh=Math.floor(h),mm=Math.floor((h-hh)*60),txt=String(hh).padStart(2,'0')+String(mm).padStart(2,'0');
+ const hs=(h+20)%24;let i=0;while(i<CLKC.length-2&&CLKC[i+1][0]<=hs)i++;const A=CLKC[i],B=CLKC[i+1],f=(hs-A[0])/(B[0]-A[0]),mix=(a,b)=>{const p=x=>[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)),q=p(a),r=p(b);return'rgb('+q.map((v,k)=>Math.round(v+(r[k]-v)*f)).join(',')+')'};
+ const key=txt+'|'+Math.round(f*20)+'|'+i;if(key===clkS)return;clkS=key;c.textContent=txt;c.style.backgroundImage='linear-gradient(180deg,'+mix(A[1],B[1])+','+mix(A[2],B[2])+')'}
 
 // ---------- screen chrome ----------
 const q=s=>el.querySelector(s);
 const sup=n=>Math.floor(n).toLocaleString();
 function build(){el=h('div',{class:'ifw',hidden:true},
  h('div',{class:'iftop'},h('button',{class:'ifbk',type:'button','aria-label':'Back to Lovecraft',onclick:()=>{shut();window.LC&&LC.show()}},'‹'),h('div',{class:'ifttl'},'IRON FALL'),h('div',{class:'ifsup'},'⛁ ',h('b',{},'0')),h('button',{class:'ifcoin',type:'button','aria-label':'Coins this war',onclick:coinInfo},'🪙 ',h('b',{},'0')),h('button',{class:'ifspd',type:'button',onclick:speedSheet},'1×')),
- h('div',{class:'ifstage'},h('canvas',{class:'ifcv'}),h('div',{class:'ifflash'}),h('button',{class:'ifmusb'+(MUSON?' on':''),type:'button','aria-label':'Music','aria-pressed':MUSON?'true':'false',onclick:()=>musicTap()},'♪ Music'),h('button',{class:'ifgridb'+(GRID?' on':''),type:'button','aria-label':'Grid lines',onclick:()=>{gridTap();sfx('ord')}},'Grid'),h('button',{class:'ifgfx',type:'button','aria-label':'Graphics: '+GFXN[GFX]+'. Tap to switch',onclick:()=>{gfxCycle();sfx('ord')}},GFXN[GFX]),h('div',{class:'ifpls'}),h('button',{class:'ifgearb',type:'button','aria-label':'Gear',onclick:()=>gear()},'🎒',h('i',{hidden:true})),h('button',{class:'ifrb',type:'button',hidden:true,'aria-label':'Report',onclick:()=>report()},h('span',{},'📋'),h('small',{},'Report'),h('i',{hidden:true})),h('button',{class:'ifab',type:'button',hidden:true,'aria-label':'Auto',onclick:()=>autoTap()},h('b',{},'AUTO'),h('small',{},'Off')),h('button',{class:'ifsob',type:'button',hidden:true,onclick:()=>standingSheet()},h('small',{},'Standing orders'),h('b',{},'Balanced')),h('div',{class:'ifrpb',hidden:true}),h('div',{class:'ifcatch',hidden:true},'Catching up on the war…'),h('div',{class:'iflob',hidden:true})),
+ h('div',{class:'ifstage'},h('canvas',{class:'ifcv'}),h('div',{class:'ifflash'}),h('b',{class:'ifclk','aria-label':'Time of day',hidden:true}),h('button',{class:'ifmusb'+(MUSON?' on':''),type:'button','aria-label':'Music','aria-pressed':MUSON?'true':'false',onclick:()=>musicTap()},'♪ Music'),h('button',{class:'ifgridb'+(GRID?' on':''),type:'button','aria-label':'Grid lines',onclick:()=>{gridTap();sfx('ord')}},'Grid'),h('button',{class:'ifgfx',type:'button','aria-label':'Graphics: '+GFXN[GFX]+'. Tap to switch',onclick:()=>{gfxCycle();sfx('ord')}},GFXN[GFX]),h('div',{class:'ifpls'}),h('button',{class:'ifgearb',type:'button','aria-label':'Gear',onclick:()=>gear()},'🎒',h('i',{hidden:true})),h('button',{class:'ifrb',type:'button',hidden:true,'aria-label':'Report',onclick:()=>report()},h('span',{},'📋'),h('small',{},'Report'),h('i',{hidden:true})),h('button',{class:'ifab',type:'button',hidden:true,'aria-label':'Auto',onclick:()=>autoTap()},h('b',{},'AUTO'),h('small',{},'Off')),h('button',{class:'ifsob',type:'button',hidden:true,onclick:()=>standingSheet()},h('small',{},'Standing orders'),h('b',{},'Balanced')),h('div',{class:'ifrpb',hidden:true}),h('div',{class:'ifcatch',hidden:true},'Catching up on the war…'),h('div',{class:'iflob',hidden:true})),
  h('div',{class:'ifbot'},h('div',{class:'ifsel',hidden:true}),h('button',{class:'iftk',type:'button',onclick:()=>{if(tkEv&&(tkEv.k==='wg'||tkEv.k==='wc'))wagers();else if(tkEv&&evWhere(tkEv))sfx('sel');else intel()}},'Hold to draw a circle around your troops'),
   h('div',{class:'ifbtns'},h('button',{class:'b ifhq',type:'button',onclick:hqSheet},'Bunker',h('i',{class:'ifdot',hidden:true})),h('button',{class:'b',type:'button',onclick:squads},'Squads'),h('button',{class:'b',type:'button',onclick:intel},'Intel'),h('button',{class:'b',type:'button',onclick:howTo},'How to play'),h('button',{class:'b ifx',type:'button','aria-label':'Close',onclick:()=>{shut();window.LC&&LC.show()}},'✕'))));
  document.body.append(el);cv=q('.ifcv');g=cv.getContext('2d');bindInput()}
@@ -7235,7 +7250,7 @@ function howTo(){const st=(title,frames)=>{const c=h('canvas',{class:'ifill','da
 let saveT=0;
 // geiger counter: crackles while any of your soldiers stand on hot ground
 let gk=0;function geiger(){if(!G||!on||C.mute)return;const t=performance.now();if(t<gk)return;const n=G.u.filter(u=>u.o===me()&&u.k==='s'&&u.rad===G.tick&&E.alive(u)).length;if(!n){gk=t+400;return}sfx('tick');gk=t+30+Math.random()*(n>3?90:260)}
-function loop(){raf=0;if(!on)return;try{FE=Math.round(95+darkness()*55)}catch(e){}try{geiger()}catch(e){}try{ledger()}catch(e){}if(RP){try{replayStep()}catch(e){console.error(e);replayEnd()}try{const G0=G;G=RP.G;try{draw(Date.now()+off)}finally{G=G0}}catch(e){console.error(e)}raf=requestAnimationFrame(loop);return}try{advance(busy?40:12)}catch(e){console.error(e)}try{scanMiss()}catch(e){}q('.ifcatch').hidden=!busy;
+function loop(){raf=0;if(!on)return;try{clockTick()}catch(e){}try{FE=Math.round(95+darkness()*55)}catch(e){}try{geiger()}catch(e){}try{ledger()}catch(e){}if(RP){try{replayStep()}catch(e){console.error(e);replayEnd()}try{const G0=G;G=RP.G;try{draw(Date.now()+off)}finally{G=G0}}catch(e){console.error(e)}raf=requestAnimationFrame(loop);return}try{advance(busy?40:12)}catch(e){console.error(e)}try{scanMiss()}catch(e){}q('.ifcatch').hidden=!busy;
  try{draw(Date.now()+off)}catch(e){console.error(e)}if(Date.now()-saveT>60000){saveT=Date.now();saveSnap();saveExp()}raf=requestAnimationFrame(loop)}
 async function show(noList){if(!el)build();el.hidden=false;on=true;document.body.classList.add('ifon');closeBubble();
  if(!M){const L=q('.iflob');L.hidden=false;L.replaceChildren(h('div',{class:'iflc'},h('p',{},'Loading the war…')))}
@@ -7250,7 +7265,7 @@ function shut(){try{musicStop()}catch(e){}try{ledger(1)}catch(e){}markAway();on=
 async function badge(){try{if(!rid){await loadRound();if(!rid)return 0}
  if(!G)return 0;const T=now()-LAG;let n=0;for(let k=0;k<200000&&E.tsOf(G,G.tick+1)<=T&&!G.over;k++){E.simTo(G,M,meta,cmds,E.tsOf(G,G.tick+1));scanTick();repTick(false);if(k%500===499)await new Promise(r=>setTimeout(r,0))}
  try{ledger(1)}catch(e){}const s=(C.seen&&C.seen[rid])||0;if(!G.pl[me()])return 0;for(const x of wAsk())n++;for(const e of G.ev)if(e.k==='fight'&&e.o===me()&&e.t>s)n++;saveSnap();return n}catch(e){return 0}}
-return{open:show,close:shut,badge,SKINS,skinChanged:()=>{if(G&&P())post({k:'sk',sk:LC.skins()})},peek:()=>({G,M,meta,cmds,view,sel,rid,explored,C,AL}),_gfx:{conf:()=>gvConfetti(),mus:()=>!!MUS,dbg:DBG,gusts:()=>GUSTS.map(q=>q.L.length),E:()=>E,scan:ff=>scanBanner(ff),boom:(x,y,r)=>boom(x,y,r,performance.now(),r>=1.2),dec:d=>{d.s=d.s||Math.floor(Math.random()*1e6);decAdd(d)},gibs:d=>{d.s=d.s||7;gibs(d,performance.now())},fire:(x,y)=>fireAt(x,y,.8,20000),n:()=>[DEC.length,PEND.length,P2.length,FIRES.length],list:()=>DEC.slice(-40).map(d=>[d.k,+d.x.toFixed(1),+d.y.toFixed(1),d.g||0])},_dbl:(x,y)=>dbl(x,y),_hqDraw:(c,skid)=>{const g0=g,G0=G;g=c.getContext('2d');G={pl:{x:{sk:{h:skid}}},tick:0};try{const z=Math.min(c.width,c.height)/3.6;hqDraw({id:'x',hx:1,hy:1,col:'#4a90d9',hq:1,hp:1,hpm:1,i:0,nk:0},z,x=>c.width/2+(x-1.5)*z,y=>c.height/2+(y-1.5)*z+z*.15,performance.now(),1)}finally{g=g0;G=G0}},_zDraw:(c,cl,o)=>{const g0=g;g=c.getContext('2d');try{zDraw({id:1,cl,x:1,y:0,px:0,py:0,st:'idle',chg:0,...(o||{})},c.width/2,c.height/2,Math.min(c.width,c.height)/1.6,1,performance.now())}finally{g=g0}},_crate:(c,it)=>{const g0=g;g=c.getContext('2d');try{crateDraw({x:0,y:0,it},c.width/1.5,x=>c.width/2+x,y=>c.height/2+y)}finally{g=g0}},
+return{open:show,close:shut,badge,SKINS,skinChanged:()=>{if(G&&P())post({k:'sk',sk:LC.skins()})},peek:()=>({G,M,meta,cmds,view,sel,rid,explored,C,AL}),_gfx:{mdbg:()=>MUS&&MUS.P.map(p=>[p.a.src.slice(-30),p.a.readyState,p.a.networkState,p.a.error&&p.a.error.code]),mseek:t=>{if(MUS)MUS.P.forEach(p=>{if(!p.a.paused)p.a.currentTime=t})},mstate:()=>MUS&&MUS.P.map(p=>[p.a.paused,+p.a.currentTime.toFixed(1),+p.gn.gain.value.toFixed(2)]),conf:()=>gvConfetti(),mus:()=>!!MUS,dbg:DBG,gusts:()=>GUSTS.map(q=>q.L.length),E:()=>E,scan:ff=>scanBanner(ff),boom:(x,y,r)=>boom(x,y,r,performance.now(),r>=1.2),dec:d=>{d.s=d.s||Math.floor(Math.random()*1e6);decAdd(d)},gibs:d=>{d.s=d.s||7;gibs(d,performance.now())},fire:(x,y)=>fireAt(x,y,.8,20000),n:()=>[DEC.length,PEND.length,P2.length,FIRES.length],list:()=>DEC.slice(-40).map(d=>[d.k,+d.x.toFixed(1),+d.y.toFixed(1),d.g||0])},_dbl:(x,y)=>dbl(x,y),_hqDraw:(c,skid)=>{const g0=g,G0=G;g=c.getContext('2d');G={pl:{x:{sk:{h:skid}}},tick:0};try{const z=Math.min(c.width,c.height)/3.6;hqDraw({id:'x',hx:1,hy:1,col:'#4a90d9',hq:1,hp:1,hpm:1,i:0,nk:0},z,x=>c.width/2+(x-1.5)*z,y=>c.height/2+(y-1.5)*z+z*.15,performance.now(),1)}finally{g=g0;G=G0}},_zDraw:(c,cl,o)=>{const g0=g;g=c.getContext('2d');try{zDraw({id:1,cl,x:1,y:0,px:0,py:0,st:'idle',chg:0,...(o||{})},c.width/2,c.height/2,Math.min(c.width,c.height)/1.6,1,performance.now())}finally{g=g0}},_crate:(c,it)=>{const g0=g;g=c.getContext('2d');try{crateDraw({x:0,y:0,it},c.width/1.5,x=>c.width/2+x,y=>c.height/2+y)}finally{g=g0}},
  _mechDraw:(c,mi,o,skm)=>{const g0=g,G0=G;g=c.getContext('2d');if(skm)G={pl:{x:{sk:{m:skm},col:'#8a8f7a'}},tick:0};try{mechDraw({id:0,mi,o:skm?'x':'',x:0,y:0,px:0,py:0,st:'on',abt:0,...(o||{})},c.width/2,c.height/2,Math.min(c.width,c.height)/2.6,performance.now())}finally{g=g0;G=G0}},
  _soldierDraw:(c,sk)=>{const g0=g,G0=G;g=c.getContext('2d');G={pl:{x:{sk:{s:sk},col:'#888'}},tick:0};try{soldierDraw({id:1,o:'x',cl:'rifle',x:0,y:0,px:-1,py:0,st:'idle',ar:0},c.width/2,c.height/2,c.width/1.1,0,performance.now())}finally{g=g0;G=G0}}}})();
 
@@ -7294,11 +7309,20 @@ async function pullLed(){const id=me().id;if(!id)return;try{const r=await fetch(
 // experience comes only from games played in Lovecraft, so everyone starts at level 0
 function xpTotal(){let n=0;for(const k in rec.xp||{})n+=+rec.xp[k]||0;return n}
 const XPD=50,lcD=xp=>Math.floor(xp/XPD),lcLvl=xp=>lvlOf(lcD(xp));
-async function pull(){const id=me().id;if(!id)return;
+// FULL RESET on the server: wars, Door Wars, the coin ledger and race wagers go; everyone's cosmetics, spending and levels go back to zero.
+// Accounts, names and profile pictures stay. The first phone on this version does it and leaves a mark so no one does it twice.
+let resetP=null;
+function serverReset(){if(resetP)return resetP;resetP=(async()=>{try{const u=lcBase('/reset'),cur=await fetch(u,{cache:'no-store'}).then(r=>r.json());if(cur===LC_RESET)return;
+  const T_=p=>relay()+'/teams/'+teamCode()+p+'.json',del=p=>fetch(p,{method:'DELETE'}).catch(()=>{});
+  await Promise.all([del(lcBase('/l')),del(lcBase('/r')),del(T_('/if/r')),del(T_('/if/cur')),del(T_('/if/rooms')),del(T_('/if/clk')),del(T_('/dw'))]);
+  let all=null;try{all=await fetch(lcBase('/p'),{cache:'no-store'}).then(r=>r.json())}catch(e){}const up={};for(const id in all||{}){for(const k of ['sp','own','eq','xp','db','bd'])up[id+'/'+k]=null;up[id+'/v']=4}
+  if(Object.keys(up).length)await fetch(lcBase('/p'),{method:'PATCH',body:JSON.stringify(up)});
+  await fetch(u,{method:'PUT',body:JSON.stringify(LC_RESET)})}catch(e){resetP=null}})();return resetP}
+async function pull(){const id=me().id;if(!id)return;await serverReset();
  if(!INSS&&!EMB&&P0.ss){try{const r=await fetch(relay()+'/teams/'+teamCode()+'/members/'+id+'.json'),d=await r.json();if(d){remoteDr=+d.dr||0;rec.bd=+d.bd||0;if(d.pic&&!P0.pic)rec.pic=d.pic;keep()}}catch(e){}}
  let ok=false;try{const r=await fetch(lcBase('/p/'+id));if(r.ok){const d=await r.json();ok=true;if(d&&typeof d==='object')rec={sp:0,own:{},eq:{},xp:{},...d,pic:rec.pic};else rec={sp:0,own:{},eq:{},xp:{},pic:rec.pic}}}catch(e){}
  // fresh start for Lovecraft: zero coins, level 0, nothing bought yet. Doors and Street Sheet history do not carry over
- if(ok&&!(rec.v>=3)){rec={...rec,v:3,sp:0,own:{},eq:{},xp:{}};delete rec.db;patch({v:3,sp:0,own:null,eq:null,xp:null,db:null});try{IF.skinChanged()}catch(e){}}
+ if(ok&&!(rec.v>=4)){rec={...rec,v:4,sp:0,own:{},eq:{},xp:{}};delete rec.db;patch({v:4,sp:0,own:null,eq:null,xp:null,db:null});try{IF.skinChanged()}catch(e){}}
  for(const k of ['own','eq','xp'])if(!rec[k]||typeof rec[k]!=='object')rec[k]={};
  keep();await pullLed();draw()}
 function patch(o){const id=me().id;if(!id)return;keep();fetch(lcBase('/p/'+id),{method:'PATCH',body:JSON.stringify(o)}).catch(()=>{})}
@@ -7306,7 +7330,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'2.5.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'2.6.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
@@ -7416,7 +7440,12 @@ function draw(){if(!el)return;const m=me(),b=el.querySelector('.lcme');b.replace
 async function refreshBadges(){try{if(window.DW&&DW.badge)badges.dw=DW.badge()|0}catch(e){}try{localStorage.setItem('lovecraft.bdg',JSON.stringify(badges))}catch(e){}draw();try{if(window.IF){const n=await IF.badge();badges.if=n|0;try{localStorage.setItem('lovecraft.bdg',JSON.stringify(badges))}catch(e){}draw()}}catch(e){}}
 function show(){if(!el)build();el.hidden=false;open=true;document.body.classList.add('lcon');if(!me().id){setup();return}el.classList.remove('lcnew');const w=el.querySelector('.lcwel');if(w)w.remove();draw();pull();refreshBadges()}
 function hide(){if(el)el.hidden=true;open=false;document.body.classList.remove('lcon')}
-function play(k,direct){const gm=GAMES.find(x=>x.k===k);if(gm.soon){toast0(gm.n+' is coming soon');return}if(!me().id){if(!el)build();el.hidden=false;open=true;setup();return}hide();ret=direct?'^'+k:k;markSeen(k);if(k==='dw')DW.open();else if(k==='if')IF.open()}
+// inside Street Sheet: before a game opens, fetch the newest Lovecraft. If there is one, Street Sheet swaps it in right now (it never swaps in the middle of a game)
+let chkBusy=false;
+async function play(k,direct){const gm=GAMES.find(x=>x.k===k);if(gm.soon){toast0(gm.n+' is coming soon');return}if(!me().id){if(!el)build();el.hidden=false;open=true;setup();return}
+ if(chkBusy)return;chkBusy=true;try{const w=[serverReset().catch(()=>{})];if(EMB&&PAR.GP&&PAR.GP.load)w.push(PAR.GP.load().catch(()=>{}));await Promise.race([Promise.all(w),new Promise(r=>setTimeout(r,8000))])}finally{chkBusy=false}
+ try{if(EMB&&PAR.GP.ver&&PAR.GP.ver()&&PAR.GP.ver()!==LCVER)return}catch(e){}
+ hide();ret=direct?'^'+k:k;markSeen(k);if(k==='dw')DW.open();else if(k==='if')IF.open()}
 // a game closed: come back here if it was opened from here
 function back(k){if(ret===k){ret='';show()}else if(ret==='^'+k){ret='';try{if(!document.getElementById('ov').hidden)close()}catch(e){}show();if(EMB)try{PAR.GP.hide()}catch(e){}}}
 // what is on screen right now: the launcher, a game, or nothing
