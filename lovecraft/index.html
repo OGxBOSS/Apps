@@ -1080,6 +1080,29 @@ body.ifon{overflow:hidden}
 #ov .b.ifgv{background:#3a1512;border-color:#7a2a22;color:#ffb4a8}
 .ifclk{position:absolute;top:9px;right:10px;z-index:3;font:800 15px/1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(180deg,#fffbe8,#ffe79a);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.9));pointer-events:none}
 .ifpls{right:62px!important}
+#ov .ifgrw{display:flex!important;gap:6px;align-items:stretch}#ov .ifgrw .ifgr{flex:1;min-width:0}
+#ov .ifgx{flex:0 0 auto;width:40px;border-radius:10px;border:1px solid rgba(239,68,68,.55);background:rgba(60,14,12,.85);color:#ff6b5b;font:900 15px system-ui,sans-serif;padding:0}#ov .ifgx.sure{width:76px;background:#7a1a14;color:#fff;font-size:12px}
+#ov .ifgl .ifgr{flex-direction:row!important;align-items:center!important;justify-content:flex-start;overflow:visible;padding:10px 12px;gap:12px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.04)}
+#ov .ifgl .ifgr.here{border-color:rgba(57,255,20,.5)}#ov .ifgl .ifgr.new{border-style:dashed;border-color:rgba(255,255,255,.25);background:transparent}
+#ov .ifgl .ifgr span{text-align:left;justify-items:start}
+#ov .ifgl .ifgrw{flex-direction:row!important;width:100%}
+#ov .ifgl .ifgr em{position:static!important;width:auto!important;height:auto!important;display:inline-block!important;margin:0!important;flex:0 0 auto!important;inset:auto!important}
+#ov .ifgl .ifgx{height:auto!important;min-height:0;margin:0!important;position:static!important}
+.ifmenu{position:absolute;inset:0;z-index:40;background:#101210;display:flex;flex-direction:column;color:#e6e2d0;padding-top:env(safe-area-inset-top,0px)}.ifmenu[hidden]{display:none}
+.ifmh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #23271f}.ifmh b{flex:1;font:800 17px system-ui,sans-serif;letter-spacing:.14em}
+.ifmh button{width:36px;height:36px;border:0;border-radius:8px;background:#1b1e19;color:#e6e2d0;font:700 20px system-ui,sans-serif;padding:0}
+.ifmb{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.ifmc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:16px;border:0;border-radius:10px;background:#c9b36a;color:#15160f;text-align:left}.ifmc b{font:800 18px system-ui,sans-serif}.ifmc small{font-size:13px;opacity:.75}
+.ifmn{width:100%;padding:14px 16px;border:1px solid #2f3429;border-radius:10px;background:transparent;color:#e6e2d0;text-align:left}.ifmn b{font:700 16px system-ui,sans-serif}.ifmn.on{background:#1a1d17}
+.ifmnew{display:flex;flex-direction:column;gap:8px;padding:4px 2px 6px}.ifmnew>small{font-size:12px;color:#8f9480;margin-top:4px}
+.ifmseg{display:flex;gap:4px;flex-wrap:wrap}.ifmseg button{flex:1;min-width:40px;padding:9px 4px;border:0;border-radius:7px;background:#1b1e19;color:#c9c6b4;font:700 13px system-ui,sans-serif}.ifmseg button.on{background:#e6e2d0;color:#15160f}
+.ifmgo{margin-top:6px;padding:13px;border:0;border-radius:10px;background:#e6e2d0;color:#15160f;font:800 15px system-ui,sans-serif}
+.ifml{display:flex;flex-direction:column;margin-top:8px;border-top:1px solid #23271f}.ifml p{color:#8f9480;font-size:14px;padding:16px 2px;margin:0}
+.ifmr{display:flex;align-items:center;border-bottom:1px solid #23271f}.ifmg{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 2px;border:0;background:transparent;color:#e6e2d0;text-align:left}
+.ifmg b{font:600 15px system-ui,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ifmg small{font-size:12px;color:#8f9480}
+.ifmx{flex:0 0 auto;min-width:36px;height:32px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:#d9534a;font:800 15px system-ui,sans-serif}.ifmx.sure{background:#7a1a14;color:#fff;font-size:12px}
+.ifbtns{grid-template-columns:1fr 1fr .8fr 1.4fr .9fr!important}.ifbtns .b{white-space:nowrap}.ifbtns .ifx{padding:0 4px!important;font-size:13.5px!important;background:#e6e2d0!important;color:#15160f!important;border-color:#e6e2d0!important;font-weight:800}
+.ifmenu .ifmc,.ifmenu .ifmn,.ifmenu .ifmgo{width:100%!important;max-width:none!important;min-width:100%!important;align-self:stretch!important;box-sizing:border-box;margin:0!important;flex:none!important}
 /* ===== Lovecraft: the launcher ===== */
 .lcw{--ink:#0b1112;--ink2:#132022;--edge:#25393b;--bone:#e9e4d6;--dim:#8ea3a0;--soon:#e5202e;--tea:#5fb3a4;
  position:fixed;inset:0;z-index:99980;background:radial-gradient(120% 70% at 50% -10%,#173033 0%,var(--ink) 55%,#060909 100%);color:var(--bone);display:flex;flex-direction:column;overflow:hidden;
@@ -1195,17 +1218,14 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.11.1</div>
+<div id="ver">v0.13.0</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.11.1";
+const LCVER="0.13.0";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
-// FULL RESET (Nov 2026): every game, coin, cosmetic and saved setting on this phone goes. Only who you are signed in as stays.
-const LC_RESET='z1';(()=>{try{if(localStorage.getItem('lovecraft.reset')===LC_RESET)return;const keep=new Set(['lovecraft.prof','lovecraft.host','lovecraft.reset','doortracker.v1']),ks=[];
- for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('lovecraft.')||k.startsWith('doortracker.dw'))&&!keep.has(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));localStorage.setItem('lovecraft.reset',LC_RESET)}catch(e){}})();
 // Inside Street Sheet's Games panel: SSH is Street Sheet's side of the bridge (same site, so the two pages can talk directly)
 let SSH=null;try{if(window.parent!==window&&window.parent.SSH)SSH=window.parent.SSH}catch(e){SSH=null}
 window.LC_EMB=!!SSH;
@@ -6787,8 +6807,8 @@ function shakeOff(){if(SHK<.3){SHK=0;return[0,0]}const a=SHK;SHK*=.86;return[rr(
 const fmtDur=ms=>{const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;return d?d+' d '+hh+' h':hh?hh+' h '+mm+' m':mm+' m'};
 let roomSig='';
 // keep the room's player list (and that it ended) up to date for everyone's games list
-function roomTouch(){if(!rid||!G||!meta)return;const n={};for(const p of G.po)n[p]=G.pl[p].n;const sig=rid+JSON.stringify(n)+(G.over?1:0);if(sig===roomSig)return;roomSig=sig;
- const body={rid,seed:meta.seed,t0:meta.t0,sp:meta.sp,v:E.ENG,rv:meta.rv,sz:meta.sz,ao:meta.ao?1:0,n};if(G.over)body.over=1;
+function roomTouch(){if(!rid||!G||!meta)return;const n={},live=G.po.filter(p=>!G.pl[p].gv);for(const p of live)n[p]=G.pl[p].n;const done=G.over||(G.po.length>0&&!live.some(p=>!G.pl[p].cpu));const sig=rid+JSON.stringify(n)+(done?1:0);if(sig===roomSig)return;roomSig=sig;
+ const body={rid,seed:meta.seed,t0:meta.t0,sp:meta.sp,v:E.ENG,rv:meta.rv,sz:meta.sz,ao:meta.ao?1:0,n};if(done)body.over=1;
  fetch(base('/rooms/'+rid),{method:'PATCH',body:JSON.stringify(body)}).catch(()=>{})}
 // who is in the game right now: each open app says so every 45 seconds
 let ON={},onT=0,beatT=0;
@@ -6821,21 +6841,30 @@ const AVU=AVS.map(([bg,p])=>'data:image/svg+xml;utf8,'+encodeURIComponent('<svg 
 function avFor(id){const u=picFor(id);if(u)return u;let h=0;const s=(rid||'')+'|'+id;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return AVU[Math.abs(h)%AVU.length]}
 
 // the games list: shown every time Iron Fall opens. The war you were last in carries on behind it
-async function gamesPanel(){const list=h('div',{class:'ifgl'},h('p',{class:'h'},'Loading games…'));sheet('Games',list);
+async function gamesPanel(){return menuShow()}
+async function gamesPanelOld(){const list=h('div',{class:'ifgl'},h('p',{class:'h'},'Loading games…'));sheet('Games',list);
  let rooms={},cur=null;try{rooms=(await getJ('/rooms'))||{}}catch(e){}try{cur=await getJ('/cur')}catch(e){}
  if(cur&&cur.rid&&!rooms[cur.rid])rooms[cur.rid]={...cur};
- const t=now(),L=Object.values(rooms).filter(r=>r&&r.rid&&r.t0&&!r.over&&t-r.t0<30*864e5&&engOf(r.v)&&!(r.rid===rid&&G&&G.over)).sort((a,b)=>(b.rid===rid)-(a.rid===rid)||b.t0-a.t0);
+ const t=now(),hid=C.hid||{},L=Object.values(rooms).filter(r=>r&&r.rid&&r.t0&&!r.over&&!hid[r.rid]&&t-r.t0<30*864e5&&engOf(r.v)&&!(r.rid===rid&&G&&G.over)).sort((a,b)=>(b.rid===rid)-(a.rid===rid)||b.t0-a.t0);
  const rows=[h('button',{class:'ifgr new',type:'button',onclick:()=>newGameSheet()},h('i',{class:'ifgp'},'+'),h('span',{},h('b',{},'New game'),h('small',{},'Your own war: pick the speed and the computers')))];
  for(const r of L){const names=r.rid===rid&&G?G.po.map(p=>G.pl[p].n):Object.values(r.n||{}),mine=(r.rid===rid&&P())||(r.n&&r.n[me()]);
-  rows.push(h('button',{class:'ifgr'+(r.rid===rid?' here':''),type:'button',onclick:()=>pickGame(r.rid)},
+  const x=h('button',{class:'ifgx',type:'button','aria-label':'Leave this game'},'✕');x.onclick=ev=>{ev.stopPropagation();leaveGame(r,x,!!mine)};
+  rows.push(h('div',{class:'ifgrw'},h('button',{class:'ifgr'+(r.rid===rid?' here':''),type:'button',onclick:()=>pickGame(r.rid)},
    h('span',{},h('b',{},names.length?names.join(', '):'Nobody yet'),h('small',{},'Going for '+fmtDur(t-r.t0)+((r.sp|0)>1?' · '+r.sp+'×':'')+(r.ao?' · Versus AI only':''))),
-   r.rid===rid?h('em',{},'Open'):mine?h('em',{class:'in'},'You’re in'):null))}
+   r.rid===rid?h('em',{},'Open'):mine?h('em',{class:'in'},'You’re in'):null),x))}
  if(!L.length)rows.push(h('p',{class:'h'},'No games going on. Start one above.'));
  if(list.isConnected)list.replaceChildren(...rows)}
-async function pickGame(id){close();if(id!==rid){const L=q('.iflob');if(L){L.hidden=false;L.dataset.sig='';L.replaceChildren(h('div',{class:'iflc'},h('p',{},'Loading the war…')))}
+// the red X: gone from your list for good. If you were fighting in it, that is giving up: your bunker raises the white flag for everyone else
+async function leaveGame(r,x,mine){if(!x.dataset.sure){x.dataset.sure='1';x.classList.add('sure');x.textContent=mine?'Give up?':'Remove?';setTimeout(()=>{if(x.isConnected){delete x.dataset.sure;x.classList.remove('sure');x.textContent='✕'}},4000);return}
+ C.hid=C.hid||{};C.hid[r.rid]=1;persist();const id=me(),lv=r.rid===rid&&G?G.pl[id]:null;
+ if(mine&&(!lv||(lv.hq&&!G.over&&E.GV)))fetch(base('/r/'+r.rid+'/c'),{method:'POST',body:JSON.stringify({k:'gv',p:id,ts:{'.sv':'timestamp'}})}).catch(()=>{});
+ try{await fetch(base('/rooms/'+r.rid+'/n/'+id),{method:'DELETE'});const left=Object.keys(r.n||{}).filter(k=>k!==id&&!/^cpu/.test(k));if(!left.length)await fetch(base('/rooms/'+r.rid),{method:'PATCH',body:JSON.stringify({over:1})})}catch(e){}
+ sfx('ord');toast0(mine?'You gave up and left that war':'Removed from your list');gamesPanel()}
+async function pickGame(id){close();menuHide();if(id!==rid){const L=q('.iflob');if(L){L.hidden=false;L.dataset.sig='';L.replaceChildren(h('div',{class:'iflc'},h('p',{},'Loading the war…')))}
   ctr=null;await loadRound(id);const b=q('.ifpls');if(b)b.dataset.sig='';roomSig=''}
  if(!rid)return;if(G&&!P()&&!G.over&&!(G.ao&&G.po.some(x=>!G.pl[x].cpu)))joinMe();const p=P();if(p)view={x:p.hx+.5,y:p.hy+.5,z:30};dirty=1;hud();lobby()}
-function newGameSheet(){const sp=h('div',{class:'ifsp'},...E.SPEEDS.map(s=>h('button',{class:'b'+(s===(C.sp||1)?' on':''),type:'button',onclick:e=>{C.sp=s;persist();sp.querySelectorAll('.b').forEach(x=>x.classList.toggle('on',x===e.currentTarget))}},s+'×')));
+function newGameSheet(){return menuShow(1)}
+function newGameSheetOld(){const sp=h('div',{class:'ifsp'},...E.SPEEDS.map(s=>h('button',{class:'b'+(s===(C.sp||1)?' on':''),type:'button',onclick:e=>{C.sp=s;persist();sp.querySelectorAll('.b').forEach(x=>x.classList.toggle('on',x===e.currentTarget))}},s+'×')));
  sheet('New game',h('small',{class:'iflbl'},'Speed. At 1× a war takes about a day'),sp,h('small',{class:'iflbl'},'Computer opponents'),cpuPick(),aoPick(),
   h('button',{class:'b p big',type:'button',style:'width:100%;margin-top:12px',onclick:async()=>{close();await newRound(C.sp||1,C.cpu|0,C.ao);roomSig='';try{roomTouch()}catch(e){}}},'Start'),
   h('button',{class:'b',type:'button',style:'width:100%;margin-top:8px',onclick:()=>gamesPanel()},'Back to the games list'))}
@@ -6843,13 +6872,17 @@ function newGameSheet(){const sp=h('div',{class:'ifsp'},...E.SPEEDS.map(s=>h('bu
 // ---------- little hints: the gesture you need right now, for a moment, then gone ----------
 let hintT=0,hintSel=0,hintIdle=Date.now();
 const HINTS={sel:'Press and hold, then circle your troops to select them',cmd:'Double-tap the map to give an order',zoom:'Pinch to zoom, drag to look around',squad:'Tap a soldier again to pick their whole squad'};
-function hintShow(k){C.hn=C.hn||{};if((C.hn[k]|0)>=5)return false;C.hn[k]=(C.hn[k]|0)+1;persist();const st=el&&el.querySelector('.ifstage');if(!st)return false;const o=st.querySelector('.ifhint');if(o)o.remove();
+const HNEED=3,HMIN=5*60000;let hintPT=0;
+const hintG=()=>{C.hg=C.hg||{};const g=C.hg[rid]=C.hg[rid]||{hd:{},pt:0};for(const k in C.hg)if(k!==rid&&Object.keys(C.hg).length>12)delete C.hg[k];return g};
+const hintDone=k=>{const g=hintG();return(g.hd[k]|0)>=HNEED&&g.pt>=HMIN};
+function hintShow(k){if(hintDone(k))return false;const st=el&&el.querySelector('.ifstage');if(!st)return false;const o=st.querySelector('.ifhint');if(o)o.remove();
  const b=h('div',{class:'ifhint',role:'status'},HINTS[k]);st.append(b);setTimeout(()=>b.remove(),2600);hintT=Date.now();return true}
-function hintLearn(k){C.hd=C.hd||{};C.hd[k]=(C.hd[k]|0)+1;if(C.hd[k]===3)persist()}
-function hintTick(){if(!G||!P()||G.over||bubble||lasso||RP)return;const t=Date.now();if(sel.size&&!hintSel)hintLearn('sel');hintSel=sel.size;
- if(t-hintT<30000||t-hintIdle<3500||document.querySelector('#ov:not([hidden])')||document.querySelector('.iflob:not([hidden])'))return;const D=C.hd||{};
- if(!sel.size){if((D.sel|0)<3){const z=view.z,mine=G.u.some(u=>u.o===me()&&E.alive(u)&&u.st!=='in'&&(u.k==='s'||(u.k==='m'&&u.st==='on'))&&Math.abs(u.x-view.x)*z<180&&Math.abs(u.y-view.y)*z<300);if(mine)hintShow('sel')}}
- else if((D.cmd|0)<3)hintShow('cmd')}
+function hintLearn(k){if(!rid)return;const g=hintG();g.hd[k]=(g.hd[k]|0)+1;if(g.hd[k]<=HNEED)persist()}
+function hintTick(){const t=Date.now();if(!G||!P()||G.over||RP||!rid){hintPT=t;return}const g=hintG(),dt=Math.min(1000,Math.max(0,t-(hintPT||t)));hintPT=t;if(!document.hidden){const was=g.pt;g.pt+=dt;if(Math.floor(was/30000)!==Math.floor(g.pt/30000))persist()}
+ if(bubble||lasso)return;if(sel.size&&!hintSel)hintLearn('sel');hintSel=sel.size;
+ if(t-hintT<30000||t-hintIdle<3500||document.querySelector('#ov:not([hidden])')||document.querySelector('.iflob:not([hidden])'))return;
+ if(!sel.size){if(!hintDone('sel')){const z=view.z,mine=G.u.some(u=>u.o===me()&&E.alive(u)&&u.st!=='in'&&(u.k==='s'||(u.k==='m'&&u.st==='on'))&&Math.abs(u.x-view.x)*z<180&&Math.abs(u.y-view.y)*z<300);if(mine)hintShow('sel')}}
+ else if(!hintDone('cmd'))hintShow('cmd')}
 document.addEventListener('pointerdown',()=>{hintIdle=Date.now()},true);
 
 // ---------- the grid: thin red lines on every square, on or off ----------
@@ -6892,6 +6925,28 @@ function clockTick(){const c=el&&el.querySelector('.ifclk');if(!c)return;if(!G||
  const tt=E.tod(G.tick),h=(4+tt/150)%24,hh=Math.floor(h),mm=Math.floor((h-hh)*60),txt=String(hh).padStart(2,'0')+String(mm).padStart(2,'0');
  const hs=(h+20)%24;let i=0;while(i<CLKC.length-2&&CLKC[i+1][0]<=hs)i++;const A=CLKC[i],B=CLKC[i+1],f=(hs-A[0])/(B[0]-A[0]),mix=(a,b)=>{const p=x=>[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)),q=p(a),r=p(b);return'rgb('+q.map((v,k)=>Math.round(v+(r[k]-v)*f)).join(',')+')'};
  const key=txt+'|'+Math.round(f*20)+'|'+i;if(key===clkS)return;clkS=key;c.textContent=txt;c.style.backgroundImage='linear-gradient(180deg,'+mix(A[1],B[1])+','+mix(A[2],B[2])+')'}
+const joinMsg=()=>pend.some(c=>c.k==='j'&&Date.now()-c.at<60000)?'Your bunker is being set up. One moment':'Join the war first';
+
+// ---------- the menu: what you see when Iron Fall opens. Continue, New game, your games. Nothing running behind it ----------
+let menuOpen=false,menuNew=false;
+function menuHide(){menuOpen=false;const m=el&&el.querySelector('.ifmenu');if(m)m.hidden=true}
+async function menuShow(nw){if(!el)build();menuOpen=true;try{musicStop()}catch(e){}menuNew=!!nw;closeBubble();close();const m=q('.ifmenu');m.hidden=false;menuDraw(null);
+ let rooms={};try{rooms=(await getJ('/rooms'))||{}}catch(e){}if(menuOpen)menuDraw(rooms)}
+function menuDraw(rooms){const m=q('.ifmenu');if(!m)return;const t=now(),hid=C.hid||{},id=me();
+ const L=rooms?Object.values(rooms).filter(r=>r&&r.rid&&r.t0&&!r.over&&!hid[r.rid]&&t-r.t0<30*864e5&&engOf(r.v)).sort((a,b)=>b.t0-a.t0):[];
+ const names=r=>{const n=r.rid===rid&&G?G.po.filter(p=>!G.pl[p].gv).map(p=>G.pl[p].n):Object.values(r.n||{});return n.length?n.join(', '):'Nobody yet'};
+ const inIt=r=>(r.n&&r.n[id])||(r.rid===rid&&G&&G.pl[id]&&!G.pl[id].gv),last=L.find(r=>r.rid===(rid||C.rm)&&inIt(r))||L.find(inIt);
+ const row=r=>{const mine=r.n&&r.n[id],x=h('button',{class:'ifmx',type:'button','aria-label':'Leave this game'},'✕');x.onclick=ev=>{ev.stopPropagation();leaveGame(r,x,!!mine)};
+  return h('div',{class:'ifmr'},h('button',{class:'ifmg',type:'button',onclick:()=>pickGame(r.rid)},h('b',{},names(r)),h('small',{},(mine?'In · ':'')+fmtDur(t-r.t0)+((r.sp|0)>1?' · '+r.sp+'×':'')+(r.ao?' · vs AI':''))),x)};
+ const seg=(L_,cur,set)=>h('div',{class:'ifmseg'},...L_.map(([v,lab])=>h('button',{class:v===cur?'on':'',type:'button',onclick:()=>{set(v);persist();menuDraw(rooms)}},lab)));
+ m.replaceChildren(
+  h('div',{class:'ifmh'},h('button',{class:'ifmbk',type:'button','aria-label':'Back to Lovecraft',onclick:()=>{shut();window.LC&&LC.show()}},'‹'),h('b',{},'IRON FALL'),h('button',{class:'ifmhelp',type:'button',onclick:howTo},'?')),
+  h('div',{class:'ifmb'},
+   last?h('button',{class:'ifmc',type:'button',onclick:()=>pickGame(last.rid)},h('b',{},'Continue'),h('small',{},names(last)+' · '+fmtDur(t-last.t0))):null,
+   h('button',{class:'ifmn'+(menuNew?' on':''),type:'button',onclick:()=>{menuNew=!menuNew;menuDraw(rooms)}},h('b',{},'＋ New game')),
+   menuNew?h('div',{class:'ifmnew'},h('small',{},'Speed'),seg(E.SPEEDS.map(s=>[s,s+'×']),C.sp||1,v=>C.sp=v),h('small',{},'Computers'),seg([0,1,2,3,4,5].map(n=>[n,n?String(n):'0']),C.cpu|0,v=>C.cpu=v),
+    seg([[0,'Open to players'],[1,'Versus AI only']],C.ao?1:0,v=>C.ao=v),h('button',{class:'ifmgo',type:'button',onclick:async e=>{e.currentTarget.disabled=true;e.currentTarget.textContent='Starting…';await newRound(C.sp||1,C.cpu|0,C.ao);roomSig='';try{roomTouch()}catch(_){}menuHide();lobby();hud()}},'Start')):null,
+   h('div',{class:'ifml'},...(rooms?L.length?L.map(row):[h('p',{},'No games yet.')]:[h('p',{},'Loading…')]))))}
 
 // ---------- screen chrome ----------
 const q=s=>el.querySelector(s);
@@ -6900,8 +6955,8 @@ function build(){el=h('div',{class:'ifw',hidden:true},
  h('div',{class:'iftop'},h('button',{class:'ifbk',type:'button','aria-label':'Back to Lovecraft',onclick:()=>{shut();window.LC&&LC.show()}},'‹'),h('div',{class:'ifttl'},'IRON FALL'),h('div',{class:'ifsup'},'⛁ ',h('b',{},'0')),h('button',{class:'ifcoin',type:'button','aria-label':'Coins this war',onclick:coinInfo},'🪙 ',h('b',{},'0')),h('button',{class:'ifspd',type:'button',onclick:speedSheet},'1×')),
  h('div',{class:'ifstage'},h('canvas',{class:'ifcv'}),h('div',{class:'ifflash'}),h('b',{class:'ifclk','aria-label':'Time of day',hidden:true}),h('button',{class:'ifmusb'+(MUSON?' on':''),type:'button','aria-label':'Music','aria-pressed':MUSON?'true':'false',onclick:()=>musicTap()},'♪ Music'),h('button',{class:'ifgridb'+(GRID?' on':''),type:'button','aria-label':'Grid lines',onclick:()=>{gridTap();sfx('ord')}},'Grid'),h('button',{class:'ifgfx',type:'button','aria-label':'Graphics: '+GFXN[GFX]+'. Tap to switch',onclick:()=>{gfxCycle();sfx('ord')}},GFXN[GFX]),h('div',{class:'ifpls'}),h('button',{class:'ifgearb',type:'button','aria-label':'Gear',onclick:()=>gear()},'🎒',h('i',{hidden:true})),h('button',{class:'ifrb',type:'button',hidden:true,'aria-label':'Report',onclick:()=>report()},h('span',{},'📋'),h('small',{},'Report'),h('i',{hidden:true})),h('button',{class:'ifab',type:'button',hidden:true,'aria-label':'Auto',onclick:()=>autoTap()},h('b',{},'AUTO'),h('small',{},'Off')),h('button',{class:'ifsob',type:'button',hidden:true,onclick:()=>standingSheet()},h('small',{},'Standing orders'),h('b',{},'Balanced')),h('div',{class:'ifrpb',hidden:true}),h('div',{class:'ifcatch',hidden:true},'Catching up on the war…'),h('div',{class:'iflob',hidden:true})),
  h('div',{class:'ifbot'},h('div',{class:'ifsel',hidden:true}),h('button',{class:'iftk',type:'button',onclick:()=>{if(tkEv&&(tkEv.k==='wg'||tkEv.k==='wc'))wagers();else if(tkEv&&evWhere(tkEv))sfx('sel');else intel()}},'Hold to draw a circle around your troops'),
-  h('div',{class:'ifbtns'},h('button',{class:'b ifhq',type:'button',onclick:hqSheet},'Bunker',h('i',{class:'ifdot',hidden:true})),h('button',{class:'b',type:'button',onclick:squads},'Squads'),h('button',{class:'b',type:'button',onclick:intel},'Intel'),h('button',{class:'b',type:'button',onclick:howTo},'How to play'),h('button',{class:'b ifx',type:'button','aria-label':'Close',onclick:()=>{shut();window.LC&&LC.show()}},'✕'))));
- document.body.append(el);cv=q('.ifcv');g=cv.getContext('2d');bindInput()}
+  h('div',{class:'ifbtns'},h('button',{class:'b ifhq',type:'button',onclick:hqSheet},'Bunker',h('i',{class:'ifdot',hidden:true})),h('button',{class:'b',type:'button',onclick:squads},'Squads'),h('button',{class:'b',type:'button',onclick:intel},'Intel'),h('button',{class:'b',type:'button',onclick:howTo},'How to play'),h('button',{class:'b ifx',type:'button',onclick:()=>menuShow()},'Menu'))));
+ el.append(h('div',{class:'ifmenu',hidden:true}));document.body.append(el);cv=q('.ifcv');g=cv.getContext('2d');bindInput()}
 // ---------- coins and wagers ----------
 const myCoins=()=>{try{return LC.coins()}catch(e){return 0}};
 // offers waiting for my answer
@@ -6913,7 +6968,7 @@ function amountSheet(title,hint,start,go){const inp=h('input',{class:'in',type:'
  sheet(title,p_(hint+' You have 🪙'+have.toLocaleString()+'.'),h('div',{class:'ifchips'},...[10,25,50,100,250].map(v=>h('button',{class:'b',type:'button',onclick:()=>{inp.value=v}},'🪙'+v))),inp,
   h('button',{class:'b p',style:'width:100%;margin-top:10px',onclick:()=>{const w=Math.floor(+inp.value);if(!(w>=1)){inp.focus();return}if(w>myCoins()){toast0('You only have 🪙'+myCoins().toLocaleString());return}close();go(w)}},'Send'),
   h('button',{class:'b',style:'width:100%;margin-top:8px',onclick:()=>{close();wagers()}},'Back'));inp.focus()}
-function wagers(){if(!G)return;const m=me(),p=P();if(!p){toast0('Join the war first');return}const t=now(),W=G.wg||{},mine=Object.values(W).filter(x=>x.a===m||x.b===m),opp=x=>x.a===m?x.b:x.a;
+function wagers(){if(!G)return;const m=me(),p=P();if(!p){toast0(joinMsg());return}const t=now(),W=G.wg||{},mine=Object.values(W).filter(x=>x.a===m||x.b===m),opp=x=>x.a===m?x.b:x.a;
  const open=G.po.filter(o=>o!==m&&E.wOk(G,m,o,t)&&!mine.some(x=>(x.st==='pend'||x.st==='on')&&opp(x)===o));
  const card=(x,...kids)=>h('div',{class:'ifwg'},...kids);
  const rows=mine.slice().reverse().map(x=>{const o=pn(opp(x));
@@ -6945,7 +7000,7 @@ function plChips(){const b=q('.ifpls');if(!b||!G)return;const sc=C.sc&&C.sc.rid=
 const IC={vest:'🦺',plate:'🛡',c4:'🧨',mine:'⚠',atmine:'⛔',scope:'🔭',extmag:'▮',medkit:'✚',binoc:'👁',keycard:'🗝',hazmat:'☢',core:'⚛',smoke:'💨',p_servo:'⚙',p_plate:'🛡',p_mag:'▤',p_cool:'❄',p_barrel:'🔫',p_optic:'🎯'};
 let gearOn=false,arm='';
 function gearBadge(){const p=P(),b=q('.ifgearb i');if(!b)return;const n=p&&p.inv?Object.values(p.inv).reduce((a,v)=>a+v,0):0;b.hidden=!n;b.textContent=n>99?'99+':String(n)}
-function gear(){const old=q('.ifgear'),pl=q('.ifpls');if(old){old.remove();gearOn=false;arm='';if(pl)pl.style.visibility='';return}if(pl)pl.style.visibility='hidden';if(!P()){toast0('Join the war first');return}gearOn=true;arm='';
+function gear(){const old=q('.ifgear'),pl=q('.ifpls');if(old){old.remove();gearOn=false;arm='';if(pl)pl.style.visibility='';return}if(pl)pl.style.visibility='hidden';if(!P()){toast0(joinMsg());return}gearOn=true;arm='';
  const w=h('div',{class:'ifgear'},h('div',{class:'ifgl'}),h('div',{class:'ifgm'}),h('div',{class:'ifgr'}),h('button',{class:'ifgx',type:'button','aria-label':'Close gear',onclick:gear},'✕'));q('.ifstage').append(w);gearDraw()}
 // action items are never handed out: whoever does the job takes one from the stock
 const ACTH={c4:'C4 comes out of your stock: select soldiers, double-tap an enemy mech, bunker or building, then Plant C4',mine:'Mines come out of your stock: select soldiers, double-tap the ground, then Plant mine (or Mine the route on a supply track)',smoke:'Smoke grenades come out of your stock: select soldiers and use the gold Smoke grenade on the wheel',keycard:'The keycard comes out of your stock when your troops repair the lab mech',atmine:'Mines come out of your stock'};
@@ -6983,7 +7038,7 @@ const nkey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 function twinOf(){if(!rid||!G||G.over||P())return null;const k=nkey(myName());if(!k)return null;return G.po.find(id=>id!==me()&&nkey(G.pl[id].n)===k)||null}
 async function claimTwin(id){const b=me0();AL={...AL,[b]:id};C.al={[rid]:AL};persist();try{await fetch(base('/r/'+rid+'/al/'+b),{method:'PUT',body:JSON.stringify(id)})}catch(e){}
  const L=q('.iflob');if(L)L.dataset.sig='';const p=P();if(p)view={x:p.hx+.5,y:p.hy+.5,z:30};hud();dirty=1;try{redrawAll()}catch(e){}toast0('You are commanding '+p.n+'’s army')}
-function lobby(){const L=q('.iflob');if(!L)return;const p=P(),show=!rid||!G||(!p&&!G.over);L.hidden=!show;if(!show)return;const tw=twinOf(),sig=(rid||'-')+':'+(G?G.po.length:0)+':'+(G&&G.over?1:0)+':'+(tw||'');if(L.dataset.sig===sig)return;L.dataset.sig=sig;
+function lobby(){const L=q('.iflob');if(!L)return;if(G&&rid){L.hidden=true;return}return;const tw=twinOf(),sig=(rid||'-')+':'+(G?G.po.length:0)+':'+(G&&G.over?1:0)+':'+(tw||'');if(L.dataset.sig===sig)return;L.dataset.sig=sig;
  const sp=h('div',{class:'ifsp'},...E.SPEEDS.map(s=>h('button',{class:'b'+(s===(C.sp||1)?' on':''),type:'button',onclick:e=>{C.sp=s;persist();L.querySelectorAll('.ifsp .b').forEach(x=>x.classList.toggle('on',x===e.currentTarget))}},s+'×')));
  L.replaceChildren(h('div',{class:'iflc'},h('h2',{},'IRON FALL'),h('p',{},'Autumn, somewhere past the end of the old war. Fog on the fields, ruins on the main road, and walking machines left rusting in the woods. Find them, fix them, and break the other bunkers.'),
   tw?h('div',{class:'iftwin'},h('p',{},'You are already in this war as '+G.pl[tw].n+', from your other app.'),h('button',{class:'b p big',type:'button',style:'--c:'+G.pl[tw].col,onclick:()=>{claimTwin(tw);sfx('ord')}},h('i',{class:'iftwc'}),'Continue as '+G.pl[tw].n,h('small',{},'Same army, same color, on this app too'))):null,
@@ -7036,7 +7091,7 @@ function replayStep(){const t=performance.now(),dt=Math.min(.25,(t-RP.last)/1000
 function replayEnd(){RP=null;visKey='';rpBar();toast0('Back to the war, live');dirty=1}
 // ---------- Auto: your commander gives orders while you are away ----------
 const AMODE={bal:['Balanced','Takes points, grabs nearby crates and mechs, fights when it has the numbers, and waits in ambush in the trees.'],def:['Defend','Stays near your bunker and the points you hold, digs in and waits in the trees.'],pat:['Patrol','Squads walk the rounds of the points you hold and fight what they find.'],mech:['Mechanics','Goes after derelict mechs and wrecks first: repairs them, salvages them and crews them.']};
-function autoTap(){const p=P();if(!p){toast0('Join the war first');return}if(!E.PARA){toast0('Auto works in wars started after this update');return}const on_=!p.auto;post({k:'auto',on:on_?1:0,m:p.am||'bal'});p.auto=on_?1:0;sideBtns();sfx('ord');
+function autoTap(){const p=P();if(!p){toast0(joinMsg());return}if(!E.PARA){toast0('Auto works in wars started after this update');return}const on_=!p.auto;post({k:'auto',on:on_?1:0,m:p.am||'bal'});p.auto=on_?1:0;sideBtns();sfx('ord');
  toast0(on_?'Auto is on. Units you have not given an order to in the last 20 minutes follow your standing orders':'Auto is off. Your troops only do what you tell them')}
 function standingSheet(){const p=P();if(!p)return;sheet('Standing orders',p_('What Auto does with troops you have not given an order to in the last 20 minutes of war time. Your own orders always come first.'),
  ...Object.keys(AMODE).map(k=>h('button',{class:'ifb wide'+((p.am||'bal')===k?' on':''),type:'button',onclick:()=>{post({k:'auto',on:1,m:k});p.am=k;close();sideBtns();toast0('Standing orders: '+AMODE[k][0])}},h('b',{},AMODE[k][0]),h('small',{},AMODE[k][1]),h('span',{},(p.am||'bal')===k?'✓':''))),
@@ -7047,16 +7102,10 @@ function sideBtns(){if(!el)return;const p=P(),ab=q('.ifab'),so=q('.ifsob'),rb=q(
 // who else can come in: other people, or nobody but the computers
 function aoPick(){return h('div',{class:'ifsp ifao'},...[[0,'Players can join'],[1,'Versus AI only']].map(([v,t])=>h('button',{class:'b'+(v===(C.ao?1:0)?' on':''),type:'button',onclick:e=>{C.ao=v;persist();e.currentTarget.parentNode.querySelectorAll('.b').forEach(x=>x.classList.toggle('on',x===e.currentTarget))}},t)))}
 function cpuPick(){return h('div',{class:'ifsp ifcpu'},...[0,1,2,3,4,5].map(n=>h('button',{class:'b'+(n===(C.cpu|0)?' on':''),type:'button',onclick:e=>{C.cpu=n;persist();e.currentTarget.parentNode.querySelectorAll('.b').forEach(x=>x.classList.toggle('on',x===e.currentTarget))}},n?String(n):'None')))}
-// ---------- the big moments go to the Street Sheet team chat ----------
-// Only bunkers falling, nukes starting, mechs taken and the end of the war. Every phone writes the same message under the same key, so it shows once
-const PC='-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
-function pushKey(ts,seed){let k='',t=ts;for(let i=0;i<8;i++){k=PC.charAt(t%64)+k;t=Math.floor(t/64)}for(let i=0;i<12;i++)k+=PC.charAt(Math.floor(E.hsh(seed,i,77)*64));return k}
-function warFeed(e){if(!rid||!G)return;const ok={hqx:1,nks:1,mcap:1,win:1}[e.k];if(!ok||(e.k==='mcap'&&e.q))return;const ts=Math.round(E.tsOf(G,e.t));if(Date.now()-ts>30*60000)return;
- const n=x=>(G.pl[x]&&G.pl[x].n)||'Someone',M_=e.mi!=null?E.MECHS[e.mi].n:'';const t={hqx:'🏚 Iron Fall: '+n(e.o)+'’s bunker was destroyed'+(e.by?' by '+n(e.by):''),nks:'☢ Iron Fall: '+n(e.o)+' started building a nuke',mcap:'🤖 Iron Fall: '+n(e.o)+' took the mech '+M_,win:'🏆 Iron Fall: '+n(e.o)+' won the war'}[e.k];
- let seed=0;for(const c of rid)seed=(seed*31+c.charCodeAt(0))|0;const key=pushKey(ts,seed^(e.n*2654435761));
- fetch(relay()+'/teams/'+teamCode()+'/chat/'+key+'.json',{method:'PUT',body:JSON.stringify({n:'Iron Fall',id:'ironfall',m:t,ts,iff:1})}).catch(()=>{})}
+// game events are no longer posted to the Street Sheet team chat
+function warFeed(){}
 // ---------- sheets ----------
-function hqSheet(){const p=P();if(!p){toast0('Join the war first');return}const busyN=G.u.filter(u=>u.o===me()&&u.k==='s'&&u.hp>0).length+p.q.length;
+function hqSheet(){const p=P();if(!p){toast0(joinMsg());return}const busyN=G.u.filter(u=>u.o===me()&&u.k==='s'&&u.hp>0).length+p.q.length;
  sheet('Your bunker',h('div',{class:'ifhqs'},h('div',{class:'ifrow'},h('b',{},'Supply'),h('span',{},'⛁ '+sup(p.sup))),h('div',{class:'ifrow'},h('b',{},'Bunker'),h('span',{},p.hq?Math.round(p.hp/p.hpm*100)+'% · '+sup(p.hp)+' hp':'Destroyed')),h('div',{class:'ifrow'},h('b',{},'Troops'),h('span',{},busyN+' of '+E.CAP)),
   p.q.length?h('p',{class:'h'},'Training: '+p.q.map(x=>E.CLS[x.cl].n).join(', ')):null,
   h('div',{class:'ifsec'},'Train troops'),h('div',{class:'ifbuy'},...E.BUY.map(cl=>{const C_=E.CLS[cl],w=E.WPN[C_.w],ok=p.sup>=C_.cost&&p.q.length<6&&busyN<E.CAP;return h('button',{class:'ifb'+(ok?'':' no'),type:'button',onclick:()=>{if(!ok)return;post({k:'b',cl});sfx('ord');close();toast0(C_.n+' ordered')}},h('b',{},C_.n),h('small',{},w.n+(C_.w2?' + '+E.WPN[C_.w2].n.toLowerCase():'')+(C_.rep?' · repairs fast':C_.heal?' · heals':'')),h('span',{},'⛁ '+C_.cost))})),
@@ -7251,14 +7300,13 @@ let saveT=0;
 // geiger counter: crackles while any of your soldiers stand on hot ground
 let gk=0;function geiger(){if(!G||!on||C.mute)return;const t=performance.now();if(t<gk)return;const n=G.u.filter(u=>u.o===me()&&u.k==='s'&&u.rad===G.tick&&E.alive(u)).length;if(!n){gk=t+400;return}sfx('tick');gk=t+30+Math.random()*(n>3?90:260)}
 function loop(){raf=0;if(!on)return;try{clockTick()}catch(e){}try{FE=Math.round(95+darkness()*55)}catch(e){}try{geiger()}catch(e){}try{ledger()}catch(e){}if(RP){try{replayStep()}catch(e){console.error(e);replayEnd()}try{const G0=G;G=RP.G;try{draw(Date.now()+off)}finally{G=G0}}catch(e){console.error(e)}raf=requestAnimationFrame(loop);return}try{advance(busy?40:12)}catch(e){console.error(e)}try{scanMiss()}catch(e){}q('.ifcatch').hidden=!busy;
- try{draw(Date.now()+off)}catch(e){console.error(e)}if(Date.now()-saveT>60000){saveT=Date.now();saveSnap();saveExp()}raf=requestAnimationFrame(loop)}
-async function show(noList){if(!el)build();el.hidden=false;on=true;document.body.classList.add('ifon');closeBubble();
- if(!M){const L=q('.iflob');L.hidden=false;L.replaceChildren(h('div',{class:'iflc'},h('p',{},'Loading the war…')))}
- await clock();await loadRound();if(!rid){M=null;G=null;lobbyEmpty();try{picMine()}catch(e){}if(!noList)gamesPanel();return}
- if(G&&!busy){const p=P();if(p)view={x:p.hx+.5,y:p.hy+.5,z:30}}hud();backAgain();if(!raf)raf=requestAnimationFrame(loop);try{picMine()}catch(e){}if(!noList)gamesPanel()}
+ if(!menuOpen)try{draw(Date.now()+off)}catch(e){console.error(e)}if(Date.now()-saveT>60000){saveT=Date.now();saveSnap();saveExp()}raf=requestAnimationFrame(loop)}
+async function show(noList){if(!el)build();el.hidden=false;on=true;document.body.classList.add('ifon');closeBubble();menuShow();
+ await clock();if(!rid)await loadRound();if(!rid){M=null;G=null;lobbyEmpty();try{picMine()}catch(e){}return}
+ if(G&&!busy){const p=P();if(p)view={x:p.hx+.5,y:p.hy+.5,z:30}}hud();backAgain();if(!raf)raf=requestAnimationFrame(loop);try{picMine()}catch(e){}}
 // one button shows the chosen speed; tapping it opens the choices
 function speedPick(done){sheet('Game speed',p_('At 1× a war takes about a day. 20× and 30× are for testing.'),h('div',{class:'ifsp'},...E.SPEEDS.map(s=>h('button',{class:'b'+(s===(C.sp||1)?' on':''),type:'button',onclick:()=>{C.sp=s;persist();close();done()}},s+'×'))),h('button',{class:'b',style:'width:100%;margin-top:10px',onclick:close},'Close'))}
-function lobbyEmpty(){const L=q('.iflob');L.hidden=false;L.dataset.sig='';
+function lobbyEmpty(){menuShow();return;const L=q('.iflob');
  L.replaceChildren(h('div',{class:'iflc'},h('h2',{},'IRON FALL'),h('p',{},'No war is going on. Start one and your friends can drop in any time.'),h('button',{class:'b',type:'button',onclick:()=>speedPick(lobbyEmpty)},'Speed: '+(C.sp||1)+'×'),h('small',{class:'iflbl'},'Computer opponents'),cpuPick(),aoPick(),h('button',{class:'b p big',type:'button',onclick:()=>newRound(C.sp||1,C.cpu|0,C.ao)},'Start a new war'),h('button',{class:'b',type:'button',onclick:()=>gamesPanel()},'All games'),h('button',{class:'b',type:'button',onclick:howTo},'How to play')))}
 function shut(){try{musicStop()}catch(e){}try{ledger(1)}catch(e){}markAway();on=false;if(el)el.hidden=true;document.body.classList.remove('ifon');closeBubble();stopNet();if(G&&rid){C.seen=C.seen||{};C.seen[rid]=G.tick;persist();saveSnap();saveExp();const p=P();if(p&&window.LC)LC.addXp('if:'+rid,p.xp||0)}}
 // red badge on the main menu: fights that started since you last looked
@@ -7309,16 +7357,7 @@ async function pullLed(){const id=me().id;if(!id)return;try{const r=await fetch(
 // experience comes only from games played in Lovecraft, so everyone starts at level 0
 function xpTotal(){let n=0;for(const k in rec.xp||{})n+=+rec.xp[k]||0;return n}
 const XPD=50,lcD=xp=>Math.floor(xp/XPD),lcLvl=xp=>lvlOf(lcD(xp));
-// FULL RESET on the server: wars, Door Wars, the coin ledger and race wagers go; everyone's cosmetics, spending and levels go back to zero.
-// Accounts, names and profile pictures stay. The first phone on this version does it and leaves a mark so no one does it twice.
-let resetP=null;
-function serverReset(){if(resetP)return resetP;resetP=(async()=>{try{const u=lcBase('/reset'),cur=await fetch(u,{cache:'no-store'}).then(r=>r.json());if(cur===LC_RESET)return;
-  const T_=p=>relay()+'/teams/'+teamCode()+p+'.json',del=p=>fetch(p,{method:'DELETE'}).catch(()=>{});
-  await Promise.all([del(lcBase('/l')),del(lcBase('/r')),del(T_('/if/r')),del(T_('/if/cur')),del(T_('/if/rooms')),del(T_('/if/clk')),del(T_('/dw'))]);
-  let all=null;try{all=await fetch(lcBase('/p'),{cache:'no-store'}).then(r=>r.json())}catch(e){}const up={};for(const id in all||{}){for(const k of ['sp','own','eq','xp','db','bd'])up[id+'/'+k]=null;up[id+'/v']=4}
-  if(Object.keys(up).length)await fetch(lcBase('/p'),{method:'PATCH',body:JSON.stringify(up)});
-  await fetch(u,{method:'PUT',body:JSON.stringify(LC_RESET)})}catch(e){resetP=null}})();return resetP}
-async function pull(){const id=me().id;if(!id)return;await serverReset();
+async function pull(){const id=me().id;if(!id)return;
  if(!INSS&&!EMB&&P0.ss){try{const r=await fetch(relay()+'/teams/'+teamCode()+'/members/'+id+'.json'),d=await r.json();if(d){remoteDr=+d.dr||0;rec.bd=+d.bd||0;if(d.pic&&!P0.pic)rec.pic=d.pic;keep()}}catch(e){}}
  let ok=false;try{const r=await fetch(lcBase('/p/'+id));if(r.ok){const d=await r.json();ok=true;if(d&&typeof d==='object')rec={sp:0,own:{},eq:{},xp:{},...d,pic:rec.pic};else rec={sp:0,own:{},eq:{},xp:{},pic:rec.pic}}}catch(e){}
  // fresh start for Lovecraft: zero coins, level 0, nothing bought yet. Doors and Street Sheet history do not carry over
@@ -7330,7 +7369,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'2.6.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'2.8.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
@@ -7443,7 +7482,7 @@ function hide(){if(el)el.hidden=true;open=false;document.body.classList.remove('
 // inside Street Sheet: before a game opens, fetch the newest Lovecraft. If there is one, Street Sheet swaps it in right now (it never swaps in the middle of a game)
 let chkBusy=false;
 async function play(k,direct){const gm=GAMES.find(x=>x.k===k);if(gm.soon){toast0(gm.n+' is coming soon');return}if(!me().id){if(!el)build();el.hidden=false;open=true;setup();return}
- if(chkBusy)return;chkBusy=true;try{const w=[serverReset().catch(()=>{})];if(EMB&&PAR.GP&&PAR.GP.load)w.push(PAR.GP.load().catch(()=>{}));await Promise.race([Promise.all(w),new Promise(r=>setTimeout(r,8000))])}finally{chkBusy=false}
+ if(chkBusy)return;chkBusy=true;try{const w=[];if(EMB&&PAR.GP&&PAR.GP.load)w.push(PAR.GP.load().catch(()=>{}));await Promise.race([Promise.all(w),new Promise(r=>setTimeout(r,8000))])}finally{chkBusy=false}
  try{if(EMB&&PAR.GP.ver&&PAR.GP.ver()&&PAR.GP.ver()!==LCVER)return}catch(e){}
  hide();ret=direct?'^'+k:k;markSeen(k);if(k==='dw')DW.open();else if(k==='if')IF.open()}
 // a game closed: come back here if it was opened from here
