@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="lcver" content="0.14.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1210,6 +1211,8 @@ body.lcon .lcfab,body.dwon .lcfab,body.ifon .lcfab{display:none}
 .lcssb p{margin:0;font-size:13.5px;line-height:1.35;color:#d8e9e4}
 .lcssb .b{width:100%}
 
+.lcupd{position:fixed;inset:0;z-index:2147483000;background:rgba(10,11,9,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#e6e2d0;font-family:system-ui,sans-serif;text-align:center;padding:24px}.lcupd b{font:800 22px system-ui,sans-serif;letter-spacing:.04em}.lcupd small{font-size:14px;color:#a9a693;max-width:280px}
+
 /* standalone only */
 body.lcsa .dwss{display:none!important}
 #ver{display:none}
@@ -1218,11 +1221,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.13.0</div>
+<div id="ver">v0.14.0</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.13.0";
+const LCVER="0.14.0";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -7301,7 +7304,9 @@ let saveT=0;
 let gk=0;function geiger(){if(!G||!on||C.mute)return;const t=performance.now();if(t<gk)return;const n=G.u.filter(u=>u.o===me()&&u.k==='s'&&u.rad===G.tick&&E.alive(u)).length;if(!n){gk=t+400;return}sfx('tick');gk=t+30+Math.random()*(n>3?90:260)}
 function loop(){raf=0;if(!on)return;try{clockTick()}catch(e){}try{FE=Math.round(95+darkness()*55)}catch(e){}try{geiger()}catch(e){}try{ledger()}catch(e){}if(RP){try{replayStep()}catch(e){console.error(e);replayEnd()}try{const G0=G;G=RP.G;try{draw(Date.now()+off)}finally{G=G0}}catch(e){console.error(e)}raf=requestAnimationFrame(loop);return}try{advance(busy?40:12)}catch(e){console.error(e)}try{scanMiss()}catch(e){}q('.ifcatch').hidden=!busy;
  if(!menuOpen)try{draw(Date.now()+off)}catch(e){console.error(e)}if(Date.now()-saveT>60000){saveT=Date.now();saveSnap();saveExp()}raf=requestAnimationFrame(loop)}
-async function show(noList){if(!el)build();el.hidden=false;on=true;document.body.classList.add('ifon');closeBubble();menuShow();
+async function show(resume){if(!el)build();el.hidden=false;on=true;document.body.classList.add('ifon');closeBubble();
+ if(typeof resume==='string'&&resume){await clock();await pickGame(resume);if(rid===resume){if(!raf)raf=requestAnimationFrame(loop);try{picMine()}catch(e){}return}}
+ menuShow();
  await clock();if(!rid)await loadRound();if(!rid){M=null;G=null;lobbyEmpty();try{picMine()}catch(e){}return}
  if(G&&!busy){const p=P();if(p)view={x:p.hx+.5,y:p.hy+.5,z:30}}hud();backAgain();if(!raf)raf=requestAnimationFrame(loop);try{picMine()}catch(e){}}
 // one button shows the chosen speed; tapping it opens the choices
@@ -7369,7 +7374,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'2.8.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'2.9.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
@@ -7477,18 +7482,20 @@ function draw(){if(!el)return;const m=me(),b=el.querySelector('.lcme');b.replace
  let sb=el.querySelector('.lcssb');if(ssTwin&&!sb){sb=h('div',{class:'lcssb'},h('p',{},'You are using a separate Lovecraft profile. Sign in with your Street Sheet profile so your games match in both apps. Your coins and cosmetics come with you.'),h('button',{class:'b p',type:'button',onclick:signSS},'Use my Street Sheet profile'));el.querySelector('.lctop').after(sb)}else if(!ssTwin&&sb)sb.remove();
  ssCheck();gbtn()}
 async function refreshBadges(){try{if(window.DW&&DW.badge)badges.dw=DW.badge()|0}catch(e){}try{localStorage.setItem('lovecraft.bdg',JSON.stringify(badges))}catch(e){}draw();try{if(window.IF){const n=await IF.badge();badges.if=n|0;try{localStorage.setItem('lovecraft.bdg',JSON.stringify(badges))}catch(e){}draw()}}catch(e){}}
-function show(){if(!el)build();el.hidden=false;open=true;document.body.classList.add('lcon');if(!me().id){setup();return}el.classList.remove('lcnew');const w=el.querySelector('.lcwel');if(w)w.remove();draw();pull();refreshBadges()}
+function show(){if(!el)build();el.hidden=false;open=true;document.body.classList.add('lcon');if(!me().id){setup();return}
+ {let rs=null;try{rs=JSON.parse(localStorage.getItem('lovecraft.resume')||'null')}catch(e){}if(rs&&Date.now()-rs.t<120000&&(rs.k==='if'||rs.k==='dw')){try{localStorage.removeItem('lovecraft.resume')}catch(e){}el.hidden=true;open=false;document.body.classList.remove('lcon');play(rs.k,1,rs);return}}el.classList.remove('lcnew');const w=el.querySelector('.lcwel');if(w)w.remove();draw();pull();refreshBadges()}
 function hide(){if(el)el.hidden=true;open=false;document.body.classList.remove('lcon')}
 // inside Street Sheet: before a game opens, fetch the newest Lovecraft. If there is one, Street Sheet swaps it in right now (it never swaps in the middle of a game)
 let chkBusy=false;
-async function play(k,direct){const gm=GAMES.find(x=>x.k===k);if(gm.soon){toast0(gm.n+' is coming soon');return}if(!me().id){if(!el)build();el.hidden=false;open=true;setup();return}
+async function play(k,direct,rs){const gm=GAMES.find(x=>x.k===k);if(gm.soon){toast0(gm.n+' is coming soon');return}if(!me().id){if(!el)build();el.hidden=false;open=true;setup();return}
+ if(rs){hide();ret=direct?'^'+k:k;if(k==='dw')DW.open();else if(k==='if')IF.open(rs.rid||null);setTimeout(()=>{try{toast0('Updated to v'+LCVER)}catch(e){}},900);return}
  if(chkBusy)return;chkBusy=true;try{const w=[];if(EMB&&PAR.GP&&PAR.GP.load)w.push(PAR.GP.load().catch(()=>{}));await Promise.race([Promise.all(w),new Promise(r=>setTimeout(r,8000))])}finally{chkBusy=false}
  try{if(EMB&&PAR.GP.ver&&PAR.GP.ver()&&PAR.GP.ver()!==LCVER)return}catch(e){}
  hide();ret=direct?'^'+k:k;markSeen(k);if(k==='dw')DW.open();else if(k==='if')IF.open()}
 // a game closed: come back here if it was opened from here
 function back(k){if(ret===k){ret='';show()}else if(ret==='^'+k){ret='';try{if(!document.getElementById('ov').hidden)close()}catch(e){}show();if(EMB)try{PAR.GP.hide()}catch(e){}}}
 // what is on screen right now: the launcher, a game, or nothing
-function where(){if(document.body.classList.contains('dwon'))return'dw';if(document.body.classList.contains('ifon'))return'if';return open?'lc':''}
+function where(){if(updating)return'upd';if(document.body.classList.contains('dwon'))return'dw';if(document.body.classList.contains('ifon'))return'if';return open?'lc':''}
 // ---- profile and the big badge
 // The ring grows with experience earned in the games (10 XP = one step), with orbiting sparks, a rotating frame and a rank plate on top of the Street Sheet badge.
 // the badge works like Street Sheet's: it starts plain and earns more detail level by level, from Lovecraft experience only
@@ -7606,7 +7613,25 @@ function fab(){if(!INSS)return;const add=()=>{const old=document.querySelector('
  const b=h('button',{id:'lcgBtn',type:'button','aria-label':'Games',onclick:show},h('img',{src:LCA.emb,alt:''}),h('i',{hidden:true}));document.body.append(b);document.body.classList.add('lcg');gbtn()};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(add,0));else setTimeout(add,0)}
 fab();
-return{_av:(n,p,xp)=>avatar(n,p,xp,96),show,hide,back,play,where,me,coins,skins,addXp,shop,profile,deals,doorsAll,door,led,pullLed,settleRace,isOpen:()=>open}})();
+// ---- live updates: when a newer Lovecraft goes up while you are playing, the game pauses, says Updating, loads the new version and drops you back into the same game
+// Only the first kilobyte of the page is fetched to check (the version sits in a meta tag at the top). Wars replay with the engine they were started on, so they carry over
+let updating=false,updT=0;
+const SELF=()=>EMB?new URL('../lovecraft/index.html',document.baseURI).href:location.href.split('#')[0].split('?')[0];
+const vNum=v=>String(v||'').split('.').map(x=>+x||0).reduce((a,x)=>a*1000+x,0);
+async function updCheck(gap){if(updating||document.hidden)return;const t=Date.now();if(t-updT<(gap==null?150000:gap))return;updT=t;
+ try{const r=await fetch(SELF(),{cache:'no-store',headers:{Range:'bytes=0-2047'}});if(!r.ok)return;const tx=(await r.text()).slice(0,300000),m=tx.match(/name="lcver" content="([^"]+)"/)||tx.match(/const LCVER="([^"]+)"/);
+  if(m&&vNum(m[1])>vNum(LCVER))updGo(m[1])}catch(e){}}
+async function updGo(v){if(updating)return;const k=where();if(k!=='if'&&k!=='dw')return;updating=true;
+ const ov=h('div',{class:'lcupd'},h('b',{},'Updating…'),h('small',{},'Your game pauses for a moment and picks up right where you were'));document.body.append(ov);
+ let r_='';try{if(k==='if'){r_=IF.peek().rid||'';IF.close()}else if(window.DW&&DW.close)DW.close()}catch(e){}
+ try{localStorage.setItem('lovecraft.resume',JSON.stringify({k,rid:r_,t:Date.now(),v}))}catch(e){}
+ if(!EMB){setTimeout(()=>location.replace(SELF()+'?u='+Date.now()),400);return}
+ let ok=false;try{await Promise.race([PAR.GP.load().then(()=>{ok=true}),new Promise(r=>setTimeout(r,25000))])}catch(e){}
+ // still here: the new version could not be fetched. Carry on with this one
+ try{if(PAR.GP.ver&&PAR.GP.ver()!==LCVER)return}catch(e){}updating=false;ov.remove();try{localStorage.removeItem('lovecraft.resume')}catch(e){}play(k,1,{k,rid:r_})}
+setInterval(()=>{const w=where();if(w==='if'||w==='dw')updCheck()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const w=where();if(w==='if'||w==='dw')updCheck(20000)}});
+return{updCheck,_av:(n,p,xp)=>avatar(n,p,xp,96),show,hide,back,play,where,me,coins,skins,addXp,shop,profile,deals,doorsAll,door,led,pullLed,settleRace,isOpen:()=>open}})();
 window.LC=LC;
 
 document.body.classList.add('lcsa');LC.show();
