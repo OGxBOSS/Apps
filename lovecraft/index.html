@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.17.1">
+<meta name="lcver" content="0.17.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1227,11 +1227,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.17.1</div>
+<div id="ver">v0.17.3</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.17.1";
+const LCVER="0.17.3";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -7964,6 +7964,8 @@ const engOf=v=>(v|0)===IFE.ENG?IFE:(typeof IFE8!=='undefined'&&(v|0)===IFE8.ENG)
 // then switches to the newer rules (sw is a list of [tick, engine]). So a rules update reaches running wars, the same way on every phone.
 let SW=[],swDone='';
 const UPG_MIN=6;
+const ENGS=()=>[IFE,typeof IFE9!=='undefined'?IFE9:null,typeof IFE8!=='undefined'?IFE8:null,typeof IFE7!=='undefined'?IFE7:null,typeof IFE6!=='undefined'?IFE6:null].filter(Boolean);
+function engSize(){if(!M)return;for(const e of ENGS())try{e.setSize(M.W,M.wrap)}catch(_){}}
 function chainEng(base,sw){if(!sw.length)return base;const L=engOf(sw[sw.length-1][1])||IFE,C=Object.create(L);C.fresh=(M_,mt)=>base.fresh(M_,mt);C.gen=base.gen;
  C.simTo=(G_,M_,mt,cm,T,onTick)=>{for(let g=0;g<20;g++){const cur=engOf(G_.v)||base,nx=sw.find(s=>s[0]>=G_.tick&&s[1]!==G_.v&&engOf(s[1]));
    if(!nx){cur.simTo(G_,M_,mt,cm,T,onTick);return G_}
@@ -7971,7 +7973,7 @@ function chainEng(base,sw){if(!sw.length)return base;const L=engOf(sw[sw.length-
    const ne=engOf(nx[1]);if(ne.adopt)ne.adopt(G_,M_);else G_.v=nx[1]}return G_};return C}
 // which engine a state at tick t should be on
 const swAt=t=>{let v=meta&&meta.v;for(const s of SW)if(s[0]<t)v=s[1];return v};
-function swSet(sw){sw=(Array.isArray(sw)?sw:[]).filter(s=>Array.isArray(s)&&engOf(s[1])).map(s=>[s[0]|0,s[1]|0]).sort((a,b)=>a[0]-b[0]);const sig=JSON.stringify(sw);if(sig===JSON.stringify(SW))return false;SW=sw;E=chainEng(engOf(meta.v),SW);
+function swSet(sw){sw=(Array.isArray(sw)?sw:[]).filter(s=>Array.isArray(s)&&engOf(s[1])).map(s=>[s[0]|0,s[1]|0]).sort((a,b)=>a[0]-b[0]);const sig=JSON.stringify(sw);if(sig===JSON.stringify(SW))return false;SW=sw;E=chainEng(engOf(meta.v),SW);engSize();sizeTo();
  // this phone already went past a switch with the old rules: replay from the start
  if(G&&G.tick>0&&G.v!==swAt(G.tick)&&!SW.some(s=>s[0]===G.tick)){G=E.fresh(M,meta);snaps=[];redrawAll()}return true}
 async function engUp(){if(!rid||!G||!meta||swDone===rid||busy)return;swDone=rid;const r0=rid;
@@ -7981,7 +7983,7 @@ async function engUp(){if(!rid||!G||!meta||swDone===rid||busy)return;swDone=rid;
   const h={};if(et)h['if-match']=et;r=await fetch(u,{method:'PUT',headers:h,body:JSON.stringify(nw)});
   await new Promise(ok=>setTimeout(ok,1500));sw=await getJ('/rooms/'+rid+'/sw').catch(()=>null);if(r0===rid)swSet(sw||nw)}catch(e){swDone=''}}
 async function loadRound(want){let cur=null;const r0=want||C.rm;if(r0){cur=await getJ('/rooms/'+r0).catch(()=>null);if(cur&&(!cur.rid||cur.over&&!want))cur=null}if(!cur&&!want)cur=await getJ('/cur').catch(()=>null);const EN=cur&&engOf(cur.v);if(!cur||!cur.rid||!cur.t0||!EN){rid=null;M=G=meta=null;return null}
- if(cur.rid!==rid){E=EN;rid=cur.rid;lastKey='';AL=(C.al&&C.al[rid])||{};meta={seed:cur.seed,t0:cur.t0,sp:cur.sp||1,rv:cur.rv|0,sz:cur.sz|0,ao:cur.ao?1:0,v:cur.v|0};SW=[];swDone='';swSet(cur.sw);cmds=[];keys=new Set();snaps=[];M=E.gen(meta.seed,meta.rv,meta.sz);sizeTo();RP=null;G=null;stat=canopy=null;stage={};vstage={};
+ if(cur.rid!==rid){E=EN;rid=cur.rid;lastKey='';AL=(C.al&&C.al[rid])||{};meta={seed:cur.seed,t0:cur.t0,sp:cur.sp||1,rv:cur.rv|0,sz:cur.sz|0,ao:cur.ao?1:0,v:cur.v|0};SW=[];swDone='';swSet(cur.sw);cmds=[];keys=new Set();snaps=[];M=E.gen(meta.seed,meta.rv,meta.sz);engSize();sizeTo();RP=null;G=null;stat=canopy=null;stage={};vstage={};
   // start from the copy saved on this phone if it is still valid
   try{const sv=JSON.parse(localStorage.getItem(LK+'.snap')||'null');if(sv&&sv.rid===rid&&sv.v===meta.v)C.pending=sv}catch(e){}
   if(!G)G=E.fresh(M,meta);loadExp();try{decLoad()}catch(e){}if(C.rm!==rid){C.rm=rid;persist()}ON={};onT=0;beatT=0}
@@ -8195,7 +8197,7 @@ function redrawAll(){stat=null;dtSeen={}}
 // ---------- fog of war ----------
 // Your units see a long way across open ground, only a few steps into a forest, and nothing in a forest from outside it.
 let vis=null,explored=null;
-function loadExp(){explored=new Uint8Array(N);try{const s=localStorage.getItem(LK+'.exp.'+rid);if(s){const b=atob(s);for(let i=0;i<N&&i<b.length;i++)explored[i]=b.charCodeAt(i)}}catch(e){}}
+function loadExp(){explored=new Uint8Array(N);try{const s=localStorage.getItem(LK+'.exp.'+rid);if(s){const b=atob(s);if(b.length===N)for(let i=0;i<N;i++)explored[i]=b.charCodeAt(i)}}catch(e){}}
 function saveExp(){if(!explored||!rid)return;try{let s='';for(let i=0;i<N;i++)s+=String.fromCharCode(explored[i]);localStorage.setItem(LK+'.exp.'+rid,btoa(s))}catch(e){}}
 // line of sight (new wars): each of your units casts rays out to its sight range. Forests, buildings and smoke stop a ray.
 // The first tree line, wall or smoke edge still shows (dimmed, 1), but nobody hiding there shows unless you are close (2 = fully seen).
@@ -8773,7 +8775,7 @@ function single(cx,cy){if(pickMode){const [px,py]=toMap(cx,cy),f=pickMode;pickMo
  if(sel.size){sel.clear();selBar()}}
 // ---------- the order bubble ----------
 const OPS={move:['Move','➜'],amove:['Attack-move','⚔'],sneak:['Sneak','🌲'],shelter:['Take cover','🛡'],suppress:['Suppress','💥'],hold:['Hold here','✋'],repair:['Repair','🔧'],board:['Board mech','🪖'],loot:['Grab crate','📦'],bomb:['Plant C4','🧨'],trap:['Set trap','⚠'],merge:['Merge squads','🔗'],retreat:['Fall back','🏠'],
- crash:['Crash through','💢'],destroy:['Destroy','🎯'],sweep:['Sweep the trees','🔥'],barrage:['Bombard','☄'],smokeg:['Smoke grenade','💨'],salv:['Salvage','🔩'],ambush:['Set ambush','🎯'],enter:['Enter building','🚪'],mineroute:['Mine the route','💣'],build:['Build','🛠'],ability:['Ability','✨'],eject:['Eject pilot','⏏'],attack:['Attack','⚔']};
+ crash:['Crash through','💢'],destroy:['Destroy','🎯'],sweep:['Sweep the trees','🔥'],barrage:['Bombard','☄'],smokeg:['Smoke grenade','💨'],salv:['Salvage','🔩'],ambush:['Set ambush','🎯'],enter:['Enter building','🚪'],mineroute:['Mine the route','💣'],build:['Build','🛠'],ability:['Ability','✨'],eject:['Exit mech','⇩'],attack:['Attack','⚔']};
 function dbl(cx,cy){if(!sel.size){const c=toMap(cx,cy);view.z*=1.7;clampV();const m=toMap(cx,cy);view.x+=c[0]-m[0];view.y+=c[1]-m[1];clampV();return}
  const [mx,my]=toMap(cx,cy),us=[...sel].map(id=>E.unit(G,id)).filter(u=>u&&E.alive(u)),S=us.filter(u=>u.k==='s'),Mm=us.filter(u=>u.k==='m');if(!us.length){sel.clear();selBar();return}
  const tu=pick(cx,cy),i=Math.floor(my)*W+Math.floor(mx),v=E.tt(G,M,i),bAt=i>=0&&i<N?M.bAt[i]:-1,vAt=i>=0&&i<N?M.vAt[i]:-1,crate=G.cr.find(c=>!c.got&&Math.abs(c.x-mx)<.7&&Math.abs(c.y-my)<.7&&visAt(c.x,c.y)),
@@ -9308,7 +9310,7 @@ function confDraw(cw,ch,now){if(!CONF.length)return;const pn=performance.now();g
 function giveUpAsk(btn){if(btn.dataset.sure){post({k:'gv'});sfx('ord');close();toast0('You gave up this war');setTimeout(()=>{try{shut();window.LC&&LC.show()}catch(e){}},1400);return}btn.dataset.sure='1';btn.textContent='Tap again to give up for good';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent='Give up this war'}},4000)}
 // ---------- music: one song, very quiet, on a loop forever. Two players take turns so the end fades into the start with no gap ----------
 let MUS=null,MUSON=true,MUSURL='';try{MUSON=localStorage.getItem(LK+'.mus')!=='0'}catch(e){}
-const MUSVOL=.06,MUSX=4;
+const MUSVOL=.042,MUSX=4;
 // the song is its own file, music.m4a, sitting next to Lovecraft's index.html (inside Street Sheet the page lives one folder over)
 function musURL(){if(MUSURL)return MUSURL;try{const b=new URL(document.baseURI);MUSURL=new URL(window.LC_EMB&&!/\/lovecraft\/[^/]*$/.test(b.pathname)?'../lovecraft/music.m4a':'music.m4a',b).href}catch(e){MUSURL='music.m4a'}return MUSURL}
 // the song is decoded once into memory and played through Web Audio (the same path as the sound effects, which iPhones play reliably).
@@ -9779,7 +9781,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'3.2.1'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'3.2.3'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
