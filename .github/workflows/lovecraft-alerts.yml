@@ -1,0 +1,126 @@
+# Lovecraft alerts: every 5 minutes GitHub starts a run that stays up about 10 minutes and checks every running Iron Fall war
+# once a minute, then sends phone alerts. Runs overlap on purpose, so a late start never leaves a gap.
+# Needs one repository secret: LC_VAPID_PRIVATE (Settings > Secrets and variables > Actions).
+name: Lovecraft alerts
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: lovecraft/index.html
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Get the push library
+        run: npm install --no-save --no-audit --no-fund web-push@3.6.7
+      - name: Watch the wars
+        env:
+          LC_VAPID_PRIVATE: ${{ secrets.LC_VAPID_PRIVATE }}
+        run: |
+          cat > watch.js <<'JS'
+          // Lovecraft alerts: GitHub starts this every 5 minutes and it stays up about 10, so runs overlap and a late start costs nothing.
+          // Every minute it catches each running Iron Fall war up to now with the game's own rules (read out of lovecraft/index.html),
+          // works out what each player should hear about, and sends it to their phones. Phones run the same rules, so this sees exactly what they see.
+          const fs=require('fs'),zlib=require('zlib'),crypto=require('crypto'),webpush=require('web-push');
+          const DB=process.env.LC_DB||'https://street-sheet-default-rtdb.firebaseio.com/teams/twonadt/if';
+          const PUB='BAYTZ64osDu9z8PAFW_CqQ2gXfy3Nxp8ItS-urxYcRJwzMtcgN-krCFieeQnBZpYdpCFknJzWN6_vyGxWHsN7x8',PRIV=process.env.LC_VAPID_PRIVATE||'',DRY=!!process.env.LC_DRY;
+          const RUN=+(process.env.LC_RUN_MS||570000),LOOP=+(process.env.LC_LOOP_MS||60000),LAG=1200+15000,STALE=6*60000;
+          if(!DRY){if(!PRIV){console.log('LC_VAPID_PRIVATE secret is missing');process.exit(1)}webpush.setVapidDetails('https://github.com/OGxBOSS/apps',PUB,PRIV)}
+          const T0=Date.now(),log=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
+          // ---- the rules, exactly as the game ships them ----
+          const html=fs.readFileSync(process.env.LC_HTML||'lovecraft/index.html','utf8'),ia=html.indexOf('/*IFE*/'),ib=html.indexOf('/*/IFE*/');
+          if(ia<0||ib<0){log('no rules found in index.html');process.exit(1)}
+          const code=html.slice(ia,ib),names=[...code.matchAll(/const (IFE\d*)=\(\(\)=>/g)].map(m=>m[1]);
+          const ENGS=new Function(code+'\nreturn ['+names.join(',')+'];')(),engOf=v=>ENGS.find(e=>e.ENG===(v|0))||null,NEWEST=ENGS.reduce((a,e)=>e.ENG>a.ENG?e:a);
+          // a war keeps its history: replay with the rules it started on, switching where /rooms/{rid}/sw says (same as the phones)
+          function chain(base,sw){if(!sw.length)return base;const L=engOf(sw[sw.length-1][1])||NEWEST,C=Object.create(L);C.fresh=(M,mt)=>base.fresh(M,mt);C.gen=base.gen;
+           C.simTo=(G,M,mt,cm,T,on)=>{for(let g=0;g<20;g++){const cur=engOf(G.v)||base,nx=sw.find(s=>s[0]>=G.tick&&s[1]!==G.v&&engOf(s[1]));
+             if(!nx){cur.simTo(G,M,mt,cm,T,on);return G}
+             if(G.tick<nx[0]){cur.simTo(G,M,mt,cm,Math.min(T,cur.tsOf(G,nx[0])),on);if(G.tick<nx[0]||G.over)return G}
+             const ne=engOf(nx[1]);if(ne.adopt)ne.adopt(G,M);else G.v=nx[1]}return G};return C}
+          // ---- Firebase over plain HTTPS ----
+          async function req(p,o={},retry=1){let r;try{r=await fetch(DB+p+'.json'+(o.q||''),{method:o.m||'GET',headers:o.h||{},body:o.b!==undefined?JSON.stringify(o.b):undefined,signal:AbortSignal.timeout(25000)})}catch(e){if(retry>0){await new Promise(z=>setTimeout(z,1500));return req(p,o,retry-1)}throw e}
+           if(o.raw)return r;if(!r.ok)throw new Error(p+' '+r.status);return r.json()}
+          const get=p=>req(p),put=(p,b)=>req(p,{m:'PUT',b}),del=p=>req(p,{m:'DELETE'});
+          // ---- what is worth an alert ----
+          const inMin=ms=>ms<60000?'under a minute':Math.round(ms/60000)+' minute'+(Math.round(ms/60000)===1?'':'s'),nm=(G,id)=>String((G.pl[id]&&G.pl[id].n)||'Someone').replace(/ \(CPU\)$/,'');
+          const PWN={art:'💥 Someone called in an artillery strike',owl:'🛰️ Someone fired up the OWL orbital laser',rec:'✈️ Someone sent a recon flyover',smk:'💨 Someone laid down a smoke barrage'};
+          const THR={fight:10*60000,hq:10*60000,spot:15*60000};
+          function owlOn(G,tg,pid){if(!tg)return false;const id=+tg.slice(1);if(tg[0]==='u'){const u=G.u.find(x=>x.id===id);return!!u&&u.o===pid}if(tg[0]==='s'){const s=(G.st||[]).find(x=>x.id===id);return!!s&&s.o===pid}const c=G.cp.find(x=>x.id===id);return!!c&&c.o===pid}
+          // one alert for one player, or nothing
+          function say(W,G,c,pid){const e=c.e,mine=e&&e.o===pid;switch(c.k){
+           case'fight':return mine?['fight','⚔️ Your troops are in a fight'+(e.vs&&G.pl[e.vs]?' with '+nm(G,e.vs):'')]:null;
+           case'hq':return c.o===pid?['hq','🏚️ Your bunker is under attack!']:null;
+           case'spot':return c.o===pid?['spot','👁️ Enemies spotted near your troops']:null;
+           case'nks':return mine?null:['nks','☢️ '+nm(G,e.o)+' started building a nuke. It fires in '+inMin(W.E.NUKE.tt*G.sg.r)];
+           case'pw':return mine?null:e.w==='owl'&&owlOn(G,e.tg,pid)?['pw','🛰️ The OWL orbital laser is locked on to one of yours!']:PWN[e.w]?['pw',PWN[e.w]]:null;
+           case'sdw':return['sdw','📦 A supply drop lands in '+inMin(150*G.sg.r)];
+           case'cvw':return['cvw','🚚 A Red Patrol convoy is coming down the main road'];
+           case'hqx':return mine?['hqx','💀 Your bunker was destroyed']:['hqx','🏚️ '+nm(G,e.o)+'’s bunker was destroyed'];
+           case'win':return mine?['win','🏆 You won the war!']:['win','🏁 '+nm(G,e.o)+' won the war'];
+           case'j':return mine||!G.pl[e.o]||G.pl[e.o].cpu?null:['j',nm(G,e.o)+' joined the war']}return null}
+          const WATCH=new Set(['fight','nks','pw','sdw','cvw','hqx','win','j']);
+          // ---- one war ----
+          const wars=new Map();let subs={},rooms={};
+          const keyHash=L=>crypto.createHash('sha1').update(L.map(c=>c.key).join(',')).digest('hex').slice(0,16);
+          function setup(rid,r){const meta={seed:r.seed,t0:r.t0,sp:r.sp||1,rv:r.rv|0,sz:r.sz|0,ao:r.ao?1:0,v:r.v|0},base=engOf(meta.v);if(!base)return null;
+           const W={rid,meta,base,swS:'',SW:[],E:base,M:null,G:null,cmds:[],keys:new Set(),lastKey:'',snaps:[],cand:[],evN:0,spot:{},ha:{},saved:0,loops:0};W.M=base.gen(meta.seed,meta.rv,meta.sz);swSet(W,r.sw);return W}
+          function size(W){for(const e of ENGS)try{e.setSize(W.M.W,W.M.wrap)}catch(_){}}
+          const swAt=(W,t)=>{let v=W.meta.v;for(const s of W.SW)if(s[0]<t)v=s[1];return v};
+          function swSet(W,sw){sw=(Array.isArray(sw)?sw:[]).filter(s=>Array.isArray(s)&&engOf(s[1])).map(s=>[s[0]|0,s[1]|0]).sort((a,b)=>a[0]-b[0]);const sig=JSON.stringify(sw);if(sig===W.swS)return;W.swS=sig;W.SW=sw;W.E=chain(W.base,sw);
+           if(W.G&&W.G.tick>0&&W.G.v!==swAt(W,W.G.tick)&&!sw.some(s=>s[0]===W.G.tick)){W.G=null;W.snaps=[]}}
+          function add(W,k,c){if(!c||W.keys.has(k)||typeof c.ts!=='number')return;W.keys.add(k);if(k>W.lastKey)W.lastKey=k;c.key=k;const L=W.cmds;let i=L.length;while(i>0&&(L[i-1].ts>c.ts||(L[i-1].ts===c.ts&&L[i-1].key>k)))i--;L.splice(i,0,c);
+           // an order that lands in the past: back up to a saved moment and replay
+           const G=W.G;if(G&&(i<(G.ci|0)||c.ts<=W.E.tsOf(G,G.tick))){let s=null;for(let j=W.snaps.length-1;j>=0;j--)if(W.snaps[j].ci<=i&&W.E.tsOf(W.snaps[j].G,W.snaps[j].G.tick)<c.ts){s=W.snaps[j];break}W.snaps=W.snaps.filter(q=>q.ci<=i);W.G=s?JSON.parse(JSON.stringify(s.G)):null}}
+          async function load(W){const all=await get('/r/'+W.rid+'/c');if(all)for(const k in all)add(W,k,all[k]);
+           // start from the last saved copy if it still matches the orders
+           try{const s=await get('/w/'+W.rid+'/s');if(s&&s.v===W.meta.v&&s.ci<=W.cmds.length&&s.kh===keyHash(W.cmds.slice(0,s.ci))){const G=JSON.parse(zlib.gunzipSync(Buffer.from(s.g,'base64')));if(!G.tick||G.v===swAt(W,G.tick)||W.SW.some(q=>q[0]===G.tick)){W.G=G;log(W.rid,'from saved copy at tick',G.tick)}}}catch(e){log(W.rid,'saved copy unusable',e.message)}
+           if(!W.G){size(W);W.G=W.E.fresh(W.M,W.meta)}W.evN=W.G.en|0;for(const p of W.G.po){const P=W.G.pl[p];W.ha[p]=P.ha|0;W.spot[p]=new Set(W.G.spot&&W.G.spot[p]||[])}}
+          async function pull(W){const q='?orderBy=%22%24key%22&startAt=%22'+encodeURIComponent(W.lastKey)+'%22',d=await req('/r/'+W.rid+'/c',{q});if(d&&typeof d==='object')for(const k in d)add(W,k,d[k]);if(!W.G){size(W);W.G=W.E.fresh(W.M,W.meta);W.evN=W.G.en|0}}
+          // note what happened on each tick: new events, bunker hits, newly seen enemies
+          function onTick(W,G){const t=G.tick,L=G.ev;let i=L.length;while(i>0&&L[i-1].n>W.evN)i--;for(;i<L.length;i++){const e=L[i];W.evN=e.n;if(WATCH.has(e.k))W.cand.push({t,k:e.k,e})}
+           for(const p of G.po){const P=G.pl[p];if(P.cpu)continue;if((P.ha|0)>(W.ha[p]|0)){W.ha[p]=P.ha;W.cand.push({t,k:'hq',o:p})}
+            if(t%5===0&&G.spot){const now=new Set(G.spot[p]||[]),was=W.spot[p]||new Set();for(const id of now)if(!was.has(id)){const u=G.u.find(x=>x.id===id);if(u&&u.o!=='z'&&u.o!==p&&!(u.k==='m'&&u.st==='der')&&u.hp>0){W.cand.push({t,k:'spot',o:p});break}}W.spot[p]=now}}
+           if(t%200===0){W.snaps.push({G:JSON.parse(JSON.stringify(G)),ci:G.ci|0});if(W.snaps.length>10)W.snaps.splice(1,1)}}
+          function sim(W,until,budget){const t0=Date.now(),G=()=>W.G;size(W);
+           while(!G().over&&W.E.tsOf(G(),G().tick+1)<=until&&Date.now()-t0<budget){const T=Math.min(until,W.E.tsOf(G(),G().tick+1500));W.E.simTo(G(),W.M,W.meta,W.cmds,T,g=>onTick(W,g))}}
+          // send what is new, once: the alert cursor in Firebase says how far alerts went, and only the run that moves it sends
+          async function alerts(W,room){const G=W.G,now=Date.now(),fresh=W.cand.filter(c=>W.E.tsOf(G,c.t)>=now-STALE);W.cand=[];if(!fresh.length)return;
+           const humans=G.po.filter(p=>!G.pl[p].cpu&&subs[p]),on=(room&&room.on)||{};if(!humans.length)return;
+           for(let tries=0;tries<3;tries++){const r=await req('/w/'+W.rid+'/a',{raw:1,h:{'X-Firebase-ETag':'true'}}),et=r.headers.get('ETag'),cur=(await r.json())||{t:0,thr:{}};cur.thr=cur.thr||{};
+            const out=[];for(const c of fresh){if(c.t<=(cur.t|0))continue;for(const p of humans){if(now-(+on[p]||0)<75000)continue;const s=say(W,G,c,p);if(!s)continue;const [cat,body]=s,th=THR[cat],tk=p+'_'+cat;
+              if(th){const l=+cur.thr[tk]||0;if(now-l<th)continue;cur.thr[tk]=now}out.push({p,cat,body})}}
+            const nt=Math.max(cur.t|0,...fresh.map(c=>c.t));const w=await req('/w/'+W.rid+'/a',{m:'PUT',h:et?{'if-match':et}:{},b:{t:nt,thr:cur.thr},raw:1});if(w.status===412)continue;if(!w.ok)return;
+            for(const o of out)await send(o.p,{title:'Iron Fall',body:o.body,tag:W.rid+'-'+o.cat,url:'./?war='+W.rid});return}}
+          async function send(pid,msg){for(const dk in subs[pid]||{}){const s=subs[pid][dk]&&subs[pid][dk].s;if(!s||!s.endpoint)continue;
+            if(DRY){log('ALERT',pid,dk,JSON.stringify(msg));continue}
+            try{await webpush.sendNotification(s,JSON.stringify(msg),{TTL:3600,urgency:'high'});log('sent',pid,msg.body)}
+            catch(e){log('push failed',pid,e.statusCode||'',e.body||e.message);if(e.statusCode===404||e.statusCode===410)await del('/push/'+pid+'/'+dk).catch(()=>{})}}}
+          async function save(W){const G=W.G;if(!G)return;try{const st=await get('/w/'+W.rid+'/st');if((st|0)>=G.tick)return;
+            await put('/w/'+W.rid+'/s',{v:W.meta.v,ci:G.ci|0,kh:keyHash(W.cmds.slice(0,G.ci|0)),g:zlib.gzipSync(JSON.stringify(G)).toString('base64'),at:Date.now()});await put('/w/'+W.rid+'/st',G.tick);W.saved=G.tick}catch(e){log(W.rid,'save failed',e.message)}}
+          // ---- the loop ----
+          async function round(last){rooms=(await get('/rooms'))||{};subs=(await get('/push'))||{};const now=Date.now();
+           const live=Object.values(rooms).filter(r=>r&&r.rid&&r.t0&&!r.over&&engOf(r.v)&&now-r.t0<30*864e5);
+           for(const r of live){let W=wars.get(r.rid);
+            // only wars with someone who has alerts on are worth the work
+            const inIt=Object.keys(Object.assign({},r.n||{},r.st||{})).some(p=>subs[p]);if(!inIt&&!W)continue;
+            try{if(!W){W=setup(r.rid,r);if(!W)continue;wars.set(r.rid,W);await load(W)}else{swSet(W,r.sw);await pull(W)}
+             const left=RUN-(Date.now()-T0);sim(W,Date.now()-LAG,Math.max(5000,Math.min(left-20000,240000)/Math.max(1,live.length)));
+             await alerts(W,r);W.loops++;if(last||W.loops%3===0)await save(W);
+             log(r.rid,'tick',W.G.tick,W.G.over?'over':'',W.E.tsOf(W.G,W.G.tick+1)<=Date.now()-LAG-60000?'catching up':'')}catch(e){log(r.rid,'error',e.stack||e.message)}}}
+          (async()=>{log('rules',names.join(' '),'newest',NEWEST.ENG);
+           for(;;){const t=Date.now(),last=t-T0+LOOP>RUN;await round(last).catch(e=>log('round failed',e.message));if(last)break;const wait=LOOP-(Date.now()-t);if(wait>0)await new Promise(r=>setTimeout(r,wait))}
+           log('done')})();
+
+          JS
+          node watch.js
