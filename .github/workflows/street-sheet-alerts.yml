@@ -1,0 +1,85 @@
+# Street Sheet alerts: every 5 minutes GitHub starts a run that stays up about 10 minutes and, once a minute, sends real phone
+# notifications to everyone who turned them on in Street Sheet: team chat, teammates' deals, comeback reminders, evening boosts
+# and the 8 PM recap. Runs overlap on purpose, so a late start never leaves a gap.
+# Uses the same repository secret as the Lovecraft alerts: LC_VAPID_PRIVATE.
+name: Street Sheet alerts
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Get the push library
+        run: npm install --no-save --no-audit --no-fund web-push@3.6.7
+      - name: Send the alerts
+        env:
+          LC_VAPID_PRIVATE: ${{ secrets.LC_VAPID_PRIVATE }}
+        run: |
+          cat > watch.js <<'JS'
+          // Street Sheet alerts: GitHub starts this every 5 minutes and it stays up about 10, so runs overlap and a late start costs nothing.
+          // Once a minute it looks at each team and sends real phone notifications to everyone who turned them on in Street Sheet:
+          // team chat, teammates' deals, comeback reminders, evening boosts and the 8 PM recap of the day.
+          // Nobody gets a notification for something they can already see: a phone with Street Sheet open on screen is skipped.
+          const webpush=require('web-push');
+          const DB=(process.env.SS_DB||'https://street-sheet-default-rtdb.firebaseio.com').replace(/\/+$/,''),TEAMS=(process.env.SS_TEAMS||'twonadt').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+          const PUB='BAYTZ64osDu9z8PAFW_CqQ2gXfy3Nxp8ItS-urxYcRJwzMtcgN-krCFieeQnBZpYdpCFknJzWN6_vyGxWHsN7x8',PRIV=process.env.LC_VAPID_PRIVATE||'',DRY=!!process.env.SS_DRY;
+          const RUN=+(process.env.SS_RUN_MS||570000),LOOP=+(process.env.SS_LOOP_MS||60000),HOLD=12e4,HERE=75e3,STALE=15*6e4;
+          if(!DRY){if(!PRIV){console.log('LC_VAPID_PRIVATE secret is missing');process.exit(1)}webpush.setVapidDetails('https://github.com/OGxBOSS/apps',PUB,PRIV)}
+          const T0=Date.now(),log=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
+          // the evening boosts, the same words the app shows
+          const HR={17:[['⚡ Power hour','Everyone is getting home. Pick up the pace!'],['⚡ Power hour','Doors are about to open up. Keep moving!'],['⚡ Power hour','Prime time starts now. Knock faster!']],
+           18:[['🔥 Crunch time','People are home. Every door counts now.'],['🔥 Crunch time','This is when deals happen. Stay on it!'],['🔥 Crunch time','No slowing down. Next door!']],
+           19:[['🍻 Happy hour','Folks are relaxed and home. Great time to talk.'],['🍻 Happy hour','Best doors of the day. Smile and knock!'],['🍻 Happy hour','Dinner is done, doors are open. Go!']],
+           20:[['🏁 Final stretch','Last hour. Finish strong!'],['🏁 Final stretch','One more door. Then one more.'],['🏁 Final stretch','Finish the day on a deal!']]};
+          async function req(p,o={},retry=1){let r;try{r=await fetch(DB+p+'.json'+(o.q||''),{method:o.m||'GET',headers:o.h||{},body:o.b!==undefined?JSON.stringify(o.b):undefined,signal:AbortSignal.timeout(25000)})}
+           catch(e){if(retry>0){await new Promise(z=>setTimeout(z,1500));return req(p,o,retry-1)}throw e}if(o.raw)return r;if(!r.ok)throw new Error(p+' '+r.status);return r.json()}
+          const first=n=>String(n||'Someone').split(' ')[0],dur=ms=>{const m=Math.round((ms||0)/6e4);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+          // a person's clock: the phone reports its time zone with its totals (Central time if it never has)
+          const local=(tz,t)=>{const d=new Date(t+(tz==null?-360:tz)*6e4);return{h:d.getUTCHours(),date:d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate()}};
+          async function team(tc){const B='/teams/'+tc,sn=(await req(B+'/lc/sn'))||{},subs=sn.sub||{},on=sn.on||{},rem=sn.rem||{},day=sn.day||{},now=Date.now();
+           const ids=Object.keys(subs).filter(id=>subs[id]&&Object.keys(subs[id]).length);if(!ids.length)return;
+           const away=id=>!(+on[id]>now-HERE);
+           for(let tries=0;tries<3;tries++){
+            const r=await req(B+'/lc/sn/cur',{raw:1,h:{'X-Firebase-ETag':'true'}}),et=r.headers.get('ETag'),cur=(await r.json())||{};
+            cur.chat=+cur.chat||now-2*6e4;cur.deal=+cur.deal||now-10*6e4;cur.rs=cur.rs||{};cur.hb=cur.hb||{};cur.rc=cur.rc||{};
+            const out=[],c0=cur.chat,d0=cur.deal;
+            // team chat
+            const chat=(await req(B+'/chat',{q:'?orderBy=%22ts%22&startAt='+(c0+1)}))||{};
+            for(const x of Object.values(chat).sort((a,b)=>a.ts-b.ts)){if(!x||typeof x.ts!=='number')continue;cur.chat=Math.max(cur.chat,x.ts);if(x.loc||x.ts<now-STALE)continue;
+             const body=x.img?'📷 Photo':x.gif?'GIF':String(x.m||'').slice(0,180);if(!body)continue;
+             for(const id of ids)if(id!==x.id&&away(id))out.push({id,msg:{title:'💬 '+first(x.n),body,tag:'chat',url:'./?tab=chat'}})}
+            // teammates' deals: after the 2 minute hold the app uses (so a deal that was undone never goes out), 8 AM to 8 PM
+            const dl=(await req(B+'/deals',{q:'?orderBy=%22ts%22&startAt='+(d0+1)}))||{},L=Object.entries(dl).map(([k,x])=>({...x,k})).filter(x=>x&&typeof x.ts==='number').sort((a,b)=>a.ts-b.ts),gone=new Set(L.filter(x=>x.x).map(x=>x.x));
+            for(const x of L){if(x.ts>now-HOLD)break;cur.deal=Math.max(cur.deal,x.ts);if(x.x||gone.has(x.k)||x.ts<now-STALE)continue;const c=+x.c||1;
+             for(const id of ids){if(id===x.id||!away(id))continue;const lh=local((day[id]||{}).tz,x.at||x.ts).h;if(lh<8||lh>=20)continue;
+              out.push({id,msg:{title:'💰 '+first(x.n)+' got a deal!',body:c>1?'That makes '+c+' today':'First one today',tag:'deal',url:'./?tab=chat'}})}}
+            // comeback reminders this phone left in the database
+            for(const id of ids)for(const [rid,x] of Object.entries(rem[id]||{})){const k=id+'|'+rid+'|'+x.at;if(!x||!(x.at<=now)||cur.rs[k]||x.at<now-30*6e4)continue;cur.rs[k]=x.at;
+             if(away(id))out.push({id,msg:{title:x.t||'Comeback',body:x.b||'',tag:'cb-'+rid,url:'./?tab=street'}})}
+            for(const k in cur.rs)if(cur.rs[k]<now-2*864e5)delete cur.rs[k];
+            // evening boosts while someone is knocking, and the recap of their day at 8 PM
+            for(const id of ids){const d=day[id];if(!d)continue;const L_=local(d.tz,now);if(d.date!==L_.date)continue;
+             if(d.hr!==false&&L_.h>=17&&L_.h<=20&&now-(+d.last||0)<45*6e4&&cur.hb[id]!==L_.date+':'+L_.h){cur.hb[id]=L_.date+':'+L_.h;
+              if(away(id)){const m=HR[L_.h][Math.floor(Math.random()*3)];out.push({id,msg:{title:m[0],body:m[1],tag:'hr',url:'./?tab=street'}})}}
+             if(d.rec!==false&&L_.h>=20&&(+d.doors||0)>0&&cur.rc[id]!==L_.date){cur.rc[id]=L_.date;const hr=(+d.ms||0)/36e5;
+              out.push({id,msg:{title:'📊 Your day',body:[d.doors+' door'+(d.doors==1?'':'s'),(+d.deals||0)+' deal'+(d.deals==1?'':'s'),dur(d.ms)+' worked',d.pay&&hr>.2?'$'+Math.round(d.pay/hr)+'/hr':''].filter(Boolean).join(' · '),tag:'recap',url:'./?tab=stats'}})}}
+            // only the run that moves the marker sends, so overlapping runs never send twice
+            const w=await req(B+'/lc/sn/cur',{m:'PUT',h:et?{'if-match':et}:{},b:cur,raw:1});if(w.status===412)continue;if(!w.ok){log(tc,'cursor',w.status);return}
+            for(const o of out)await send(tc,o.id,subs[o.id],o.msg);if(out.length)log(tc,'sent',out.length);return}}
+          async function send(tc,id,devs,msg){for(const dk in devs||{}){const s=devs[dk]&&devs[dk].s;if(!s||!s.endpoint)continue;
+           if(DRY){log('ALERT',tc,id,dk,JSON.stringify(msg));continue}
+           try{await webpush.sendNotification(s,JSON.stringify(msg),{TTL:3600,urgency:'high'})}
+           catch(e){log('push failed',id,e.statusCode||'',e.body||e.message);if(e.statusCode===404||e.statusCode===410)await req('/teams/'+tc+'/lc/sn/sub/'+id+'/'+dk,{m:'DELETE'}).catch(()=>{})}}}
+          (async()=>{log('teams',TEAMS.join(' '));
+           for(;;){const t=Date.now();for(const tc of TEAMS)await team(tc).catch(e=>log(tc,'failed',e.message));if(t-T0+LOOP>RUN)break;const wait=LOOP-(Date.now()-t);if(wait>0)await new Promise(r=>setTimeout(r,wait))}
+           log('done')})();
+          JS
+          node watch.js
