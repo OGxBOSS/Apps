@@ -11,3 +11,10 @@ self.addEventListener('fetch',e=>{const r=e.request;
  e.respondWith(fetch(r,{cache:'no-store'}).then(res=>{if(res.status===200){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp)).catch(()=>{})}return res})
   .catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error()))));
 });
+// notifications from the street-sheet-alerts job: chat, teammates' deals, comeback reminders, evening boosts, the 8 PM recap
+self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():''}}
+ e.waitUntil(self.registration.showNotification(d.title||'Street Sheet',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||undefined,renotify:!!d.tag,data:{url:d.url||'./'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope),tab=url.searchParams.get('tab');
+ e.waitUntil((async()=>{const L=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  for(const c of L)if(c.url.startsWith(self.registration.scope)){try{await c.focus()}catch(_){}if(tab)c.postMessage({sstab:tab});return}
+  await self.clients.openWindow(url.href)})())});
