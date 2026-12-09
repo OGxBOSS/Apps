@@ -1,5 +1,5 @@
 # Lovecraft alerts: every 5 minutes GitHub starts a run that stays up about 10 minutes and checks every running Iron Fall war
-# once a minute, then sends phone alerts. Runs overlap on purpose, so a late start never leaves a gap.
+# once a minute, sends phone alerts, and saves each war's current state so phones open it without replaying it. Runs overlap on purpose, so a late start never leaves a gap.
 # Needs one repository secret: LC_VAPID_PRIVATE (Settings > Secrets and variables > Actions).
 name: Lovecraft alerts
 on:
@@ -112,11 +112,10 @@ jobs:
           async function round(last){rooms=(await get('/rooms'))||{};subs=(await get('/push'))||{};const now=Date.now();
            const live=Object.values(rooms).filter(r=>r&&r.rid&&r.t0&&!r.over&&engOf(r.v)&&now-r.t0<30*864e5);
            for(const r of live){let W=wars.get(r.rid);
-            // only wars with someone who has alerts on are worth the work
-            const inIt=Object.keys(Object.assign({},r.n||{},r.st||{})).some(p=>subs[p]);if(!inIt&&!W)continue;
+             // every running war: alerts go to whoever has them on, and the saved copy lets phones open a war without replaying all of it
             try{if(!W){W=setup(r.rid,r);if(!W)continue;wars.set(r.rid,W);await load(W)}else{swSet(W,r.sw);await pull(W)}
              const left=RUN-(Date.now()-T0);sim(W,Date.now()-LAG,Math.max(5000,Math.min(left-20000,240000)/Math.max(1,live.length)));
-             await alerts(W,r);W.loops++;if(last||W.loops%3===0)await save(W);
+             await alerts(W,r);W.loops++;await save(W);
              log(r.rid,'tick',W.G.tick,W.G.over?'over':'',W.E.tsOf(W.G,W.G.tick+1)<=Date.now()-LAG-60000?'catching up':'')}catch(e){log(r.rid,'error',e.stack||e.message)}}}
           (async()=>{log('rules',names.join(' '),'newest',NEWEST.ENG);
            for(;;){const t=Date.now(),last=t-T0+LOOP>RUN;await round(last).catch(e=>log('round failed',e.message));if(last)break;const wait=LOOP-(Date.now()-t);if(wait>0)await new Promise(r=>setTimeout(r,wait))}
