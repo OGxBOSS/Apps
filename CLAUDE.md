@@ -61,10 +61,10 @@ A new game inside Lovecraft. Record design decisions here as they are made, so l
 - Save: localStorage `lovecraft.cr` and `/teams/twonadt/cr/p/{id}` (newest `u` timestamp wins). Ghost team: `/cr/g/{id}` = `{n, t:[{c,s,x,r,m,t}], ts}`.
 - In-game patch notes: `NOTES` in the CR code (version `CRV`), shown from the hub. Also bump `GV.cnc` in the launcher.
 
-### Design decisions (v0.1.0, updated in v0.2.0)
+### Design decisions (v0.1.0, updated through v0.3.0)
 - Auto battler + gacha. 5×5 grid per side, max 5 characters on the field. The grids touch with no gap (field is 5 wide × 10 deep). The field is mossy stone slabs, lit in a light tone. You can't see the enemy formation before the fight.
-- Phone upright: your team at the bottom. Sideways: your team on the left. Same fight, only the camera turns. Ability buttons always sit in a column on the right, at the bottom.
-- Gold is Crimson's own currency, separate from Lovecraft coins. A fight pays 1 for a loss, 2 for a draw, 3 for a win. Fights last at most 90s; after that, more HP left wins (within 5% is a draw).
+- Phone upright: your team at the bottom. Sideways: your team on the left. Same fight, only the camera turns. Ability buttons float in a column on the right, at the bottom, over the field, so the field can use the whole screen.
+- Gold is Crimson's own currency, separate from Lovecraft coins. A fight pays 1 for a loss, 2 for a draw, 3 for a win. HP pools were raised about 80% in v0.3.0 so fights average about 40s, which leaves time for timing decisions. Fights last at most 90s; after that, more HP left wins (within 5% is a draw).
 - Summons: the first 5 are free and always give 5 different characters. After that the price starts at 10 and goes up by 2 per summon, capped at 30. Characters at max stars leave the pool.
 - Stars: duplicates are star XP. Total duplicates needed for ★2–★6: 1, 3, 5, 8, 12. ★1 = active ability, ★2 = Ability (a Pokémon-style trait), ★3–★6 = small upgrades. Every star also adds 8% HP and attack.
 - Each active ability works once per fight. It winds up first. Upright: a ring fills under the character. Sideways: a bar fills over their head. A Stun or Freeze during the wind-up cancels the ability for good. This is the main skill ceiling. Wind-ups are 0.6–3s so players can react, and the ability's name shows over a winding character. Pressing everything at the start should not be the best play (check this with a timing test after balance changes).
@@ -74,7 +74,9 @@ A new game inside Lovecraft. Record design decisions here as they are made, so l
   - Timers (1–60s, or AUTO) only apply when your ghost is fighting. In your own fights you press the buttons.
 - Synergy comes from effects and combos (Burn, Chill→Freeze, Soak, Bleed, Stun, Mark, Haste, Weak, Shield; Shatter, Steam, Conduct, Doused). Tags are role + element only. No family/set bonuses (the owner was against forcing same-family teams).
 - Effects also include Blind (attacks miss) and Asleep.
-- Roster (20): Mother Brine, Bellwether, The Tin Groom, Vespera, Juniper Volt, Hush, Tallow, Player Two, Velvet Saint, Gutterbloom, Obol, Pallbearer, Dust, Hymn, Kiln, Nectar, Zed Sepulchre, Murk, Matchstick, The Understudy. Pixel sprites are drawn in code (32×38, 12 frames).
+- Dead Air (v0.3.0) is the dedicated counter. Her active, Interrupt, cancels the enemy wind-up closest to finishing. If none is winding, she goes On Air and cancels the next one the moment it starts. She is fragile on purpose. Every lost ability goes through one helper (`lose`), which her ★2 Ability listens to.
+- Characters idle in battle (two-frame idle plus breathing on the real clock), including during the intro.
+- Roster (21): Mother Brine, Bellwether, The Tin Groom, Vespera, Juniper Volt, Hush, Tallow, Player Two, Velvet Saint, Gutterbloom, Obol, Pallbearer, Dust, Hymn, Kiln, Nectar, Zed Sepulchre, Murk, Matchstick, The Understudy, Dead Air. Pixel sprites are drawn in code (32×38, 12 frames).
 - Hub: title reads "code name" over "CRIMSON". Buttons sit at the bottom for reach, with cycling "how it works" tips above them.
 - Summons play a charge-up (tap to skip) and then a reveal. Formation tiles glow in the character's element color.
 - Sound is synthesized in code (WebAudio), with an on/off switch on the hub. The audio is suspended when the game closes.

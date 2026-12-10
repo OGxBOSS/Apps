@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.33.0">
+<meta name="lcver" content="0.34.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1207,16 +1207,16 @@ body.ifon{overflow:hidden}
 .crtv{display:block;text-align:center;font:900 40px system-ui;color:#ffd166;margin:6px 0}.crrg{width:100%;accent-color:#ff3b4f}.crbtns{display:flex;gap:10px;margin-top:12px}.crbtns .b{flex:1}
 .crhelp b{display:block;margin:12px 0 2px}.crhelp p{margin:4px 0;font-size:13.5px;line-height:1.45}.crfxl b{display:inline;margin:0}
 .crbt{position:absolute;inset:0;background:#070304;overflow:hidden;touch-action:none}.crcv{position:absolute;inset:0;width:100%;height:100%}
-.crhud{position:absolute;left:0;right:74px;top:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 8px;font:700 13px system-ui,sans-serif}.crbt.land .crhud{right:84px;height:30px}
+.crhud{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 8px;font:700 13px system-ui,sans-serif}.crbt.land .crhud{height:30px}
 .crbk.sm{width:32px;height:32px;font-size:22px;border-radius:10px}.crhud .me{color:#8fc4ff;flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crhud .op{color:#ff8a94;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crclk{font:900 18px system-ui;min-width:32px;text-align:center}
-.crcol{position:absolute;right:6px;bottom:max(10px,env(safe-area-inset-bottom,0px));top:50px;width:64px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}.crbt.land .crcol{width:74px;top:8px;gap:6px}
-.crab{position:relative;flex:0 1 74px;max-height:74px;min-height:40px;border-radius:16px;border:2px solid #ffd166;background:#2a1408;padding:0;overflow:hidden;display:grid;place-items:center;box-shadow:0 0 14px rgba(255,209,102,.4);touch-action:none}
+.crcol{position:absolute;right:6px;bottom:max(10px,env(safe-area-inset-bottom,0px));top:50px;width:58px;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}.crbt.land .crcol{width:62px;top:36px;gap:6px}
+.crab{position:relative;flex:0 1 66px;max-height:66px;min-height:40px;border-radius:16px;border:2px solid #ffd166;background:#2a1408bb;pointer-events:auto;backdrop-filter:blur(2px);padding:0;overflow:hidden;display:grid;place-items:center;box-shadow:0 0 14px rgba(255,209,102,.4);touch-action:none}
 .crab .crpx{width:80%;height:auto;margin-bottom:10px}.crab small{position:absolute;left:0;right:0;bottom:1px;font:800 8.5px system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px #000}
 .crab i{position:absolute;inset:0;pointer-events:none}
 .crab.win i{background:conic-gradient(#ffd23a88 var(--p),transparent 0)}.crab.q{border-color:#fff;animation:crq .5s infinite alternate}@keyframes crq{to{box-shadow:0 0 18px #fff}}
-.crab.used,.crab.dead{border-color:#3a3a3a;background:#111;box-shadow:none;filter:grayscale(1);opacity:.5}.crab.dead{opacity:.25}.crab.cc{border-color:#8a7a50;box-shadow:none}
-.crov{position:absolute;left:12px;right:84px;top:50%;transform:translateY(-50%);margin:auto;max-width:340px;padding:18px;border-radius:20px;background:#120609ee;border:1px solid #6a1a2a;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.crab.used,.crab.dead{border-color:#3a3a3a;background:#111a;box-shadow:none;filter:grayscale(1);opacity:.5}.crab.dead{opacity:.25}.crab.cc{border-color:#8a7a50;box-shadow:none}
+.crov{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);margin:auto;max-width:340px;padding:18px;border-radius:20px;background:#120609ee;border:1px solid #6a1a2a;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .crov>small{letter-spacing:.3em;color:#a08a90}.crov>b{font:900 24px system-ui}.crov p{margin:0;font-size:13.5px;color:#d8c8c8;line-height:1.4}
 .crres{font:900 30px system-ui!important;letter-spacing:.12em}.crres.w{color:#7dff8a}.crres.l{color:#ff5a6a}.crres.d{color:#ffd166}
 .crdm{width:100%;display:flex;flex-direction:column;gap:4px}.crdm>div{display:grid;grid-template-columns:28px 1fr 48px;gap:6px;align-items:center}.crdm .crpx{width:28px}.crdm span{height:8px;border-radius:4px;background:#ffffff14;overflow:hidden}.crdm span i{display:block;height:100%;background:#4fa3ff}.crdm small{font-size:11px;text-align:right}
@@ -1356,11 +1356,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.33.0</div>
+<div id="ver">v0.34.0</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.33.0";
+const LCVER="0.34.0";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -1479,108 +1479,113 @@ const CR=(()=>{
 // ---- the cast: ten characters. Stats at 1 star; every star after that adds 8% HP and attack
 // e: element of their basic attack. act: active ability (1 star). ab: ability (2 stars). up: what stars 3 to 6 add
 const CH={
- brine:{n:'Mother Brine',r:'Tank',e:'tide',hp:1400,atk:45,as:1.3,rng:1,ms:.9,arm:25,col:['#0f3a40','#3fb7c9'],
+ brine:{n:'Mother Brine',r:'Tank',e:'tide',hp:2520,atk:45,as:1.3,rng:1,ms:.9,arm:25,col:['#0f3a40','#3fb7c9'],
   bio:'She walked into the sea to find the lighthouse lamp that went out. She came back with it, and with the sea still in her helmet.',
   act:{n:'Undertow',w:1.2,d:'Drags every enemy within 2.5 tiles toward her, Soaks them and hits them with Tide. She gains a shield of 15% max HP.'},
   ab:{n:'Brackish',d:'Fire heals her for half instead of hurting her.'},
   up:['Max HP +15%','Undertow reaches 3.5 tiles and pulls harder','Allies right beside her take 10% less damage','Undertow shield doubles']},
- bell:{n:'Bellwether',r:'Tank',e:'steel',hp:1500,atk:40,as:1.4,rng:1,ms:.8,arm:30,col:['#3a2410','#e0aa52'],
+ bell:{n:'Bellwether',r:'Tank',e:'steel',hp:2500,atk:40,as:1.4,rng:1,ms:.8,arm:30,col:['#3a2410','#e0aa52'],
   bio:'The village bell that learned to walk when nobody was left to ring it for the dead. It rings for them itself.',
   act:{n:'Toll',w:0.8,d:'Stuns enemies within 1.8 tiles for 1.5s, cancelling any ability they are winding up, and taunts enemies within 3.5 tiles for 3s.'},
   ab:{n:'Resonance',d:'Storm damage on him is halved. The other half rings out and hits enemies around him.'},
   up:['Armor +10','Toll stuns for 2s and reaches 2.4 tiles','Gains a shield (10% max HP) whenever he is stunned or frozen','Toll also cleanses allies within 3 tiles']},
- tin:{n:'The Tin Groom',r:'Striker',e:'steel',hp:1150,atk:92,as:1,rng:1,ms:1.3,arm:15,col:['#1c1c24','#d9a0b0'],
+ tin:{n:'The Tin Groom',r:'Striker',e:'steel',hp:2070,atk:92,as:1,rng:1,ms:1.3,arm:15,col:['#1c1c24','#d9a0b0'],
   bio:'Left at the altar in 1893. Still walking down the aisle, still holding the cake knife, still smiling.',
   act:{n:'Till Death',w:2,d:'Charges the enemy with the most HP, slicing everyone in the way. Big hit on the target, then 4s of Haste.'},
   ab:{n:'Jilted',d:'Every time an ally falls he gains 25% attack for the rest of the fight.'},
   up:['+30% damage to stunned or frozen targets','Till Death leaves everyone it hits Bleeding','Attack speed +10%','Each kill heals him 15% max HP']},
- moth:{n:'Vespera',r:'Assassin',e:'hex',hp:880,atk:90,as:.8,rng:1,ms:1.6,arm:8,col:['#1a1420','#e8d8b0'],
+ moth:{n:'Vespera',r:'Assassin',e:'hex',hp:1580,atk:90,as:.8,rng:1,ms:1.6,arm:8,col:['#1a1420','#e8d8b0'],
   bio:'A dancer with dusty wings who only comes out at funerals. She is drawn to every candle, every pyre, every flame.',
   act:{n:'Lamplight Waltz',w:1.8,d:'Blinks behind the weakest enemy and strikes 3 times. The target is Marked and takes 25% more damage for 6s.'},
   ab:{n:'Drawn to Flame',d:'Deals 40% more damage to Burning enemies. When a Burning enemy dies she gains Haste.'},
   up:['Opens every fight with 3s of Haste','Lamplight Waltz strikes 4 times','Heals for 15% of the damage she deals','After the Waltz she vanishes in dust: untargetable for 1.5s']},
- jun:{n:'Juniper Volt',r:'Ranged',e:'storm',hp:780,atk:80,as:.9,rng:4,ms:1.1,arm:5,col:['#3a1a08','#ff9e2c'],
+ jun:{n:'Juniper Volt',r:'Ranged',e:'storm',hp:1400,atk:80,as:.9,rng:4,ms:1.1,arm:5,col:['#3a1a08','#ff9e2c'],
   bio:'Roller courier, 1979. Delivers anything anywhere. Mostly lightning. The jar on her hip is full of very angry fireflies.',
   act:{n:'Last Call',w:2.2,d:'Leaps into the air and rains 6 lightning bolts on enemies, aiming for Soaked ones first.'},
   ab:{n:'Live Wire',d:'Anyone who hits her up close gets shocked.'},
   up:['Range +1','Last Call drops 9 bolts','+20% Storm damage to Soaked enemies','Last Call stuns Soaked enemies for 0.5s']},
- hush:{n:'Hush',r:'Ranged',e:'frost',hp:600,atk:84,as:1.6,rng:5,ms:.9,arm:5,col:['#1a2a3a','#bfefff'],
+ hush:{n:'Hush',r:'Ranged',e:'frost',hp:1080,atk:80,as:1.6,rng:5,ms:.9,arm:5,col:['#1a2a3a','#bfefff'],
   bio:'A porcelain doll with her mouth sewn shut. She has never said a word. She has never needed a second shot.',
   act:{n:'Last Word',w:3,d:'A long aim, then a huge Frost shot at the enemy with the highest attack. It Freezes them.'},
   ab:{n:'Cold Shoulder',d:'The first enemy to hit her up close is Frozen for 2s.'},
   up:['Shots on Chilled enemies Chill twice','Last Word pierces, hitting everything in its line for half','Attack +15%','Last Word aims in 1.8s']},
- tal:{n:'Tallow',r:'Caster',e:'fire',hp:900,atk:60,as:1.2,rng:3,ms:1,arm:8,col:['#3a1608','#ffb02e'],
+ tal:{n:'Tallow',r:'Caster',e:'fire',hp:1620,atk:64,as:1.2,rng:3,ms:1,arm:8,col:['#3a1608','#ffb02e'],
   bio:'A candle that wanted to see the world before it burned down. He is shorter every fight, and he does not care.',
   act:{n:'Wick Nova',w:2.5,d:'Hurls a fireball into the biggest crowd of enemies. They take heavy Fire damage and Burn.'},
   ab:{n:'Hot Wax',d:'Anyone who hits him up close catches fire.'},
   up:['Melting Point: up to 40% more damage as he loses HP','Wick Nova blast is wider','His Burns last 6s','Explodes into a Wick Nova when he falls']},
- p2:{n:'Player Two',r:'Caster',e:'storm',hp:750,atk:50,as:1.1,rng:3.5,ms:1,arm:8,col:['#160c3a','#4dff7a'],
+ p2:{n:'Player Two',r:'Caster',e:'storm',hp:1600,atk:62,as:1.1,rng:3.5,ms:1,arm:8,col:['#160c3a','#4dff7a'],
   bio:'Beat the high score in 1986 and never logged off. Lives in the cabinet now. Insert coin to continue.',
   act:{n:'Rewind',w:1,d:'Winds every ally\'s HP back to the highest it was in the last 4 seconds.'},
   ab:{n:'Lag Spike',d:'The first time he drops under 30% HP he warps back to his start square and cannot be hit for 1s.'},
   up:['Shots arc to a second enemy for 40%','Rewind reaches back 6 seconds','Attack speed +15%','Rewind also brings back allies who fell in that window, at 40% HP']},
- vel:{n:'Velvet Saint',r:'Support',e:'hex',hp:850,atk:40,as:1.2,rng:3,ms:1,arm:10,col:['#3a0612','#e8c86a'],
+ vel:{n:'Velvet Saint',r:'Support',e:'hex',hp:1400,atk:40,as:1.2,rng:3,ms:1,arm:10,col:['#3a0612','#e8c86a'],
   bio:'She hears every confession and keeps every one. Her censer burns them slowly, and the smoke smells like roses.',
   act:{n:'Absolution',w:1,d:'Heals every ally 30% of their max HP and washes off every bad effect.'},
   ab:{n:'Overflow',d:'Her healing past full HP becomes a shield. Her attacks heal the most hurt ally.'},
   up:['Her attacks Weaken enemies (30% less damage) for 2s','Absolution heals 36%','Allies start every fight with a small shield','Absolution also gives 2s of Haste']},
- gut:{n:'Gutterbloom',r:'Support',e:'thorn',hp:1000,atk:38,as:1.2,rng:2.5,ms:.9,arm:12,col:['#1a2a12','#c4183c'],
+ gut:{n:'Gutterbloom',r:'Support',e:'thorn',hp:1800,atk:42,as:1.2,rng:2.5,ms:.9,arm:12,col:['#1a2a12','#c4183c'],
   bio:'Grew up through a crack in the sidewalk and kept growing. The roses in her ribs are real. So are the thorns.',
   act:{n:'Bramble Bed',w:1.5,d:'Grows a thorn patch on the enemy front for 5s. Enemies in it Bleed and slow down; allies in it heal.'},
   ab:{n:'Thorns',d:'Anyone who hits her up close takes 20% of it back and Bleeds.'},
   up:['Max HP +15%','Bramble Bed lasts 8s','Bleed she causes stacks up to 8','Bramble Bed roots enemies for 1s when it sprouts']}};
 // the second ten
 Object.assign(CH,{
- obol:{n:'Obol',r:'Tank',e:'tide',hp:1450,atk:42,as:1.3,rng:1,ms:.9,arm:22,col:['#0e2228','#ffd166'],
+ obol:{n:'Obol',r:'Tank',e:'tide',hp:2610,atk:42,as:1.3,rng:1,ms:.9,arm:22,col:['#0e2228','#ffd166'],
   bio:'The ferryman\'s daughter. She rows the dead across in a coffin with oars, and she has never once asked for the coins on her eyes back.',
   act:{n:'Last Ferry',w:.6,d:'She and every ally within 2 tiles slip out of reach: nobody can hit them for 1.5s, and their bad effects wash off.'},
   ab:{n:'Fare Paid',d:'Once per fight, the first ally who would fall stays at 1 HP instead.'},
   up:['Max HP +15%','Last Ferry lasts 2.2s and reaches 3 tiles','Allies are healed 15% when the ferry lands','Fare Paid works twice']},
- pall:{n:'Pallbearer',r:'Tank',e:'hex',hp:1600,atk:38,as:1.5,rng:1,ms:.8,arm:28,col:['#14121a','#c0c4cc'],
+ pall:{n:'Pallbearer',r:'Tank',e:'hex',hp:2880,atk:38,as:1.5,rng:1,ms:.8,arm:28,col:['#14121a','#c0c4cc'],
   bio:'Four arms, one coffin, no face anyone remembers. He has carried every soul in this town at least once. He can carry yours.',
   act:{n:'Pall',w:.6,d:'For 3s he takes every hit meant for allies within 2 tiles, and takes it 40% softer.'},
   ab:{n:'Grave Weight',d:'Stuns and Freezes on him last half as long.'},
   up:['Armor +10','Pall lasts 4.5s','Pall covers allies within 3 tiles','When Pall ends he heals 30% of what he absorbed']},
- dust:{n:'Dust',r:'Ranged',e:'steel',hp:680,atk:72,as:1.1,rng:4.5,ms:1,arm:6,col:['#3a1a0a','#f0c050'],
+ dust:{n:'Dust',r:'Ranged',e:'steel',hp:1220,atk:76,as:1.1,rng:4.5,ms:1,arm:6,col:['#3a1a0a','#f0c050'],
   bio:'Died at high noon in 1881 and refused to lie down about it. The desert flower in her hat is the only thing that still blooms.',
   act:{n:'High Noon',w:1.2,d:'Draws on everyone: every enemy takes a shot. Anyone winding up an ability takes triple and loses the ability.'},
   ab:{n:'Quickdraw',d:'Her shots hit enemies winding up an ability twice as hard.'},
   up:['Range +1','High Noon shots hit 50% harder','Attack speed +15%','High Noon draws in 0.7s']},
- hymn:{n:'Hymn',r:'Support',e:'frost',hp:800,atk:36,as:1.2,rng:3,ms:1,arm:8,col:['#10203a','#a8ecff'],
+ hymn:{n:'Hymn',r:'Support',e:'frost',hp:1260,atk:36,as:1.4,rng:3,ms:1,arm:8,col:['#10203a','#a8ecff'],
   bio:'The choir boy who froze on the bell tower stairs on Christmas Eve. He still sings the high part. It still gives people chills.',
   act:{n:'Lullaby',w:1,d:'Every enemy within 4 tiles who is winding up an ability falls asleep for 2s and loses it. Everyone else in range is Chilled.'},
   ab:{n:'Hoarfrost',d:'Chilled enemies deal 15% less damage.'},
   up:['Lullaby reaches 5.5 tiles','Sleep lasts 3s','Max HP +15%','Lullaby also heals allies 15%']},
- kiln:{n:'Kiln',r:'Tank',e:'fire',hp:1250,atk:46,as:1.3,rng:1,ms:.85,arm:24,col:['#3a160a','#ffb02e'],
+ kiln:{n:'Kiln',r:'Tank',e:'fire',hp:2050,atk:46,as:1.3,rng:1,ms:.85,arm:24,col:['#3a160a','#ffb02e'],
   bio:'A potter\'s kiln that got lonely and stood up. She bakes for everyone she likes. She bakes everyone she doesn\'t.',
   act:{n:'Glaze',w:.8,d:'She and allies within 2 tiles get a shield (12% max HP) and can\'t be Chilled or Frozen for 5s. Enemies next to her Burn.'},
   ab:{n:'Tempered',d:'Frost can\'t Chill or Freeze her. Every Frost hit makes her harder instead: +5 armor, up to +30.'},
   up:['Max HP +15%','Glaze shield 20%','Her Burns stack 2 at a time','Glaze reaches 3 tiles']},
- nectar:{n:'Nectar',r:'Assassin',e:'thorn',hp:760,atk:68,as:.75,rng:1,ms:1.7,arm:8,col:['#0a2a24','#1fbf9a'],
+ nectar:{n:'Nectar',r:'Assassin',e:'thorn',hp:1370,atk:64,as:.75,rng:1,ms:1.7,arm:8,col:['#0a2a24','#1fbf9a'],
   bio:'A hummingbird in a sequin dress. Her heart beats twelve hundred times a minute and every beat is hungry.',
   act:{n:'Sip',w:1.4,d:'Darts through up to 3 enemies toward the one farthest back, piercing each for 150% and drinking half of it as HP.'},
   ab:{n:'Sugar Rush',d:'Every time she is healed she gets 2s of Haste.'},
   up:['Attack speed +15%','Sip leaves everyone it pierced Bleeding','Heals for 15% of the damage she deals','Sip drinks all of it']},
- zed:{n:'Zed Sepulchre',r:'Ranged',e:'hex',hp:900,atk:74,as:1.1,rng:3,ms:1,arm:8,col:['#1a0a12','#ff5fa8'],
+ zed:{n:'Zed Sepulchre',r:'Ranged',e:'hex',hp:1620,atk:82,as:1.1,rng:3,ms:1,arm:8,col:['#1a0a12','#ff5fa8'],
   bio:'Glam rock legend, buried 1977, still touring. The coffin is the guitar. The guitar is the coffin. The crowd is mostly dead too.',
   act:{n:'Feedback',w:1.6,d:'A wall of sound in front of him: heavy Hex damage, blasts enemies 1.5 tiles back and Weakens them for 4s.'},
   ab:{n:'Encore',d:'Every enemy that falls near him makes him attack 15% faster for the rest of the fight.'},
   up:['Range +1','Feedback blasts 2.5 tiles back','Weak lasts 6s','Feedback also stuns for 1s']},
- murk:{n:'Murk',r:'Caster',e:'tide',hp:900,atk:56,as:1.2,rng:3,ms:1,arm:8,col:['#2a2a12','#e8c13a'],
+ murk:{n:'Murk',r:'Caster',e:'tide',hp:1620,atk:64,as:1.2,rng:3,ms:1,arm:8,col:['#2a2a12','#e8c13a'],
   bio:'Nobody knows what is under the yellow raincoat. Fishermen say it is the fog itself, out for a walk with a lantern.',
   act:{n:'Pea Souper',w:1.2,d:'Rolls a fog bank onto the biggest enemy crowd for 5s. Enemies in it take Tide damage, are Soaked and miss 40% of their attacks.'},
   ab:{n:'Mist Form',d:'Every 6s, the next hit on her passes straight through.'},
   up:['Fog bank is wider','Fog lasts 7s','Her shots Blind for 1s','Enemies in the fog miss 60%']},
- match:{n:'Matchstick',r:'Striker',e:'fire',hp:980,atk:82,as:1,rng:1,ms:1.35,arm:12,col:['#2a0a0a','#ff5a2a'],
+ match:{n:'Matchstick',r:'Striker',e:'fire',hp:1760,atk:82,as:1,rng:1,ms:1.35,arm:12,col:['#2a0a0a','#ff5a2a'],
   bio:'Struck once, burning ever since. She knows exactly how long she has left, and she is not spending it standing still.',
   act:{n:'Strike',w:2,d:'Lights herself up and slams into the thickest crowd: huge Fire damage to the target, a blast around it, Burn 3. Costs her 15% HP.'},
   ab:{n:'Kindling',d:'She hits 10% harder for every Burning enemy within 2 tiles.'},
   up:['Max HP +15%','Strike no longer costs HP','Strike Burns 5','Haste for 4s after Strike']},
- und:{n:'The Understudy',r:'Support',e:'hex',hp:1100,atk:60,as:1.2,rng:3,ms:1,arm:10,col:['#1c1c24','#e8dcc0'],
+ und:{n:'The Understudy',r:'Support',e:'hex',hp:2100,atk:70,as:1.2,rng:3,ms:1,arm:10,col:['#1c1c24','#e8dcc0'],
   bio:'A mannequin from the back of the theatre. Knows every line of every part, and has been waiting a long time for someone to break a leg.',
   act:{n:'Encore',w:.8,d:'The ally who most recently used an ability does it again. If nobody has yet, the Encore waits.'},
   ab:{n:'Stage Fright',d:'Enemies who hit him up close are Marked.'},
-  up:['Max HP +15%','Encore takes 0.5s','The ally doing the Encore gets 3s of Haste','Encore can be used twice']}});
+  up:['Max HP +15%','Encore takes 0.5s','The ally doing the Encore gets 3s of Haste','Encore can be used twice']},
+ dair:{n:'Dead Air',r:'Ranged',e:'storm',hp:1200,atk:78,as:1.1,rng:4,ms:1.1,arm:4,col:['#0e0e16','#7ae0ff'],
+  bio:'Pirate radio, off the air since 1966. She is still broadcasting, and when she says cut, everything cuts.',
+  act:{n:'Interrupt',w:.3,d:'Cuts off the enemy ability closest to going off. It is lost for good. If nobody is winding up, she waits On Air for 6s and cuts the next one the moment it starts.'},
+  ab:{n:'Breaking News',d:'Whenever an enemy loses an ability, to anyone, she gets 4s of Haste.'},
+  up:['Attack +15%','Waits On Air for 10s','The enemy she cuts off is also Stunned for 1.5s','Interrupt cuts off two abilities']}});
 const CK=Object.keys(CH);
 const EL={tide:['Tide','#3fb7c9'],frost:['Frost','#a8ecff'],fire:['Fire','#ff8a2a'],storm:['Storm','#ffe14a'],hex:['Hex','#c06aff'],steel:['Steel','#d0d4dc'],thorn:['Thorn','#9be35a']};
 // maneuvers: one move each character makes once, when its moment comes
@@ -1608,14 +1613,14 @@ const TK=20,XPN=[1,3,5,8,12],starOf=xp=>1+XPN.filter(v=>xp>=v).length;
 function rnd(B){let t=B.rs=(B.rs+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 const D2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),cl=(v,a,b)=>v<a?a:v>b?b:v;
 const foes=(B,u)=>B.u.filter(o=>!o.dead&&o.side!==u.side),pals=(B,u)=>B.u.filter(o=>!o.dead&&o.side===u.side);
-const cc=u=>!!(u.st.stun||u.st.frz),fx=(B,o)=>{if(B.fx&&B.fx.length<90)B.fx.push({...o,t0:B.t})},say=(B,u,s,c)=>fx(B,{k:'txt',x:u.x,y:u.y,s,c:c||'#fff',big:1});
+const cc=u=>!!(u.st.stun||u.st.frz),fx=(B,o)=>{if(B.fx&&B.fx.length<90)B.fx.push({...o,t0:B.t})},say=(B,u,s,c)=>fx(B,{k:'txt',x:u.x,y:u.y,s,c:c||'#fff',big:1,hi:1});
 const BAD=['burn','chill','frz','bleed','stun','mark','weak','soak','taunt','root'];
 function mkB(A,Z,seed,ai0){const B={t:0,u:[],pr:[],zn:[],ev:[],h:[],fx:[],rs:seed|0||7,over:0,res:'',ai:[!!ai0,true]};
  [A,Z].forEach((tm,side)=>tm.forEach(sl=>{const d=CH[sl.c],s=cl(sl.s|0,1,6),g=1+(s-1)*.08,c=sl.c,i=B.u.length;
   const mhp=Math.round(d.hp*g*(s>=3&&(c==='brine'||c==='gut'||c==='obol'||c==='kiln'||c==='match'||c==='und')||s>=5&&c==='hymn'?1.15:1)),x=side?4.5-sl.x:sl.x+.5,y=side?4.5-sl.r:5.5+sl.r;
-  B.u.push({id:i,side,c,d,s,x,y,px:x,py:y,x0:x,y0:y,z:0,hp:mhp,mhp,atk:d.atk*g*(c==='hush'&&s>=5?1.15:1),as:d.as/(c==='tin'&&s>=5?1.1:1)/(c==='p2'&&s>=5||c==='dust'&&s>=5||c==='nectar'&&s>=3?1.15:1),
+  B.u.push({id:i,side,c,d,s,x,y,px:x,py:y,x0:x,y0:y,z:0,hp:mhp,mhp,atk:d.atk*g*(c==='hush'&&s>=5||c==='dair'&&s>=3?1.15:1),as:d.as/(c==='tin'&&s>=5?1.1:1)/(c==='p2'&&s>=5||c==='dust'&&s>=5||c==='nectar'&&s>=3?1.15:1),
    rng:d.rng+((c==='jun'||c==='dust'||c==='zed')&&s>=3?1:0),arm:d.arm+((c==='bell'||c==='pall')&&s>=3?10:0),el:d.e,cd:8+i%3*4,st:{},sh:0,shT:0,act:0,wind:0,wT:0,q:0,mv:sl.m||'',mvd:0,tm:sl.t>0?+sl.t:-1,
-   buf:0,tg:-1,fo:-1,foE:0,go:null,face:side?-1:1,at:-99,ht:-99,ct:-99,mvT:-99,dmg:0,dead:0,lw:0,cs:0,air:0,kar:0,asb:1,mist:0,fare:c==='obol'&&s>=2?(s>=6?2:1):0,enc:0,pab:0})}));
+   buf:0,tg:-1,fo:-1,foE:0,go:null,face:side?-1:1,at:-99,ht:-99,ct:-99,mvT:-99,dmg:0,dead:0,lw:0,cs:0,air:0,kar:0,asb:1,mist:0,fare:c==='obol'&&s>=2?(s>=6?2:1):0,enc:0,pab:0,oa:0,oan:0})}));
  B.lc=[-1,-1];B.lcT=[0,0];
  for(const u of B.u){if(u.c==='moth'&&u.s>=3)give(B,u,'haste',3);if(u.c==='vel'&&u.s>=5)for(const a of pals(B,u))shield(B,a,a.mhp*.05)}
  return B}
@@ -1629,6 +1634,8 @@ function give(B,t,k,sec,o){if(!t||t.dead)return;const S=t.st;o=o||{};let T=Math.
  if(k==='bleed'){S.bleed={n:Math.min(o.mx||5,((S.bleed&&S.bleed.n)|0)+(o.n||1)),t:T,v:o.v||8,s:o.s};return}
  if(k==='frz'||k==='stun'){if(t.c==='bell'&&t.s>=5&&!cc(t))shield(B,t,t.mhp*.1);if(k==='frz')say(B,t,'Frozen','#a8ecff');else if(o.zz)say(B,t,'Asleep','#a8ecff');else if(T>12)say(B,t,'Stunned','#ffe14a')}
  T=Math.round(sec*TK);const c=S[k];if(c&&c.t>=T)return;S[k]={t:T,v:o.v}}
+function lose(B,t){t.act=2;t.wind=0;say(B,t,'Interrupted','#ff5a5a');for(const a of foes(B,t))if(a.c==='dair'&&a.s>=2)give(B,a,'haste',4)}
+function cut(B,u,t){fx(B,{k:'zap',x:u.x,y:u.y,x2:t.x,y2:t.y,c:'#7ae0ff'});lose(B,t);hit(B,u,t,u.atk*1.5,'storm',{a:1});if(u.s>=5)give(B,t,'stun',1.5)}
 function heal(B,s,t,a){if(!t||t.dead||a<=0)return;if(t.st.bleed)a*=.5;const room=t.mhp-t.hp,h=Math.min(room,a);t.hp+=h;if(h>5&&t.c==='nectar'&&t.s>=2)give(B,t,'haste',2);
  if(a>room&&s&&s.c==='vel'&&s.s>=2)shield(B,t,a-room);if(h>=8)fx(B,{k:'txt',x:t.x,y:t.y,s:'+'+Math.round(h),c:'#7dff8a'})}
 // one hit of damage: o.b basic attack, o.m up close, o.a ability, o.dot over time, o.r a reaction (no further reactions), o.tr ignores armor
@@ -1677,7 +1684,7 @@ function basic(B,u,t,melee){if(u.st.blind&&rnd(B)<(u.st.blind.v||.4)){fx(B,{k:'t
  const e=u.el;if(e==='tide')give(B,t,'soak',4);else if(e==='frost')give(B,t,'chill',3,{n:u.c==='hush'&&u.s>=3&&t.st.chill?2:1,fr:1});
  else if(e==='fire')give(B,t,'burn',u.c==='tal'&&u.s>=5?6:4,{v:u.atk*.2,s:u.id,n:u.c==='kiln'&&u.s>=5?2:1});else if(e==='thorn')give(B,t,'bleed',5,{v:u.atk*.15,s:u.id,mx:u.s>=5?8:5});
  if(u.c==='murk'&&u.s>=5)give(B,t,'blind',1,{v:.4});
- if(u.c==='vel'){let w=null;for(const a of pals(B,u))if(!w||a.hp/a.mhp<w.hp/w.mhp)w=a;heal(B,u,w,d*.5);if(u.s>=3)give(B,t,'weak',2)}
+ if(u.c==='vel'){let w=null;for(const a of pals(B,u))if(!w||a.hp/a.mhp<w.hp/w.mhp)w=a;heal(B,u,w,d*.4);if(u.s>=3)give(B,t,'weak',2)}
  if(u.c==='p2'&&u.s>=3){let w=null,wd=2.5;for(const o of foes(B,u)){const q=D2(o,t);if(o!==t&&q<wd){w=o;wd=q}}if(w){fx(B,{k:'zap',x:t.x,y:t.y,x2:w.x,y2:w.y});hit(B,u,w,u.atk*.4,'storm',{})}}}
 // ---- abilities: what each one does (cast) and when the computer fires it (ai)
 const near=(B,u,R)=>foes(B,u).filter(e=>D2(e,u)<=R).length;
@@ -1752,8 +1759,13 @@ Object.assign(K,{
   ai(B,u){return crowd(B,u,2)[1]>=2&&B.t>2*TK||B.t>6*TK}},
  und:{cast(B,u){const a=B.u[B.lc[u.side]];if(!a||a.dead||a.side!==u.side){u.act=0;say(B,u,'Waiting for a cue','#e8dcc0');return}say(B,a,'Encore!','#e8dcc0');fx(B,{k:'zap',x:u.x,y:u.y,x2:a.x,y2:a.y,c:'#e8dcc0'});
    if(u.s>=5)give(B,a,'haste',3);K[a.c].cast(B,a);if(u.s>=6&&!u.enc){u.enc=1;u.act=0}},
-  ai:(B,u)=>B.lc[u.side]>=0&&B.t-B.lcT[u.side]<12&&!B.u[B.lc[u.side]].dead}});
+  ai:(B,u)=>B.lc[u.side]>=0&&B.t-B.lcT[u.side]<12&&!B.u[B.lc[u.side]].dead},
+ dair:{cast(B,u){let n=u.s>=6?2:1;const W=foes(B,u).filter(e=>e.act===1).sort((a,b)=>a.wind-b.wind);
+   for(const e of W){if(!n)break;n--;cut(B,u,e)}
+   if(n){u.oa=B.t+(u.s>=4?10:6)*TK;u.oan=n;say(B,u,'On Air','#ff3b4f')}},
+  ai:(B,u)=>foes(B,u).some(e=>e.act===1&&e.wind>12)||B.t>20*TK}});
 function wind(B,u){u.q=0;u.act=1;u.wT=u.wind=Math.max(1,Math.round((u.c==='hush'&&u.s>=6?1.8:u.c==='dust'&&u.s>=6?.7:u.c==='und'&&u.s>=4?.5:u.d.act.w)*TK));u.face=u.face||1;
+ const da=B.u.find(o=>o.c==='dair'&&o.side!==u.side&&!o.dead&&o.oan>0&&o.oa>B.t);if(da){da.oan--;cut(B,da,u);return}
  for(const o of B.u){if(o.dead||o.side===u.side||o.mvd)continue;
   if(o.mv==='dsr'&&D2(o,u)<=4){o.mvd=1;o.go={w:u.id,e:B.t+u.wind,sp:2.6,on:'bash'};say(B,o,'Disrupt','#ff5a5a')}
   else if(o.mv==='evd'){o.mvd=1;o.go={x:cl(o.x+(o.x<u.x?-1.5:1.5),.4,4.6),y:o.y,e:B.t+TK,sp:2.5};give(B,o,'dr',2);say(B,o,'Evade','#9fd8ff')}}}
@@ -1791,7 +1803,7 @@ function step(B){const t=++B.t;
   for(const k in u.st)if(--u.st[k].t<=0)delete u.st[k];
   if(t%10===0){const S=u.st;if(S.burn)hit(B,B.u[S.burn.s],u,S.burn.n*S.burn.v*.5,'fire',{dot:1});if(!u.dead&&S.bleed)hit(B,B.u[S.bleed.s],u,S.bleed.n*S.bleed.v*.5,'thorn',{dot:1})}}
  for(const u of B.u){if(u.dead)continue;u.cd--;
-  if(u.act===1){if(cc(u)){u.act=2;u.wind=0;say(B,u,'Interrupted','#ff5a5a')}else if(--u.wind<=0){u.act=2;u.ct=t;K[u.c].cast(B,u);if(u.c!=='und'){B.lc[u.side]=u.id;B.lcT[u.side]=t}}}
+  if(u.act===1){if(cc(u))lose(B,u);else if(--u.wind<=0){u.act=2;u.ct=t;K[u.c].cast(B,u);if(u.c!=='und'){B.lc[u.side]=u.id;B.lcT[u.side]=t}}}
   else if(!u.act){if(!u.q&&B.ai[u.side]){if(u.tm>=0){if(t>=u.tm*TK)u.q=1}else if(t>=30&&t%5===0&&(K[u.c].ai(B,u)||t>35*TK))u.q=1}if(u.q&&!cc(u))wind(B,u)}
   if(u.dead)continue;man(B,u);if(cc(u)||u.act===1)continue;brawl(B,u)}
  // keep everyone from standing inside each other
@@ -1985,7 +1997,18 @@ Object.assign(ART,{
   Pl('#1c1c24',12,11+b,20,11+b,21,22,11,22);R(15,11+b,3,7,'#e8e2d0');R(15,11+b,3,1,'#c4183c');R(16,12+b,1,6,'#d0c8b8');R(13,20,1,1,'#d8c4a0');R(19,20,1,1,'#d8c4a0');
   E(16.5,6+b,3.4,4,'#d8c4a0');R(15,9+b,1,1,'#a89470');R(19,4+b,1,1,'#a89470');R(16,2+b,1,1,'#a89470');
   const[hx,hy]=Arm(20,12+b,P.po==='i'?2.4:P.a,6,2,'#d8c4a0'),mx=P.po==='i'?17:hx,my=P.po==='i'?6+b:hy-3;
-  E(mx+1,my,3,3.4,'#ffffff');R(mx+1,my-3,3,7,'#111116');R(mx,my-1,1,1,'#111');R(mx+2,my-1,1,1,'#fff');R(mx,my+2,3,1,'#c4183c')}});
+  E(mx+1,my,3,3.4,'#ffffff');R(mx+1,my-3,3,7,'#111116');R(mx,my-1,1,1,'#111');R(mx+2,my-1,1,1,'#fff');R(mx,my+2,3,1,'#c4183c')},
+ dair(G,P){const{R,E,Pl,Arm,Leg,Ln,Tip}=G,b=P.b,l=P.l,c=P.po==='c';
+  R(8,10+b,4,9,'#2a2a34');R(9,12+b,2,1,'#7ae0ff');Ln(10,10+b,7,-3+b,1,'#9aa0ac');R(6,-5+b,3,2,c||P.fl?'#ff3b4f':'#5a1018');
+  Leg(14,22,-l,7,2,'#121218','#2a2a34');Leg(18,22,l,7,2,'#121218','#2a2a34');
+  Arm(13,12+b,P.a2,7,2,'#2e2e3c');
+  Pl('#0e0e16',12,11+b,20,11+b,23+l,28,9-l,28);Pl('#1c1c28',16,11+b,20,11+b,23+l,28,17,28);Pl('#7ae0ff',15,14+b,16,14+b,16,28,14,28);R(11,19+b,10,1,'#2a2a34');R(15,19+b,2,1,'#c0c4cc');
+  Pl('#16161e',12,10+b,15,10+b,14,14+b);Pl('#16161e',17,10+b,21,10+b,19,14+b);
+  E(16.5,7+b,3.2,3.5,'#e0c0a8');R(16,6+b,5,2,'#0a0a0e');R(19,6+b,1,1,'#7ae0ff');R(18,9+b,2,1,'#c4183c');
+  Pl('#eef2f8',12,3+b,19,2+b,21,4+b,17,5+b,14,9+b,12,8+b);R(13,2+b,6,2,'#eef2f8');R(12,5+b,2,4,'#2a2a34');
+  R(13,1+b,7,1,'#2a2a34');E(13.5,6+b,1.6,2.2,'#ff3b4f');R(13,6+b,1,1,'#ffffff');
+  const[hx,hy]=Arm(20,12+b,c?2.6:P.a,7,2,'#34344a'),[mx,my]=Tip(hx,hy,c?2.6:P.a,3);Ln(hx,hy,mx,my,2,'#3a3a46');E(mx,my,1.8,1.8,'#c0c4cc');R(mx-1,my-1,1,1,'#ffffff');
+  Ln(hx,hy+1,17,21+b,1,'#0a0a0e');if(c||P.po==='a'&&P.f===1){R(mx+3,my-3,1,1,'#7ae0ff');R(mx+4,my,1,1,'#7ae0ff');R(mx+3,my+3,1,1,'#7ae0ff')}}});
 // one sheet per character: 12 frames, plus a white copy for hit flashes. Tallow also gets a melted set
 const SHEET={},SH=38;
 function bake(c,melt){const k=c+(melt?'_'+melt:'');if(SHEET[k])return SHEET[k];const W=32,H=SH,cv=document.createElement('canvas');cv.width=W*12;cv.height=H;const g=cv.getContext('2d');
@@ -1998,7 +2021,7 @@ function bake(c,melt){const k=c+(melt?'_'+melt:'');if(SHEET[k])return SHEET[k];c
  return SHEET[k]={cv,wh}}
 const PIC={};function pic(c){if(PIC[c])return PIC[c];const s=bake(c),cv=document.createElement('canvas');cv.width=32;cv.height=SH;cv.getContext('2d').drawImage(s.cv,0,0,32,SH,0,0,32,SH);return PIC[c]=cv.toDataURL()}
 // ---- your save: gold, summons, characters (dupes as star XP), team. Kept on this phone and at /cr/p/{id}; your team doubles as your ghost at /cr/g/{id}
-const CRV='0.2.0',LK='lovecraft.cr',NOTES=[['0.2.0',['Ten new characters: Obol, Pallbearer, Dust, Hymn, Kiln, Nectar, Zed Sepulchre, Murk, Matchstick and The Understudy. Twenty in all.','Big abilities now take longer to wind up, and the enemy\'s ability name shows over their head while it does. Quick answers like Toll, Lullaby and High Noon can cancel them.','Sound: summons, fights and buttons all make noise now. Turn it off on the main screen.','Summoning is a show now: the altar charges up and glows in the color of what\'s coming.','The battlefield is weathered stone with moss, the two sides meet in the middle, and the camera sits closer.','The main screen moved down within thumb reach, with tips on how things work cycling above it.','Formation squares glow in the color of each character\'s element.']],['0.1.0',['Crimson is open for testing: ten characters, summons, stars, formations, maneuvers, ability timers, and fights against other players\' teams.']]];
+const CRV='0.3.0',LK='lovecraft.cr',NOTES=[['0.3.0',['New character: Dead Air. Her Interrupt cuts off the enemy ability closest to going off. Press it early and she waits On Air to cut the next one. She is fragile, so keep her safe.','Everyone has about 80% more HP. Fights last around 40 seconds now, so there is more time to read the enemy and pick your moment.','The battlefield fills more of the screen. The ability buttons float over it.','Characters breathe and fidget while they wait, even before the fight starts.','Fixed the word "null" showing up on the VS card.','Balance: Hymn, Velvet Saint, Nectar, Hush, Bellwether and Kiln are a bit weaker. Player Two, The Understudy, Murk, Dust, Gutterbloom, Tallow and Zed Sepulchre are a bit stronger.']],['0.2.0',['Ten new characters: Obol, Pallbearer, Dust, Hymn, Kiln, Nectar, Zed Sepulchre, Murk, Matchstick and The Understudy. Twenty in all.','Big abilities now take longer to wind up, and the enemy\'s ability name shows over their head while it does. Quick answers like Toll, Lullaby and High Noon can cancel them.','Sound: summons, fights and buttons all make noise now. Turn it off on the main screen.','Summoning is a show now: the altar charges up and glows in the color of what\'s coming.','The battlefield is weathered stone with moss, the two sides meet in the middle, and the camera sits closer.','The main screen moved down within thumb reach, with tips on how things work cycling above it.','Formation squares glow in the color of each character\'s element.']],['0.1.0',['Crimson is open for testing: ten characters, summons, stars, formations, maneuvers, ability timers, and fights against other players\' teams.']]];
 let id='',rec=null,el=null,body=null,BT=null,raf=0,pushT=0,F={sel:null},lastMv=null;
 const base=p=>relay()+'/teams/'+teamCode()+'/cr'+p+'.json',ROW={Tank:0,Striker:1,Assassin:1,Ranged:3,Caster:3,Support:4};
 const fresh=()=>({v:1,g:0,pr:0,fr:5,own:{},tm:[],w:0,d:0,l:0,u:0}),price=()=>Math.min(30,10+2*rec.pr),stars=c=>starOf(rec.own[c]|0);
@@ -2154,7 +2177,7 @@ function start(op){const A=rec.tm.map(s=>({...s,s:stars(s.c)})),B=mkB(A,op.t,(Ma
  for(const u of B.u)bake(u.c);if(B.u.some(u=>u.c==='tal'))[3,6].forEach(m=>bake('tal',m));
  BT.hud.replaceChildren(h('button',{class:'crbk sm',type:'button','aria-label':'Leave fight',onclick:quit},'‹'),h('span',{class:'me'},LC.me().name||'You'),h('b',{class:'crclk'},'90'),h('span',{class:'op'},op.n));
  BT.btn=B.u.filter(u=>!u.side).map(u=>{const b=h('button',{class:'crab',type:'button'},img(u.c),h('i',{}),h('small',{},u.d.act.n));b.addEventListener('pointerdown',e=>{e.preventDefault();press(u)});BT.col.append(b);return{u,b,k:''}});
- const n=rec.w+rec.l+rec.d;BT.ov.replaceChildren(h('small',{},'VS'),h('b',{},op.n),n<3?h('p',{},'Tap a portrait on the right to fire that ability. Once per fight: pick your moment.'):null);
+ const n=rec.w+rec.l+rec.d;BT.ov.replaceChildren(...[h('small',{},'VS'),h('b',{},op.n),n<3?h('p',{},'Tap a portrait on the right to fire that ability. Once per fight: pick your moment.'):null].filter(Boolean));
  lay();window.addEventListener('resize',lay);kick()}
 function press(u){if(!BT||BT.ph!=='run'||u.dead||u.act||u.q)return;u.q=1;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 function quit(){if(!BT||BT.ph==='done'){go('hub');return}sheet('Leave this fight?',p('You get nothing for a fight you leave.'),h('button',{class:'b p',style:'width:100%',type:'button',onclick:()=>{close();go('hub')}},'Leave'))}
@@ -2176,12 +2199,12 @@ function noises(B){for(const f of B.fx){if(f.sd)continue;f.sd=1;if(f.k==='txt'){
 function sync(){const B=BT.B;for(const o of BT.btn){const u=o.u,k=u.dead?'dead':u.act===2?'used':u.act===1?'win':u.q?'q':cc(u)?'cc':'rdy';
  if(k!==o.k){o.k=k;o.b.className='crab '+k}if(k==='win')o.b.style.setProperty('--p',((1-u.wind/u.wT)*100).toFixed(0)+'%')}
  const s=Math.max(0,90-Math.floor(B.t/TK));if(BT.cs!==s){BT.cs=s;const c=BT.hud.querySelector('.crclk');if(c)c.textContent=String(s)}}
-// camera: a tilted look across the field. Upright your team is at the bottom; sideways it's on the left. Buttons stay on the right
+// camera: a tilted look across the field. Upright your team is at the bottom; sideways it's on the left. Buttons float on the right
 function lay(){const T=BT;if(!T)return;const W=T.wrap.clientWidth,H=T.wrap.clientHeight;if(!W||!H)return;const dpr=Math.min(2,devicePixelRatio||1);
- T.cv.width=Math.round(W*dpr);T.cv.height=Math.round(H*dpr);T.g=T.cv.getContext('2d');const land=W>H,col=land?84:74,tp=land?34:48,U=land?10:5,Vd=land?5:10,th=land?.86:.98,L=land?26:34,c=Math.cos(th),s=Math.sin(th),cy=Vd/2-L*c,cz=L*s;
+ T.cv.width=Math.round(W*dpr);T.cv.height=Math.round(H*dpr);T.g=T.cv.getContext('2d');const land=W>H,tp=land?34:48,U=land?10:5,Vd=land?5:10,th=land?.86:1.15,L=land?26:34,c=Math.cos(th),s=Math.sin(th),cy=Vd/2-L*c,cz=L*s;
  const raw=(u,v,z)=>{const dy=v-cy,dz=z-cz,f=dy*c-dz*s;return[(u-U/2)/f,-(dy*s+dz*c)/f,1/f]};let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
  for(const u of[0,U])for(const v of[0,Vd])for(const z of(v?[0,1.1]:[0])){const[a,b]=raw(u,v,z);x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)}
- const aw=W-col-6,ah=H-tp-4,sc=Math.min(aw/(x1-x0),ah/(y1-y0)),ox=3+(aw-(x1-x0)*sc)/2-x0*sc,oy=tp+(ah-(y1-y0)*sc)/2-y0*sc;
+ const aw=W-6,ah=H-tp-4,sc=Math.min(aw/(x1-x0),ah/(y1-y0)),ox=3+(aw-(x1-x0)*sc)/2-x0*sc,oy=tp+(ah-(y1-y0)*sc)/2-y0*sc;
  T.V={W,H,dpr,land,pj:(x,y,z)=>{const[a,b,k]=raw(land?10-y:x,land?x:10-y,z||0);return[ox+a*sc,oy+b*sc,k*sc]}};T.wrap.classList.toggle('land',land);ground()}
 // the field: weathered stone slabs with moss creeping in from the cracks. Drawn once per screen size
 function ground(){const T=BT,V=T.V,cv=document.createElement('canvas');cv.width=T.cv.width;cv.height=T.cv.height;const g=cv.getContext('2d');g.scale(V.dpr,V.dpr);
@@ -2209,19 +2232,19 @@ function draw(al,now){const T=BT,B=T.B,V=T.V,g=T.g;if(!g||!T.bg)return;const tn=
   g.strokeStyle=u.side?'#ff4a5a':'#4fa3ff';g.lineWidth=1.5;g.beginPath();g.ellipse(o.sx,o.sy,rx,ry,0,0,7);g.stroke();
   if(u.act===1&&!V.land){const p=1-u.wind/u.wT;g.strokeStyle='#ffd23a';g.lineWidth=3.5;g.beginPath();g.ellipse(o.sx,o.sy,rx*1.25,ry*1.25,0,-Math.PI/2,-Math.PI/2+p*Math.PI*2);g.stroke()}}
  for(const o of L){const u=o.u,k=o.k,ps=k*1.25/32;if(u.dead&&tn-u.dt>20)continue;
-  const melt=u.c==='tal'?(u.hp<u.mhp*.33?6:u.hp<u.mhp*.66?3:0):0,S=bake(u.c,melt),fr=frame(u,tn);
+  const melt=u.c==='tal'?(u.hp<u.mhp*.33?6:u.hp<u.mhp*.66?3:0):0,S=bake(u.c,melt),fr=frame(u,tn,now);
   let face=u.face;if(V.land){const t=B.u[u.tg];face=t&&Math.abs(t.y-u.y)>.05?(t.y<u.y?1:-1):(u.side?-1:1)}
-  const z=(u.air>B.t||u.c==='jun'&&u.act===1)?k*.9:0,yy=o.sy-z;g.save();g.translate(o.sx,yy);if(u.dead){g.globalAlpha=Math.max(0,1-(tn-u.dt)/20);g.rotate(face*.9)}else if(u.st.ut)g.globalAlpha=.45;g.scale(face,1);
+  const z=(u.air>B.t||u.c==='jun'&&u.act===1)?k*.9:0,yy=o.sy-z;g.save();g.translate(o.sx,yy);if(u.dead){g.globalAlpha=Math.max(0,1-(tn-u.dt)/20);g.rotate(face*.9)}else if(u.st.ut)g.globalAlpha=.45;g.scale(face,1);if(fr<2&&!u.dead){const q=Math.sin(now/260+u.id*1.9);g.scale(1-q*.025,1+q*.04)}
   g.drawImage(S.cv,fr*32,0,32,SH,-16*ps,-(SH-1)*ps,32*ps,SH*ps);if(!u.dead&&tn-u.ht<3){g.globalAlpha=.7;g.drawImage(S.wh,fr*32,0,32,SH,-16*ps,-(SH-1)*ps,32*ps,SH*ps)}
   if(u.st.frz){g.globalAlpha=.45;g.fillStyle='#bfefff';g.fillRect(-10*ps,-30*ps,20*ps,30*ps)}g.restore();if(u.dead)continue;
   const bw=k*.78,bh=Math.max(3,k*.075),bx=o.sx-bw/2,by=yy-(SH-2)*ps-bh-2;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(bx-1,by-1,bw+2,bh+2);g.fillStyle=u.side?'#ff4a5a':'#4fa3ff';g.fillRect(bx,by,bw*u.hp/u.mhp,bh);
   if(u.sh>0){g.fillStyle='rgba(255,255,255,.85)';g.fillRect(bx,by,Math.min(bw,bw*u.sh/u.mhp),bh*.45)}
   if(u.act===1&&V.land){const p=1-u.wind/u.wT;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(bx-1,by-bh-4,bw+2,bh+2);g.fillStyle='#ffd23a';g.fillRect(bx,by-bh-3,bw*p,bh)}
-  if(u.act===1){const t=u.d.act.n.toUpperCase();g.font='900 11px system-ui,sans-serif';g.textAlign='center';const w=g.measureText(t).width+10,ly=by-(V.land?bh+20:16);g.fillStyle=u.side?'rgba(150,10,30,.92)':'rgba(20,60,140,.92)';g.fillRect(o.sx-w/2,ly-11,w,15);g.fillStyle='#ffd23a';g.fillText(t,o.sx,ly)}
+  const oa=u.oan>0&&u.oa>B.t;if(u.act===1||oa){const t=oa?'ON AIR':u.d.act.n.toUpperCase();g.font='900 11px system-ui,sans-serif';g.textAlign='center';const w=g.measureText(t).width+10,ly=by-(V.land?bh+20:16);g.fillStyle=oa?'#ff3b4f':u.side?'rgba(150,10,30,.92)':'rgba(20,60,140,.92)';g.fillRect(o.sx-w/2,ly-11,w,15);g.fillStyle=oa?'#fff':'#ffd23a';g.fillText(t,o.sx,ly)}
   let px=bx;for(const s of['burn','chill','frz','soak','bleed','stun','mark','haste','weak'])if(u.st[s]){g.fillStyle=SC[s];g.fillRect(px,by+bh+2,Math.max(3,k*.07),Math.max(3,k*.07));px+=Math.max(4,k*.09)}}
  for(const p of B.pr){const[x,y]=V.pj(p.x,p.y,p.big?.9:p.z),r=p.big?5:2.5;g.fillStyle=EL[p.el][1];g.beginPath();g.arc(x,y,r,0,7);g.fill();if(p.big){g.fillStyle='#fff3a0';g.beginPath();g.arc(x,y,2,0,7);g.fill()}}
  B.fx=B.fx.filter(f=>tn-f.t0<(FD[f.k]||10));
- for(const f of B.fx){const a=(tn-f.t0)/(FD[f.k]||10),[x,y,k]=V.pj(f.x,f.y,f.k==='txt'?1.4+a*.6:0);g.globalAlpha=Math.max(0,1-a);
+ for(const f of B.fx){const a=(tn-f.t0)/(FD[f.k]||10),[x,y,k]=V.pj(f.x,f.y,f.k==='txt'?(f.hi?2.2:1.4)+a*.6:0);g.globalAlpha=Math.max(0,1-a);
   if(f.k==='txt'){g.font=(f.big?'900 ':'700 ')+Math.round(f.big?13:10)+'px system-ui,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(f.s,x,y);g.fillStyle=f.c;g.fillText(f.s,x,y)}
   else if(f.k==='ring'||f.k==='boom'){g.strokeStyle=f.c;g.lineWidth=f.k==='boom'?4:2.5;g.beginPath();g.ellipse(x,y,f.r*k*(.4+a*.6),f.r*k*(.4+a*.6)*(V.land?.62:.55),0,0,7);g.stroke();if(f.k==='boom'){g.fillStyle=f.c;g.globalAlpha*=.25;g.fill()}}
   else if(f.k==='zap'||f.k==='beam'||f.k==='dash'){const[x2,y2]=V.pj(f.x2,f.y2,.5),[x1,y1]=V.pj(f.x,f.y,.5);g.strokeStyle=f.c||'#ffe14a';g.lineWidth=f.k==='beam'?4:2;g.beginPath();g.moveTo(x1,y1);
@@ -2231,7 +2254,7 @@ function draw(al,now){const T=BT,B=T.B,V=T.V,g=T.g;if(!g||!T.bg)return;const tn=
   else if(f.k==='rew'){g.fillStyle='rgba(77,255,122,.12)';g.fillRect(0,0,V.W,V.H)}}
  g.globalAlpha=1}
 const SC={burn:'#ff8a2a',chill:'#a8ecff',frz:'#ffffff',soak:'#3fb7c9',bleed:'#c4183c',stun:'#ffe14a',mark:'#c06aff',haste:'#7dff8a',weak:'#8a7a90'};
-function frame(u,tn){if(u.dead)return 11;if(u.act===1||tn-u.ct<8)return 9+(Math.floor(tn/4)%2);if(tn-u.at<8)return 6+Math.min(2,Math.floor((tn-u.at)/2.7));if(tn-u.ht<4)return 11;if(u.mvT>=Math.floor(tn)-1)return 2+Math.floor(tn/4)%4;return Math.floor(tn/12)%2}
+function frame(u,tn,now){if(u.dead)return 11;if(u.act===1||tn-u.ct<8)return 9+(Math.floor(tn/4)%2);if(tn-u.at<8)return 6+Math.min(2,Math.floor((tn-u.at)/2.7));if(tn-u.ht<4)return 11;if(u.mvT>=Math.floor(tn)-1)return 2+Math.floor(tn/4)%4;return Math.floor(now/450+u.id*.37)%2}
 // ---- open and close
 function build(){el=h('div',{class:'crw',hidden:true});body=h('div',{class:'crsc'});el.append(body);document.body.append(el)}
 function open(){if(!el)build();load();el.hidden=false;document.body.classList.add('cron');go('hub');pull()}
@@ -2297,7 +2320,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.2.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
