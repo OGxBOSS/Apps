@@ -54,3 +54,23 @@ Two single-file web apps on GitHub Pages (ogxboss.github.io/Apps). Whatever is o
 ## Crimson (code name, will be renamed)
 
 A new game inside Lovecraft. Record design decisions here as they are made, so later sessions know them.
+
+### Where it lives
+- Code: `const CR=(()=>{…})()` at the end of the `/*IF{*/` block; CSS (`.cr*`) at the end of the `/*IFC{*/` block. So the Door Wars-only build never carries it.
+- Launcher tile key `cnc` (name still "Code Name Crimson"). `CR.open()` / `LC.back('cnc')`; body class `cron` while open.
+- Save: localStorage `lovecraft.cr` and `/teams/twonadt/cr/p/{id}` (newest `u` timestamp wins). Ghost team: `/cr/g/{id}` = `{n, t:[{c,s,x,r,m,t}], ts}`.
+- In-game patch notes: `NOTES` in the CR code (version `CRV`), shown from the hub. Also bump `GV.cnc` in the launcher.
+
+### Design decisions (v0.1.0)
+- Auto battler + gacha. 5×5 grid per side, max 5 characters on the field. The grids face each other with a 2-row gap (field is 5 wide × 12 deep). You can't see the enemy formation before the fight.
+- Phone upright: your team at the bottom. Sideways: your team on the left. Same fight, only the camera turns. Ability buttons always sit in a column on the right, at the bottom.
+- Gold is Crimson's own currency, separate from Lovecraft coins. A fight pays 1 for a loss, 2 for a draw, 3 for a win. Fights last at most 90s; after that, more HP left wins (within 5% is a draw).
+- Summons: the first 5 are free and always give 5 different characters. After that the price starts at 10 and goes up by 2 per summon, capped at 30. Characters at max stars leave the pool.
+- Stars: duplicates are star XP. Total duplicates needed for ★2–★6: 1, 3, 5, 8, 12. ★1 = active ability, ★2 = Ability (a Pokémon-style trait), ★3–★6 = small upgrades. Every star also adds 8% HP and attack.
+- Each active ability works once per fight. It winds up first. Upright: a ring fills under the character. Sideways: a bar fills over their head. A Stun or Freeze during the wind-up cancels the ability for good. This is the main skill ceiling.
+- Opponents are ghosts: other players' saved teams, run by the computer. A house team fills in when there are none. There is no live play.
+- Behavior screen: one row per fielded character: card, maneuver button (tap to cycle), timer button.
+  - Maneuvers: Defender, Retreat, Flank, Dive, Hold, Avenge, Finisher, Disrupt, Evade, Kite, or none. Each one is a single move made once per fight when its trigger happens, not a whole-fight behavior.
+  - Timers (1–60s, or AUTO) only apply when your ghost is fighting. In your own fights you press the buttons.
+- Synergy comes from effects and combos (Burn, Chill→Freeze, Soak, Bleed, Stun, Mark, Haste, Weak, Shield; Shatter, Steam, Conduct, Doused). Tags are role + element only. No family/set bonuses (the owner was against forcing same-family teams).
+- Roster: Mother Brine, Bellwether, The Tin Groom, Vespera, Juniper Volt, Hush, Tallow, Player Two, Velvet Saint, Gutterbloom. Pixel sprites are drawn in code (32×38, 12 frames).
