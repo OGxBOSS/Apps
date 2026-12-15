@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Photo sorter">
+<title>Photo sorter</title>
+<style>
+  :root{
+    --bg:#f2f2f7; --card:#ffffff; --fg:#1c1c1e; --mut:#6c6c70; --line:rgba(60,60,67,.14);
+    --acc:#5b5bd6; --acc-soft:rgba(91,91,214,.12); --bad:#d93025; --ok:#1e8e3e;
+    --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.06); --r:20px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#000; --card:#1c1c1e; --fg:#f2f2f7; --mut:#98989f; --line:rgba(235,235,245,.14);
+      --acc:#8c8cff; --acc-soft:rgba(140,140,255,.16); --bad:#ff6961; --ok:#30d158; --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:16px/1.4 -apple-system,system-ui,"SF Pro Text",sans-serif;
+    -webkit-font-smoothing:antialiased; padding:env(safe-area-inset-top) 16px 140px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 6px}
+  h1{font-size:28px;font-weight:700;margin:0;letter-spacing:-.02em}
+  .sub{color:var(--mut);font-size:14px;margin-top:2px}
+  .mut{color:var(--mut);font-size:14px}
+  .row{display:flex;align-items:center;gap:10px}
+  .between{justify-content:space-between}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin:12px 0}
+  .sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .btn{
+    font:inherit; font-weight:600; font-size:15px; border:0; border-radius:999px;
+    padding:11px 18px; background:var(--acc); color:#fff; cursor:pointer;
+    display:inline-flex; align-items:center; white-space:nowrap
+  }
+  .btn.ghost{background:var(--acc-soft);color:var(--acc)}
+  .btn.sm{padding:8px 14px;font-size:14px}
+  .btn:disabled{opacity:.4}
+  .btn.off{opacity:.4;pointer-events:none}
+  .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--acc-soft);border-top-color:var(--acc);animation:sp .8s linear infinite;flex:none}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 8px}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--acc),#a855f7);transition:width .3s ease}
+  .ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none; border:0; border-radius:999px; padding:9px 14px; background:var(--card);
+    color:var(--fg); font-family:inherit; font-size:14px; font-weight:500;
+    box-shadow:var(--shadow); cursor:pointer
+  }
+  .chip.on{background:var(--acc);color:#fff}
+  .chip .n{opacity:.65;margin-left:6px}
+  .chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f59e0b;margin-left:7px;vertical-align:middle}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  @media (min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
+  .tile{
+    position:relative; background:var(--card); border-radius:14px; overflow:hidden;
+    box-shadow:var(--shadow); cursor:pointer; user-select:none; -webkit-user-select:none
+  }
+  .tile img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--line);transition:filter .2s}
+  .tile.nude:not(.revealed) img{filter:blur(22px) saturate(.7)}
+  .tile.kept{opacity:.55}
+  .tile .cap{padding:6px 8px 8px;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .sel{
+    position:absolute; top:7px; right:7px; width:24px; height:24px; border-radius:50%;
+    border:2px solid #fff; background:rgba(0,0,0,.28); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700
+  }
+  .tile.sel-on{box-shadow:0 0 0 3px var(--acc)}
+  .tile.sel-on .sel{background:var(--acc);border-color:var(--acc)}
+  .tile .tag{position:absolute; left:7px; top:7px; background:rgba(0,0,0,.55); color:#fff; font-size:11px; padding:3px 7px; border-radius:999px}
+  .tile .keepbtn{
+    position:absolute; left:7px; bottom:34px; border:0; border-radius:999px; padding:5px 10px;
+    background:rgba(0,0,0,.6); color:#fff; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer
+  }
+  .tile .keepbtn.on{background:var(--ok)}
+  .tile .reveal{position:absolute; inset:0; display:flex; align-items:center; justify-content:center}
+  .tile .reveal button{
+    font-family:inherit; font-size:13px; font-weight:600; border:0; border-radius:999px; padding:8px 14px;
+    background:rgba(0,0,0,.6); color:#fff; cursor:pointer
+  }
+  .dock{
+    position:fixed; left:0; right:0; bottom:0; background:var(--card);
+    border-top:1px solid var(--line); padding:12px 16px calc(12px + env(safe-area-inset-bottom))
+  }
+  .dock .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .dock .cnt{flex:1;font-weight:600;font-size:15px}
+  textarea{
+    width:100%; font:12px ui-monospace,Menlo,monospace; background:var(--card); color:var(--fg);
+    border:1px solid var(--line); border-radius:14px; padding:10px; margin-bottom:8px
+  }
+  .toast{
+    position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(10px);
+    background:var(--fg); color:var(--bg); padding:10px 16px; border-radius:14px; font-size:14px;
+    opacity:0; transition:.2s; pointer-events:none; max-width:90%; text-align:center
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .errline{font-size:14px;margin-top:6px;color:var(--mut);word-break:break-all}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 2px 12px}
+  .toolbar label{display:flex;align-items:center;gap:6px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Photo sorter</h1>
+      <div class="sub" id="sub">Choose photos and videos to sort them</div>
+    </div>
+    <label class="btn" for="pick" id="chooseLbl">Choose</label>
+    <input id="pick" class="sr" type="file" accept="image/*,video/*" multiple>
+  </header>
+
+  <section class="card" id="prog" hidden>
+    <div class="row between">
+      <div class="row" style="min-width:0"><span class="spin"></span><strong id="pStage" class="ellip">Working</strong></div>
+      <span class="mut" id="pCount" style="flex:none"></span>
+    </div>
+    <div class="bar"><div class="fill" id="pFill"></div></div>
+    <div class="row between mut">
+      <span id="pDetail" class="ellip" style="min-width:0;max-width:70%"></span>
+      <span id="pEta" style="flex:none"></span>
+    </div>
+    <div style="margin-top:12px"><button class="btn ghost sm" id="cancel">Cancel</button></div>
+  </section>
+
+  <section class="card" id="err" hidden>
+    <strong style="color:var(--bad)">Something needs attention</strong>
+    <div id="errBody"></div>
+    <div style="margin-top:12px"><button class="btn ghost sm" id="errOk">Dismiss</button></div>
+  </section>
+
+  <section class="card" id="summary" hidden>
+    <strong id="sumText"></strong>
+    <div class="mut" id="sumDetail" style="margin-top:4px"></div>
+  </section>
+
+  <section class="card" id="settings">
+    <div class="row between"><strong>Nudity sensitivity</strong><span class="mut" id="thv">0.50</span></div>
+    <input type="range" id="th" min="0.2" max="0.9" step="0.05" value="0.5" style="margin:10px 0 4px">
+    <label class="row mut" style="font-size:14px"><input type="checkbox" id="sx"> Also count suggestive (Sexy) as nude</label>
+  </section>
+
+  <section id="results" hidden>
+    <div class="chips" id="chips"></div>
+    <div class="toolbar">
+      <label><input type="checkbox" id="vonly"> Videos only</label>
+      <label><input type="checkbox" id="showKept"> Show kept</label>
+      <button class="btn ghost sm" id="thorough" hidden>Thorough video check</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="mut" id="empty" hidden style="text-align:center;padding:36px 0"></p>
+  </section>
+</div>
+
+<div class="wrap" id="listWrap" hidden style="padding:0 16px"><textarea id="out" rows="8" readonly></textarea></div>
+<div class="dock" id="dock" hidden>
+  <div class="in">
+    <span class="cnt" id="cnt">Tap photos to select</span>
+    <button class="btn ghost sm" id="listBtn">List</button>
+    <button class="btn sm" id="copy" disabled>Copy</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nsfwjs@2.4.2/dist/nsfwjs.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // Starting guesses. Tune them after testing on real photos.
+  const TH = { blur: 30, dark: 40, dupBits: 3, simBits: 8, vidBits: 6, vidAvg: 10 };
+  const BUCKETS = [
+    ['nude', 'Nude'], ['dup', 'Duplicates'], ['sim', 'Similar'],
+    ['blur', 'Blurry'], ['dark', 'Dark'], ['shot', 'Screenshots']
+  ];
+  const SCREEN_SIZES = [
+    [1170, 2532], [1179, 2556], [1206, 2622], [1284, 2778], [1290, 2796],
+    [1242, 2688], [828, 1792], [750, 1334], [1125, 2436], [1242, 2208],
+    [1080, 1920], [1668, 2388], [2048, 2732]
+  ];
+
+  // Everything here lives only in this page session. Nothing is saved between visits.
+  let model = null;
+  let items = [];           // index === id
+  let picked = new Set();   // ids marked Delete
+  let kept = new Set();     // ids marked Keep (hidden from the grid unless "Show kept")
+  let revealed = new Set(); // nude ids the user chose to show
+  let buckets = {};         // key -> Set of ids
+  let active = 'all';
+  let busy = false;
+  let cancelled = false;
+  let t0 = 0;
+
+  const C = document.createElement('canvas');
+  C.width = 224; C.height = 224;
+  const cx = C.getContext('2d', { willReadFrequently: true });
+  const T = document.createElement('canvas');
+  T.width = 9; T.height = 8;
+  const tx = T.getContext('2d', { willReadFrequently: true });
+
+  // ---------- small helpers ----------
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  function isVideo(file) {
+    return file.type.startsWith('video/') || /\.(mov|mp4|m4v)$/i.test(file.name);
+  }
+  function fmtDate(ms) {
+    const d = new Date(ms), p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+  function fmtDur(s) {
+    if (!s) return '';
+    const m = Math.floor(s / 60), r = Math.floor(s % 60);
+    return `${m}:${String(r).padStart(2, '0')}`;
+  }
+  function median(arr) {
+    const s = [...arr].sort((a, b) => a - b);
+    return s[Math.floor(s.length / 2)];
+  }
+  function isScreen(w, h) {
+    return SCREEN_SIZES.some(([a, b]) => (w === a && h === b) || (w === b && h === a));
+  }
+  function ham(a, b) {
+    let d = 0;
+    for (let i = 0; i < a.length; i++) d += a[i] ^ b[i];
+    return d;
+  }
+  function sampleTimes(dur) {
+    if (!dur || dur <= 0) return [0];
+    const n = Math.min(60, Math.max(2, Math.floor(dur / 10) + 2));
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(Math.max(0, i * (dur - 0.1) / (n - 1)));
+    return out;
+  }
+  function grayOf(ctx, w, h) {
+    const d = ctx.getImageData(0, 0, w, h).data;
+    const g = new Float32Array(w * h);
+    for (let i = 0, p = 0; i < g.length; i++, p += 4) {
+      g[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+    }
+    return g;
+  }
+  function blurVar(g, w, h) {
+    let s = 0, s2 = 0, n = 0;
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        const l = g[i - w] + g[i + w] + g[i - 1] + g[i + 1] - 4 * g[i];
+        s += l; s2 += l * l; n++;
+      }
+    }
+    const m = s / n;
+    return s2 / n - m * m;
+  }
+  function meanOf(g) {
+    let s = 0;
+    for (let i = 0; i < g.length; i++) s += g[i];
+    return s / g.length;
+  }
+  function dhashOf(src) {
+    tx.clearRect(0, 0, 9, 8);
+    tx.drawImage(src, 0, 0, 9, 8);
+    const g = grayOf(tx, 9, 8);
+    const bits = new Uint8Array(64);
+    let k = 0;
+    for (let y = 0; y < 8; y++) {
+      for (let x = 0; x < 8; x++) bits[k++] = g[y * 9 + x] > g[y * 9 + x + 1] ? 1 : 0;
+    }
+    return bits;
+  }
+  function seek(v, t) {
+    return new Promise(res => {
+      let done = false;
+      const fin = () => {
+        if (done) return;
+        done = true;
+        v.removeEventListener('seeked', fin);
+        res();
+      };
+      v.addEventListener('seeked', fin);
+      v.currentTime = t;
+      setTimeout(fin, 2000);
+    });
+  }
+
+  // Reads the capture date from the photo's EXIF header (JPEG only).
+  // Returns null when there is none, and the file's date is used instead.
+  async function captureDate(file) {
+    try {
+      const dv = new DataView(await file.slice(0, 262144).arrayBuffer());
+      if (dv.byteLength < 4 || dv.getUint16(0) !== 0xFFD8) return null;
+      let off = 2;
+      while (off + 4 < dv.byteLength) {
+        const marker = dv.getUint16(off);
+        const len = dv.getUint16(off + 2);
+        if (marker === 0xFFE1 && dv.getUint32(off + 4) === 0x45786966) {
+          return parseExif(dv, off + 10);
+        }
+        if ((marker & 0xFF00) !== 0xFF00) return null;
+        off += 2 + len;
+      }
+    } catch (e) { /* fall through */ }
+    return null;
+  }
+  function parseExif(dv, t) {
+    const little = dv.getUint16(t) === 0x4949;
+    const u16 = o => dv.getUint16(t + o, little);
+    const u32 = o => dv.getUint32(t + o, little);
+    const findTag = (ifd, id) => {
+      const n = u16(ifd);
+      for (let i = 0; i < n; i++) {
+        const e = ifd + 2 + i * 12;
+        if (u16(e) === id) return e;
+      }
+      return -1;
+    };
+    const readStr = e => {
+      const count = u32(e + 4);
+      const at = count > 4 ? u32(e + 8) : e + 8;
+      let s = '';
+      for (let i = 0; i < count - 1; i++) s += String.fromCharCode(dv.getUint8(t + at + i));
+      return s;
+    };
+    const ifd0 = u32(4);
+    let str = null;
+    const exifPtr = findTag(ifd0, 0x8769);
+    if (exifPtr >= 0) {
+      const sub = findTag(u32(exifPtr + 8), 0x9003); // DateTimeOriginal
+      if (sub >= 0) str = readStr(sub);
+    }
+    if (!str) {
+      const dt = findTag(ifd0, 0x0132); // DateTime
+      if (dt >= 0) str = readStr(dt);
+    }
+    const m = str && str.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+    return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6]}` : null;
+  }
+
+  // ---------- UI helpers ----------
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toast.h);
+    toast.h = setTimeout(() => t.classList.remove('on'), 2200);
+  }
+  function showError(lines) {
+    const body = $('errBody');
+    body.innerHTML = '';
+    lines.forEach(l => {
+      const p = document.createElement('div');
+      p.className = 'errline';
+      p.textContent = l;
+      body.appendChild(p);
+    });
+    $('err').hidden = false;
+  }
+  function showProg(stage, i, n, detail) {
+    $('prog').hidden = false;
+    $('pStage').textContent = stage;
+    const pct = n ? Math.round(i / n * 100) : 0;
+    $('pFill').style.width = pct + '%';
+    $('pCount').textContent = n ? `${i} of ${n}` : '';
+    $('pDetail').textContent = detail || '';
+    let eta = '';
+    if (n && i >= 3) {
+      const left = Math.round((Date.now() - t0) / i * (n - i) / 1000);
+      eta = left > 90 ? `about ${Math.ceil(left / 60)} min left` : `about ${left}s left`;
+    }
+    $('pEta').textContent = eta;
+  }
+  function hideProg() { $('prog').hidden = true; }
+  function setBusy(b) {
+    busy = b;
+    $('chooseLbl').classList.toggle('off', b);
+    $('settings').style.opacity = b ? .5 : 1;
+  }
+
+  // ---------- checker ----------
+  async function getModel() {
+    if (!model) model = await nsfwjs.load();
+    return model;
+  }
+  async function loadMedia(file, kind) {
+    const url = URL.createObjectURL(file);
+    if (kind === 'photo') {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return { src: img, w: img.naturalWidth, h: img.naturalHeight, dur: 0, url };
+    }
+    const v = document.createElement('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.src = url;
+    await new Promise((res, rej) => {
+      v.onloadeddata = res;
+      v.onerror = () => rej(new Error('Safari could not open this video'));
+      setTimeout(() => rej(new Error('video took too long to open')), 15000);
+    });
+    const dur = isFinite(v.duration) ? Math.round(v.duration * 100) / 100 : 0;
+    return { src: v, w: v.videoWidth, h: v.videoHeight, dur, url };
+  }
+  async function scoreC() {
+    const preds = await model.classify(C);
+    const p = {};
+    preds.forEach(x => p[x.className] = x.probability);
+    return { base: (p.Porn || 0) + (p.Hentai || 0), sexy: p.Sexy || 0 };
+  }
+  async function analyseFrame(src, wantThumb) {
+    cx.clearRect(0, 0, 224, 224);
+    cx.drawImage(src, 0, 0, 224, 224);
+    const g = grayOf(cx, 224, 224);
+    let thumb = null;
+    if (wantThumb) {
+      try { thumb = C.toDataURL('image/jpeg', 0.6); } catch (e) { thumb = null; }
+    }
+    const s = await scoreC();
+    return { dh: dhashOf(src), blur: blurVar(g, 224, 224), lum: meanOf(g), base: s.base, sexy: s.sexy, thumb };
+  }
+  async function processItem(file, id) {
+    const kind = isVideo(file) ? 'video' : 'photo';
+    const it = {
+      id, file, kind, name: file.name, size: file.size, date: fmtDate(file.lastModified),
+      w: 0, h: 0, dur: 0, thumb: null, sha: null, dh: null, frames: [],
+      blur: 0, lum: 0, maxBase: 0, maxSum: 0, fineBase: 0, fineSum: 0,
+      dup: false, sim: false, err: false, errMsg: ''
+    };
+    let media = null;
+    try {
+      if (kind === 'photo') {
+        const cap = await captureDate(file);
+        if (cap) it.date = cap;
+      }
+      media = await loadMedia(file, kind);
+      it.w = media.w; it.h = media.h; it.dur = media.dur;
+      if (kind === 'photo') {
+        const f = await analyseFrame(media.src, true);
+        it.thumb = f.thumb;
+        it.frames = [{ dh: f.dh, base: f.base, sexy: f.sexy, blur: f.blur, lum: f.lum }];
+        if (window.crypto && window.crypto.subtle) {
+          const d = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+          it.sha = Array.from(new Uint8Array(d)).join(',');
+        }
+      } else {
+        const v = media.src;
+        for (const t of sampleTimes(it.dur)) {
+          await seek(v, t);
+          const f = await analyseFrame(v, it.frames.length === 0);
+          if (!it.thumb) it.thumb = f.thumb;
+          it.frames.push({ dh: f.dh, base: f.base, sexy: f.sexy, blur: f.blur, lum: f.lum });
+        }
+      }
+      it.dh = it.frames[0].dh;
+      it.blur = median(it.frames.map(f => f.blur));
+      it.lum = median(it.frames.map(f => f.lum));
+      it.maxBase = Math.max(...it.frames.map(f => f.base));
+      it.maxSum = Math.max(...it.frames.map(f => f.base + f.sexy));
+    } catch (e) {
+      it.err = true;
+      it.errMsg = (e && e.message) || String(e);
+    } finally {
+      if (media) URL.revokeObjectURL(media.url);
+    }
+    return it;
+  }
+
+  // Duplicates and similar. Videos are compared only when their lengths match exactly.
+  function markPairs() {
+    const ok = items.filter(i => !i.err);
+    for (let a = 0; a < ok.length; a++) {
+      for (let b = a + 1; b < ok.length; b++) {
+        const x = ok[a], y = ok[b];
+        if (x.kind !== y.kind) continue;
+        if (x.kind === 'photo') {
+          const sameDims = x.w === y.w && x.h === y.h;
+          const d = ham(x.dh, y.dh);
+          const same = (x.sha && y.sha && x.sha === y.sha) ||
+                       (sameDims && x.size === y.size && d <= TH.dupBits);
+          if (same) { x.dup = true; y.dup = true; }
+          else if (sameDims && d <= TH.simBits) { x.sim = true; y.sim = true; }
+        } else {
+          if (x.dur !== y.dur) continue;
+          if (x.frames.length !== y.frames.length) continue;
+          let mx = 0, sum = 0;
+          for (let k = 0; k < x.frames.length; k++) {
+            const d = ham(x.frames[k].dh, y.frames[k].dh);
+            mx = Math.max(mx, d);
+            sum += d;
+          }
+          const avg = sum / x.frames.length;
+          if (mx <= TH.vidBits) { x.dup = true; y.dup = true; }
+          else if (avg <= TH.vidAvg) { x.sim = true; y.sim = true; }
+        }
+      }
+    }
+  }
+
+  function nudeScore(it) {
+    const sx = $('sx').checked;
+    const base = Math.max(it.maxBase, it.fineBase);
+    const sum = Math.max(it.maxSum, it.fineSum);
+    return sx ? sum : base;
+  }
+
+  // Nude is exclusive. Everything else may sit in several buckets.
+  function rebuild() {
+    const th = parseFloat($('th').value);
+    $('thv').textContent = th.toFixed(2);
+    buckets = {};
+    BUCKETS.forEach(([k]) => buckets[k] = new Set());
+    for (const it of items) {
+      if (it.err) continue;
+      if (nudeScore(it) >= th) { buckets.nude.add(it.id); continue; }
+      if (it.dup) buckets.dup.add(it.id);
+      if (it.sim) buckets.sim.add(it.id);
+      if (it.blur < TH.blur) buckets.blur.add(it.id);
+      if (it.lum < TH.dark) buckets.dark.add(it.id);
+      if (isScreen(it.w, it.h)) buckets.shot.add(it.id);
+    }
+    renderAll();
+  }
+
+  function memberships(id) {
+    return BUCKETS.filter(([k]) => buckets[k] && buckets[k].has(id)).map(([, l]) => l);
+  }
+  function sharedCount(key) {
+    let n = 0;
+    for (const id of buckets[key]) {
+      for (const [k] of BUCKETS) {
+        if (k !== key && k !== 'nude' && buckets[k].has(id)) { n++; break; }
+      }
+    }
+    return n;
+  }
+  function visibleIds() {
+    let list = active === 'all'
+      ? items.filter(i => !i.err).map(i => i.id)
+      : [...(buckets[active] || [])];
+    if ($('vonly').checked) list = list.filter(id => items[id].kind === 'video');
+    if (!$('showKept').checked) list = list.filter(id => !kept.has(id));
+    return list;
+  }
+
+  // ---------- rendering ----------
+  function renderChips() {
+    const chips = $('chips');
+    chips.innerHTML = '';
+    const defs = [['all', 'All', items.filter(i => !i.err).length, 0]];
+    BUCKETS.forEach(([k, l]) => defs.push([k, l, buckets[k].size, k === 'nude' ? 0 : sharedCount(k)]));
+    defs.forEach(([k, l, n, s]) => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (active === k ? ' on' : '');
+      b.textContent = l;
+      const cnt = document.createElement('span');
+      cnt.className = 'n';
+      cnt.textContent = n;
+      b.appendChild(cnt);
+      if (s > 0) {
+        const d = document.createElement('span');
+        d.className = 'dot';
+        d.title = `${s} also in another bucket`;
+        b.appendChild(d);
+      }
+      b.onclick = () => { active = k; renderAll(); };
+      chips.appendChild(b);
+    });
+  }
+  function toggleDelete(id) {
+    kept.delete(id);
+    if (picked.has(id)) picked.delete(id); else picked.add(id);
+    renderGrid();
+    updateDock();
+  }
+  function toggleKeep(id) {
+    picked.delete(id);
+    if (kept.has(id)) kept.delete(id); else kept.add(id);
+    renderGrid();
+    updateDock();
+  }
+  function renderGrid() {
+    const g = $('grid');
+    g.innerHTML = '';
+    const ids = visibleIds();
+    $('empty').hidden = ids.length > 0;
+    $('empty').textContent = kept.size && !$('showKept').checked && ids.length === 0
+      ? 'Everything here is kept. Tick "Show kept" to see them.'
+      : (active === 'all' ? 'No items.' : 'Nothing in this bucket.');
+    const frag = document.createDocumentFragment();
+    ids.forEach(id => {
+      const it = items[id];
+      const nude = buckets.nude.has(id);
+      const isKept = kept.has(id);
+      const el = document.createElement('div');
+      el.className = 'tile' + (nude ? ' nude' : '') + (nude && revealed.has(id) ? ' revealed' : '')
+                     + (picked.has(id) ? ' sel-on' : '') + (isKept ? ' kept' : '');
+      el.tabIndex = 0;
+
+      const img = new Image();
+      img.src = it.thumb || '';
+      img.alt = '';
+      el.appendChild(img);
+
+      const chk = document.createElement('span');
+      chk.className = 'sel';
+      chk.textContent = picked.has(id) ? '✓' : '';
+      el.appendChild(chk);
+
+      if (it.kind === 'video') {
+        const t = document.createElement('span');
+        t.className = 'tag';
+        t.textContent = '▶ ' + fmtDur(it.dur);
+        el.appendChild(t);
+      }
+
+      const kb = document.createElement('button');
+      kb.className = 'keepbtn' + (isKept ? ' on' : '');
+      kb.textContent = isKept ? 'Kept ✓' : 'Keep';
+      kb.onclick = e => { e.stopPropagation(); toggleKeep(id); };
+      el.appendChild(kb);
+
+      if (nude && !revealed.has(id)) {
+        const r = document.createElement('div');
+        r.className = 'reveal';
+        const b = document.createElement('button');
+        b.textContent = 'Show';
+        b.onclick = e => {
+          e.stopPropagation();
+          revealed.add(id);
+          el.classList.add('revealed');
+          r.remove();
+        };
+        r.appendChild(b);
+        el.appendChild(r);
+      }
+
+      const cap = document.createElement('div');
+      cap.className = 'cap';
+      cap.textContent = it.name;
+      el.appendChild(cap);
+
+      el.onclick = () => toggleDelete(id);
+      frag.appendChild(el);
+    });
+    g.appendChild(frag);
+
+    const vids = visibleIds().filter(id => items[id].kind === 'video' && !buckets.nude.has(id));
+    $('thorough').hidden = !($('vonly').checked && active !== 'nude' && vids.length > 0);
+  }
+  function fmtLine(id) {
+    const it = items[id];
+    const b = memberships(id).join('/') || 'none';
+    return [it.name, it.date, it.size + ' bytes', it.kind, it.w + 'x' + it.h, b].join(' | ');
+  }
+  function updateDock() {
+    const ids = [...picked].filter(id => items[id] && !items[id].err)
+      .sort((a, b) => items[a].name.localeCompare(items[b].name));
+    $('dock').hidden = items.length === 0;
+    const keptN = kept.size ? ` · ${kept.size} kept` : '';
+    $('cnt').textContent = (ids.length ? `${ids.length} to delete` : 'Tap photos to mark delete') + keptN;
+    $('copy').disabled = ids.length === 0;
+    $('out').value = ids.map(fmtLine).join('\n');
+  }
+  function renderAll() {
+    renderChips();
+    renderGrid();
+    updateDock();
+  }
+
+  function showSummary() {
+    const ok = items.filter(i => !i.err).length;
+    const bad = items.length - ok;
+    $('sumText').textContent = `${ok} checked${bad ? `, ${bad} could not be read` : ''}`;
+    $('sumDetail').textContent = BUCKETS.map(([k, l]) => `${l} ${buckets[k].size}`).join(' · ');
+    $('summary').hidden = false;
+    $('results').hidden = false;
+    $('sub').textContent = 'Tap to mark delete. Keep what you want to stay.';
+    if (bad) showError(items.filter(i => i.err).map(i => `${i.name}: ${i.errMsg}`));
+  }
+
+  // ---------- main flows ----------
+  async function scan(files) {
+    setBusy(true);
+    cancelled = false;
+    items = [];
+    picked = new Set();
+    kept = new Set();
+    revealed = new Set();
+    buckets = {};
+    $('results').hidden = true;
+    $('summary').hidden = true;
+    $('err').hidden = true;
+    $('sub').textContent = 'Working...';
+    showProg('Loading checker', 0, 0, 'First time needs internet');
+    try {
+      await getModel();
+    } catch (e) {
+      hideProg();
+      showError(['The checker could not load. Check your internet connection and tap Choose to try again.']);
+      setBusy(false);
+      return;
+    }
+    t0 = Date.now();
+    for (let i = 0; i < files.length; i++) {
+      if (cancelled) break;
+      showProg('Checking photos and videos', i, files.length, files[i].name);
+      items.push(await processItem(files[i], items.length));
+      await tick();
+    }
+    if (cancelled) {
+      hideProg();
+      toast('Scan cancelled');
+      setBusy(false);
+      return;
+    }
+    showProg('Sorting into buckets', files.length, files.length, '');
+    await tick();
+    markPairs();
+    rebuild();
+    hideProg();
+    showSummary();
+    setBusy(false);
+  }
+
+  async function thoroughCheck() {
+    const ids = visibleIds().filter(id => items[id].kind === 'video' && !buckets.nude.has(id));
+    if (!ids.length || busy) return;
+    setBusy(true);
+    cancelled = false;
+    $('thorough').hidden = true;
+    t0 = Date.now();
+    const th = parseFloat($('th').value);
+    try {
+      await getModel();
+      for (let n = 0; n < ids.length; n++) {
+        if (cancelled) break;
+        const it = items[ids[n]];
+        showProg('Thorough video check', n, ids.length, it.name);
+        let media = null;
+        try {
+          media = await loadMedia(it.file, 'video');
+          const v = media.src;
+          const end = Math.max(0, media.dur - 0.05);
+          for (let t = 0; t <= end; t += 0.25) {
+            if (cancelled) break;
+            await seek(v, t);
+            cx.clearRect(0, 0, 224, 224);
+            cx.drawImage(v, 0, 0, 224, 224);
+            const s = await scoreC();
+            it.fineBase = Math.max(it.fineBase, s.base);
+            it.fineSum = Math.max(it.fineSum, s.base + s.sexy);
+            if (nudeScore(it) >= th) break;
+          }
+        } catch (e) {
+          it.errMsg = it.errMsg || ('thorough check failed: ' + ((e && e.message) || e));
+        } finally {
+          if (media) URL.revokeObjectURL(media.url);
+        }
+        rebuild();
+        await tick();
+      }
+      hideProg();
+      toast(cancelled ? 'Thorough check cancelled' : 'Thorough check done');
+    } catch (e) {
+      hideProg();
+      showError(['Thorough check stopped: ' + ((e && e.message) || e)]);
+    } finally {
+      setBusy(false);
+      renderGrid();
+    }
+  }
+
+  // ---------- events ----------
+  $('pick').addEventListener('change', e => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    if (!files.length || busy) return;
+    scan(files);
+  });
+  $('cancel').onclick = () => { cancelled = true; $('pStage').textContent = 'Stopping...'; };
+  $('errOk').onclick = () => { $('err').hidden = true; };
+  $('th').addEventListener('input', () => {
+    if (!busy && items.length) rebuild();
+    else $('thv').textContent = parseFloat($('th').value).toFixed(2);
+  });
+  $('sx').addEventListener('change', () => { if (!busy && items.length) rebuild(); });
+  $('vonly').addEventListener('change', renderAll);
+  $('showKept').addEventListener('change', renderAll);
+  $('thorough').onclick = thoroughCheck;
+  $('listBtn').onclick = () => { $('listWrap').hidden = !$('listWrap').hidden; };
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('out').value);
+      toast('List copied');
+    } catch (e) {
+      $('listWrap').hidden = false;
+      $('out').select();
+      toast('Select the list and copy it');
+    }
+  };
+
+  // Show any unexpected failure instead of silently doing nothing.
+  window.addEventListener('error', e => {
+    if (busy) { hideProg(); setBusy(false); }
+    showError(['Something went wrong: ' + (e.message || 'unknown error')]);
+  });
+  window.addEventListener('unhandledrejection', e => {
+    if (busy) { hideProg(); setBusy(false); }
+    showError(['Something went wrong: ' + ((e.reason && e.reason.message) || e.reason || 'unknown error')]);
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
