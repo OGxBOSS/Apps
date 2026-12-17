@@ -47,8 +47,9 @@ Two single-file web apps on GitHub Pages (ogxboss.github.io/Apps). Whatever is o
 ## Data and secrets
 
 - Firebase Realtime Database over REST: `https://street-sheet-default-rtdb.firebaseio.com/teams/{team}/...`. The team is `twonadt`.
-  - Existing paths: `dw`, `if`, `lc`, `members`, `deals`, `chat`, `lc/sn`.
+  - Existing paths: `dw`, `if`, `lc`, `cr`, `kn`, `members`, `deals`, `chat`, `shared`, `accounts`, `lc/sn`.
   - The database is open, so never store anything private there.
+  - The Firebase rules only allow folders they list by name. A new game folder needs its own entry (`".read": true, ".write": true`) under `teams/$team`, which the owner pastes into the Firebase console. Without it every read and write there is refused. `cr` and `kn` were added in Lovecraft v0.36.0.
 - Web Push uses VAPID. The public key is in the app code. The private key exists only as the repo secret `LC_VAPID_PRIVATE`. This repo is public: never put the private key or any secret in code, commits or logs.
 
 ## Crimson (code name, will be renamed)
@@ -109,3 +110,9 @@ A survivors-style game for phones, dark fantasy, full 3D on the GPU (WebGL2). Re
 - Bosses at 5, 10 and 15 minutes (beating the 15-minute boss wins). Elites every 40s, mini-bosses every 100s. Duplicate bosses are fine.
 - Full gore with a Full/Reduced/Off setting, plus screen shake and sound switches. Sound is synthesized (WebAudio).
 - No "what's new" list in this game.
+
+### Main menu (v0.2.0)
+- Your knight sits at the top: a 3D picture (drawn once on a throwaway drawing surface, a few kept) with ‹ › arrows through the knights you have met. A locked one shows dimmed with an "Unlock" button. A colour swatch beside the picture opens a dropdown of the 12 colours.
+- Below: Continue / Rejoin when there is something to go back to, Ride out alone, then "Battles waiting": open lobbies kept live (a stream on `/kn/ix` that runs only while the title shows and the screen is on), tap one to join. Your own saved battles show there too with Resume and ✕. Then Host a battle, Settings, Back to Lovecraft.
+- Sideways: picture on the left, buttons on the right.
+- The end screen's way out is called "Main menu".

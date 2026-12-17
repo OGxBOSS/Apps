@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.35.1">
+<meta name="lcver" content="0.36.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1249,7 +1249,7 @@ body.ifon{overflow:hidden}
 .knttl small{font:600 10px system-ui,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:#9b8a78;margin-bottom:6px}
 .knttl.knwin{color:#ffe08a}
 .kntitle,.knmenu,.knend,.knload{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
-.kntitle{min-height:100%;justify-content:flex-end}.kntitle .knttl{font-size:54px;margin-bottom:auto;padding-top:8vh}
+.kntitle{min-height:100%;justify-content:flex-end}.kntitle .knttl{font-size:48px;margin:0 0 auto;padding-top:2vh}
 .knbtns{display:flex;flex-direction:column;gap:10px}
 .knb{border:1px solid #5a3b24;background:linear-gradient(#2a1c14,#1a110c);border-radius:12px;padding:14px 16px;font:700 16px system-ui,sans-serif;letter-spacing:.02em;min-height:48px;box-shadow:inset 0 1px 0 #ffffff14}
 .knb:active{transform:translateY(1px)}
@@ -1259,9 +1259,6 @@ body.ifon{overflow:hidden}
 .knb.on{border-color:#e8c98a;color:#e8c98a}
 .knb.knx{flex:none;width:44px;padding:0}
 .kngold{text-align:center;font:700 15px system-ui,sans-serif;color:#f0c75a}
-.knhc{display:flex;gap:12px;align-items:center;border:1px solid #3a2a20;background:#140d0aa8;border-radius:14px;padding:12px}
-.knhc .kndot{width:28px;height:28px;background:var(--kc)}
-.knhc b{display:block;font-size:16px}.knhc small{color:#b3a390;font-size:13px}
 .knmenu p{margin:8px 2px 0;color:#cdbda7;font-size:14px}.knmut{color:#8d7f70!important}
 .knrow{display:flex;align-items:center;gap:12px;border:1px solid #3a2a20;background:#140d0aa8;border-radius:12px;padding:10px 12px}
 .knrow>div{flex:1;min-width:0}.knrow b{display:block;font-size:15px}.knrow small{display:block;color:#a8998a;font-size:12px;line-height:1.3}
@@ -1269,11 +1266,22 @@ body.ifon{overflow:hidden}
 .knrow+.knrow{margin-top:0}
 .kndot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #0008,0 0 10px currentColor}
 .knrd{font-size:12px;font-weight:700;color:#8d7f70}.knrd.on{color:#7fe08a}
-.knlock{width:40px;text-align:center;color:#6d6055;font-weight:800}
 .knico{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:10px;background:#0c0806;border:1px solid #3a2a20}.knico svg{width:28px;height:28px}
-.knlist{display:flex;flex-direction:column;gap:8px}
-.kncols{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .kncol{aspect-ratio:1;border-radius:50%;border:2px solid #0006;background:var(--c)}.kncol.on{border-color:#fff;box-shadow:0 0 12px var(--c)}
+.knpick{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px}
+.knpk{position:relative;justify-self:center;width:min(100%,34vh);aspect-ratio:1}
+.knhp,.knhp canvas{width:100%;height:100%;display:block}.knlockd canvas{filter:brightness(.5) saturate(.2)}
+.knnav{height:72px;border-radius:12px;border:1px solid #3a2a20;background:#140d0aa8;color:#f0c985;font-size:34px;line-height:1}
+.knpcol{position:absolute;top:4px;right:0}
+.knsw{width:36px;height:36px;border-radius:50%;border:2px solid #fffa;background:var(--c);box-shadow:0 0 12px var(--c),0 2px 6px #000a}
+.kndd{position:absolute;top:44px;right:0;z-index:5;display:grid;grid-template-columns:repeat(4,32px);gap:8px;padding:10px;background:#120b08f4;border:1px solid #3a2a20;border-radius:12px;box-shadow:0 8px 24px #000c}
+.kndd[hidden]{display:none}
+.knpinfo{grid-column:1/-1;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+.knpinfo b{font:700 22px 'Cinzel',Georgia,serif;color:#f0dcb4}.knpinfo small{color:#b3a390;font-size:13px;max-width:34ch}.knpinfo .knb{margin-top:6px}
+.knlobs{display:flex;flex-direction:column;gap:8px}
+.knlbl{margin:6px 2px 0;font:700 11px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a8998a}.knlobs .knmut{margin:0 2px;font-size:13px}
+.knlob{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}.knjoin{flex:none;color:#f0c985;font-weight:800;font-size:14px}
+.knpair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .knsets{display:flex;flex-direction:column;gap:8px}.knset{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #3a2a20;border-radius:12px;padding:6px 6px 6px 14px;background:#140d0aa8}
 .knset .knb{min-width:110px;min-height:40px;padding:8px}
 .knkick{display:flex;flex-direction:column;gap:8px}
@@ -1340,7 +1348,9 @@ body.ifon{overflow:hidden}
 .kndmg{display:flex;flex-direction:column;gap:6px;margin:6px 0}.kndmg div{display:grid;grid-template-columns:90px 1fr 60px;gap:8px;align-items:center;font-size:13px}
 .kndmg i{height:8px;border-radius:4px;background:linear-gradient(90deg,#a8321e,#f0a050);min-width:2px}.kndmg b{text-align:right;font-size:12px;color:#cbbba6}
 .knnew{color:#e8c98a!important}
-@media (orientation:landscape){.kncards.knsmall{top:calc(env(safe-area-inset-top,0px) + 60px);left:auto;right:calc(env(safe-area-inset-right,0px) + 8px);width:min(460px,55vw)}.kntitle .knttl{padding-top:2vh}}
+@media (orientation:landscape){.kncards.knsmall{top:calc(env(safe-area-inset-top,0px) + 60px);left:auto;right:calc(env(safe-area-inset-right,0px) + 8px);width:min(460px,55vw)}.kntitle .knttl{padding-top:2vh}
+ .kntitle{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:24px;max-width:920px;align-content:start}
+ .kntitle .knttl{font-size:34px;margin:0}.kntitle>.knbtns{grid-column:2;grid-row:1/4}.knpk{width:min(100%,44vh)}}
 /*}IFC*//* ===== Lovecraft: the launcher ===== */
 .lcw{--ink:#0b1112;--ink2:#132022;--edge:#25393b;--bone:#e9e4d6;--dim:#8ea3a0;--soon:#e5202e;--tea:#5fb3a4;
  position:fixed;inset:0;z-index:99980;background:radial-gradient(120% 70% at 50% -10%,#173033 0%,var(--ink) 55%,#060909 100%);color:var(--bone);display:flex;flex-direction:column;overflow:hidden;
@@ -1459,11 +1469,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.35.1</div>
+<div id="ver">v0.36.0</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.35.1";
+const LCVER="0.36.0";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -3504,6 +3514,14 @@ function toScreen(x,y,z){const sx=(x-cam.x)*cam.s,sy=((y-cam.y)*KG.CA-(z||0)*KG.
 const PORT={};
 function portraits(keys,color){const out={};for(const k of keys){const id=k+':'+color;if(!PORT[id]){const M=KM.kpose({t:1,sp:0,cyc:0,w:k,ap:-1,poleT:.2,ball:[4,-10,6]},{}),pm=new Float32Array(384);KG.figure(M,0,0,0,-.75,1,pm);
   const o={ps:1.5,np:22,d1:dyeOf(color),fl:KM.WM[k].fl||Z4,cl:[1,0,0,0]};PORT[id]=KG.portrait(220,220,-2,-28,2.6,[{m:MD.base,pm,o},{m:MD['c:'+k],pm,o}])}out[k]=PORT[id]}return out}
+// your knight on the title screen: drawn once on a throwaway drawing surface while no battle runs; the last few are kept
+const HP=new Map;
+function heroPic(k,c){const id=k+':'+c;if(HP.has(id)||on)return HP.get(id)||null;const t=document.createElement('canvas');if(!KG.init(t))return null;
+ if(!CPU.base)CPU.base=KM.baseModel(H.base);if(!CPU['h:'+k])CPU['h:'+k]=KM.knightModels(H.knight,k,1);
+ const M=KM.kpose({t:1,sp:0,cyc:0,turn:0,aim:0,w:k,ap:-1,poleT:.2,ball:[4,-10,6]},{}),pm=new Float32Array(384);KG.figure(M,0,0,0,-.75,1,pm);
+ const o={ps:3,np:22,d1:dyeOf(c),fl:KM.WM[k].fl||Z4,cl:[1,0,0,0],cl2:[0,0,0,0]};
+ const pic=KG.portrait(512,512,-2,-28,5.5,[{m:KG.addModel(CPU.base),pm,o},{m:KG.addModel(CPU['h:'+k]),pm,o}]);KG.dispose();
+ HP.set(id,pic);if(HP.size>6)HP.delete(HP.keys().next().value);return pic}
 // ---- sound, made on the spot
 const SND=(()=>{let AC=null,out=null,last={},amb=null;
  const ok=()=>set.sound&&AC&&AC.state==='running';
@@ -3533,7 +3551,7 @@ const SND=(()=>{let AC=null,out=null,last={},amb=null;
   heal(){if(!ok())return;tone('sine',523,1046,.4,.18,.05)},pick(){if(!ok())return;tone('triangle',660,990,.15,.15)},
   ui(){if(!ok()||lim('ui',40))return;tone('triangle',700,600,.05,.08)}}})();
 let combo=0,cT=0;
-return{buildAll,heroes,get built(){return built},start,stop,use,frame,events,toScreen,portraits,set,SND,cam,get stopT(){return stopT},set stopT(v){stopT=v},reset}})();
+return{buildAll,heroes,get built(){return built},start,stop,use,frame,events,toScreen,portraits,heroPic,set,SND,cam,get stopT(){return stopT},set stopT(v){stopT=v},reset}})();
 // ===== Knights: screens, controls, saving and playing together =====
 const KN=(()=>{
 const D=KD,TK=D.tick,TDT=1/TK,LK='lovecraft.kn';
@@ -3557,7 +3575,8 @@ function build(){el=h('div',{class:'knw',hidden:true});cv=h('canvas',{class:'knc
  cv.addEventListener('pointerdown',jDown);addEventListener('pointermove',jMove,{passive:false});addEventListener('pointerup',jUp);addEventListener('pointercancel',jUp);
  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('resize',fit)}
 function fit(){if(!cv||!G)return;const d=Math.min(3,devicePixelRatio||1);KG.size(Math.round(cv.clientWidth*d),Math.round(cv.clientHeight*d))}
-const show=(...c)=>{scrE.replaceChildren(...c);scrE.hidden=!c.length};
+let titleE=null,ixS=null,ix={},sel=null;
+const show=(...c)=>{if(c[0]!==titleE)ixOff();scrE.replaceChildren(...c);scrE.hidden=!c.length};
 const B=(t,f,cl)=>h('button',{class:'knb'+(cl?' '+cl:''),type:'button',onclick:e=>{KV.SND.ui();f(e)}},t);
 // ---- the joystick: appears wherever your thumb lands
 let jid=null,jx0=0,jy0=0,jx=0,jy=0;const keys={};
@@ -3603,6 +3622,8 @@ function mpTick(dt){const N=G.net;N.pump(dt);if(G.ended)return;
 // a connection to the host or to one player: a direct phone-to-phone channel when it can be made, the database otherwise
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
 async function gathered(pc){if(pc.iceGatheringState==='complete')return;await new Promise(ok=>{const t=setTimeout(ok,2500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);ok()}})})}
+function apply(o,path,d,patch){if(path==='/')return patch?Object.assign(o,d):d||{};const ks=path.slice(1).split('/');let x=o;for(let i=0;i<ks.length-1;i++)x=x[ks[i]]=x[ks[i]]||{};
+ const k=ks[ks.length-1];if(patch&&d&&typeof d==='object'&&x[k]&&typeof x[k]==='object')Object.assign(x[k],d);else if(d===null)delete x[k];else x[k]=d;return o}
 function stream(path,on){let es=null,dead=false,t=0;const go=()=>{if(dead)return;try{es=new EventSource(base(path));es.addEventListener('put',e=>{try{const d=JSON.parse(e.data);on(d.path,d.data,0)}catch(_){}});
   es.addEventListener('patch',e=>{try{const d=JSON.parse(e.data);on(d.path,d.data,1)}catch(_){}});es.onerror=()=>{es.close();if(!dead)t=setTimeout(go,2000)}}catch(e){}};go();
  return{close(){dead=true;clearTimeout(t);if(es)es.close()}}}
@@ -3752,64 +3773,69 @@ function end(){if(!G)return;const S=G.S,P=myP(),gold=KS.endGold(S,G.me),t=Math.f
   h('div',{class:'knsum'},h('div',{},h('b',{},Math.floor(t/60)+':'+String(t%60).padStart(2,'0')),h('small',{},'survived')),h('div',{},h('b',{},P.kills),h('small',{},'kills')),h('div',{},h('b',{},P.lv),h('small',{},'level')),h('div',{},h('b',{},'+'+gold),h('small',{},'gold'))),
   h('div',{class:'kndmg'},...Object.keys(P.dmg).sort((a,b)=>P.dmg[b]-P.dmg[a]).map(k=>h('div',{},h('span',{},WN(k)),h('i',{style:'width:'+(P.dmg[k]/tot*100).toFixed(1)+'%'}),h('b',{},Math.round(P.dmg[k]).toLocaleString())))),
   nw.length?h('p',{class:'knnew'},'New knights met: '+nw.map(WN).join(', ')+'. Unlock them as starters in Knights.'):null,
-  G.mp?B('Back',()=>leaveRun(true),'kngo'):B('Ride again',()=>{leaveRun(true);solo()},'kngo'),G.mp?null:B('Back',()=>leaveRun(true))));hudE.hidden=true;cardsHide()}
+  G.mp?B('Main menu',()=>leaveRun(true),'kngo'):B('Ride again',()=>{leaveRun(true);solo()},'kngo'),G.mp?null:B('Main menu',()=>leaveRun(true))));hudE.hidden=true;cardsHide()}
 function leaveRun(keep){if(!G)return;if(G.mp&&(G.saved||G.ended))try{localStorage.removeItem(LK+'.mp')}catch(e){}if(!G.mp&&!keep)saveSolo();if(G.mp&&G.net){if(!G.ended&&!G.host)G.net.away(1);G.net.close()}cancelAnimationFrame(raf);raf=0;G=null;KV.stop();
  // a closed run gives its drawing surface back for good, so the next run gets a new one
  const c=h('canvas',{class:'kncv'});c.addEventListener('pointerdown',jDown);cv.replaceWith(c);cv=c;hudE.hidden=true;cardsHide();waitE.hidden=true;tagE.replaceChildren();joyE.hidden=true;jid=null;title()}
 // ---- title and the menus
-function title(){scr='title';const sv=savedSolo(),mp=savedMp();
- show(h('div',{class:'kntitle'},h('div',{class:'knttl'},h('small',{},'working name'),'KNIGHTS'),
-  h('div',{class:'kngold'},'⛀ '+pro.gold.toLocaleString()+' gold'),h('div',{class:'knhero'},heroCard()),
-  h('div',{class:'knbtns'},sv?B('Continue your run',()=>{const S=sv;runStart(S,0,null)},'kngo'):null,
+function title(){scr='title';sel=pro.w;const sv=savedSolo(),mp=savedMp();
+ titleE=h('div',{class:'kntitle',onclick:()=>{const d=titleE.querySelector('.kndd');if(d)d.hidden=true}},h('div',{class:'knttl'},h('small',{},'working name'),'KNIGHTS'),
+  h('div',{class:'kngold'},'⛀ '+pro.gold.toLocaleString()+' gold'),picker(),
+  h('div',{class:'knbtns'},sv?B('Continue your run',()=>runStart(sv,0,null),'kngo'):null,
    mp?B('Rejoin your battle',()=>rejoin(mp),'kngo'):null,
-   B('Ride out alone',()=>{if(sv&&!confirm('Start over? Your saved run will be lost.'))return;try{localStorage.removeItem(LK+'.run')}catch(e){}solo()},sv?'':'kngo'),
-   B('Ride with friends',lobbies),B('Your knight',heroes),B('Settings',()=>show(h('div',{class:'knmenu'},h('div',{class:'knttl'},'SETTINGS'),settingsBox(),B('Back',title)))),
-   B('Back to Lovecraft',()=>{shut();LC.show&&LC.show()},'knghost'))))}
+   B('Ride out alone',()=>{if(sv&&!confirm('Start over? Your saved run will be lost.'))return;try{localStorage.removeItem(LK+'.run')}catch(e){}solo()},sv||mp?'':'kngo'),
+   h('div',{class:'knlobs'}),B('Host a battle',()=>host()),
+   h('div',{class:'knpair'},B('Settings',()=>show(h('div',{class:'knmenu'},h('div',{class:'knttl'},'SETTINGS'),settingsBox(),B('Back',title)))),
+    B('Back to Lovecraft',()=>{shut();LC.show&&LC.show()},'knghost'))));
+ show(titleE);lobList();ixOn()}
+// your knight: the arrows go through the knights you have met, the swatch opens your colours
+function picker(){const all=Object.keys(D.weapons).filter(k=>pro.unl.includes(k)||pro.disc.includes(k)),k=sel,un=pro.unl.includes(k),i=all.indexOf(k);
+ const step=d=>{sel=all[(i+d+all.length)%all.length];if(pro.unl.includes(sel)){pro.w=sel;savePro()}repick()};
+ const pic=h('div',{class:'knhp'+(un?'':' knlockd')}),dd=h('div',{class:'kndd',hidden:true},...COLS.map(c=>h('button',{type:'button',class:'kncol'+(pro.c===c?' on':''),style:'--c:'+css(c),'aria-label':c,onclick:()=>{pro.c=c;savePro();repick()}})));
+ const d=h('div',{class:'knpick'},h('button',{type:'button',class:'knnav','aria-label':'Previous knight',onclick:()=>step(-1)},'‹'),
+  h('div',{class:'knpk'},pic,h('div',{class:'knpcol'},h('button',{type:'button',class:'knsw',style:'--c:'+css(pro.c),'aria-label':'Your colour',onclick:e=>{e.stopPropagation();dd.hidden=!dd.hidden}}),dd)),
+  h('button',{type:'button',class:'knnav','aria-label':'Next knight',onclick:()=>step(1)},'›'),
+  h('div',{class:'knpinfo'},h('b',{},WN(k)),h('small',{},D.weapons[k].d),
+   un?null:B('Unlock this knight · ⛀'+D.gold.unlock,()=>{if(pro.gold<D.gold.unlock){toast0('Not enough gold yet');return}pro.gold-=D.gold.unlock;pro.unl.push(k);pro.w=k;savePro();title()},'kngo')));
+ const c=KV.heroPic(k,pro.c);if(c)pic.append(c);else setTimeout(()=>{const c=KV.heroPic(k,pro.c);if(c&&pic.isConnected)pic.append(c)},30);
+ return d}
+function repick(){const o=titleE&&titleE.querySelector('.knpick');if(o)o.replaceWith(picker())}
+// the battles waiting, kept live while the title is up
+function lobList(){const box=titleE&&titleE.querySelector('.knlobs');if(!box)return;const now=Date.now(),me=meId(),open=[],saved=[];
+ for(const lid in ix){const x=ix[lid];if(!x)continue;if(x.st==='open'&&now-(x.ts||0)<70000)open.push([lid,x]);else if(x.st==='saved'&&x.pl&&x.pl[me])saved.push([lid,x])}
+ box.replaceChildren(h('p',{class:'knlbl'},'Battles waiting'),
+  ...open.length?[]:[h('p',{class:'knmut'},'None right now. Host one and your friends will see it here.')],
+  ...open.map(([lid,x])=>h('button',{type:'button',class:'knrow knlob',onclick:()=>join(lid)},h('div',{},h('b',{},(x.hn||'Someone')+'\'s battle'),h('small',{},Object.values(x.pl||{}).join(', '))),
+   h('span',{class:'knjoin'},Object.keys(x.pl||{}).length+'/4 · Join'))),
+  ...saved.map(([lid,x])=>h('div',{class:'knrow'},h('div',{},h('b',{},'Saved: '+(x.hn||'')+'\'s battle'),h('small',{},Object.values(x.pl).join(', '))),B('Resume',()=>host(lid)),B('✕',()=>{del('/ix/'+lid);del('/l/'+lid)},'knx'))))}
+function ixOn(){if(ixS)return;let first=1;ix={};ixS=stream('/ix',(path,d,patch)=>{ix=apply(ix,path,d,patch);if(first&&path==='/'){first=0;prune()}lobList()})}
+function ixOff(){if(ixS){ixS.close();ixS=null}}
+// old lobbies nobody came back to are cleared away
+function prune(){const now=Date.now(),me=meId();for(const lid in ix){const x=ix[lid];if(!x||x.st==='open'&&now-(x.ts||0)<70000||x.st==='saved'&&x.pl&&x.pl[me])continue;
+ if(now-(x.ts||0)>(x.st==='saved'?30*864e5:864e5)){del('/ix/'+lid);del('/l/'+lid)}}}
 function savedSolo(){try{const S=JSON.parse(localStorage.getItem(LK+'.run')||'null');if(S&&S.pl&&S.pl[0].id===meId()&&!S.over)return S}catch(e){}return null}
 function savedMp(){try{const o=JSON.parse(localStorage.getItem(LK+'.mp')||'null');if(o&&o.S&&!o.S.over)return o}catch(e){}return null}
-function heroCard(){const d=h('div',{class:'knhc'},h('i',{class:'kndot'}),h('div',{},h('b',{},WN(pro.w)),h('small',{},D.weapons[pro.w].d)));d.style.setProperty('--kc',css(pro.c));return d}
 function settingsBox(){const s=pro.set,row=(lab,v,f)=>h('div',{class:'knset'},h('span',{},lab),B(v,f));
  const G_=['Off','Reduced','Full'];
  return h('div',{class:'knsets'},row('Gore',G_[s.gore],()=>{s.gore=(s.gore+2)%3;done()}),row('Screen shake',s.shake?'On':'Off',()=>{s.shake^=1;done()}),row('Sound',s.sound?'On':'Off',()=>{s.sound^=1;done()}));
  function done(){Object.assign(KV.set,s);savePro();if(G&&!s.sound)KV.SND.off();else if(G)KV.SND.on();const box=scrE.querySelector('.knsets');if(box)box.replaceWith(settingsBox())}}
-function heroes(){scr='heroes';const all=Object.keys(D.weapons);
- const list=h('div',{class:'knlist'},...all.map(k=>{const un=pro.unl.includes(k),seen=pro.disc.includes(k);
-  const ico=h('span',{class:'knico'});ico.innerHTML=icon(k);
-  return h('div',{class:'knrow'+(pro.w===k?' on':'')},ico,h('div',{},h('b',{},WN(k)),h('small',{},seen?D.weapons[k].d:'Meet this knight in a battle to learn of him.')),
-   un?B(pro.w===k?'Riding':'Ride',()=>{pro.w=k;savePro();heroes()},pro.w===k?'on':''):seen?B('Unlock ⛀'+D.gold.unlock,()=>{if(pro.gold<D.gold.unlock){toast0('Not enough gold yet');return}pro.gold-=D.gold.unlock;pro.unl.push(k);pro.w=k;savePro();heroes()}):h('span',{class:'knlock'},'?'))}));
- const colors=h('div',{class:'kncols'},...COLS.map(c=>h('button',{type:'button',class:'kncol'+(pro.c===c?' on':''),style:'--c:'+css(c),'aria-label':c,onclick:()=>{pro.c=c;savePro();heroes()}})));
- show(h('div',{class:'knmenu knwide'},h('div',{class:'knttl'},'YOUR KNIGHT'),h('div',{class:'kngold'},'⛀ '+pro.gold.toLocaleString()+' gold'),h('p',{},'Your colour'),colors,h('p',{},'Your weapon'),list,B('Back',title)))}
 function solo(){const S=KS.make((Math.random()*2**31)|0,[{id:meId(),n:meName(),c:pro.c,w:pro.w}]);runStart(S,0,null)}
-// ---- lobbies
+// ---- lobbies: host, join, ready up
 let lob=null;// {lid, host, L (live copy), s (stream), hb}
-async function lobbies(){scr='lobbies';show(h('div',{class:'knmenu'},h('div',{class:'knttl'},'RIDE WITH FRIENDS'),h('p',{},'Looking for battles…')));
- const ix=await jget('/ix')||{},now=Date.now(),me=meId(),open=[],saved=[];
- for(const lid in ix){const x=ix[lid];if(!x)continue;if(x.st==='open'&&now-(x.ts||0)<70000)open.push([lid,x]);else if(x.st==='saved'&&x.pl&&x.pl[me])saved.push([lid,x]);
-  else if(now-(x.ts||0)>(x.st==='saved'?30*864e5:864e5)){del('/ix/'+lid);del('/l/'+lid)}}
- if(scr!=='lobbies')return;
- show(h('div',{class:'knmenu'},h('div',{class:'knttl'},'RIDE WITH FRIENDS'),h('p',{},'Up to 4 knights. Each of you grows your own knight.'),
-  B('Host a battle',()=>host(),'kngo'),
-  open.length?h('p',{},'Open battles'):h('p',{class:'knmut'},'No open battles right now.'),
-  ...open.map(([lid,x])=>B((x.hn||'Someone')+'\'s battle · '+Object.keys(x.pl||{}).length+'/4',()=>join(lid))),
-  saved.length?h('p',{},'Your saved battles'):null,
-  ...saved.map(([lid,x])=>h('div',{class:'knrow'},h('div',{},h('b',{},(x.hn||'')+'\'s battle'),h('small',{},Object.values(x.pl).join(', '))),B('Resume',()=>host(lid)),B('✕',async()=>{await del('/ix/'+lid);await del('/l/'+lid);lobbies()},'knx'))),
-  B('Refresh',lobbies),B('Back',title)))}
 const pdat=()=>({n:meName(),c:pro.c,w:pro.w,rd:0,t:Date.now()});
 async function host(resLid){const lid=resLid||Math.random().toString(36).slice(2,8),me=meId();
- if(resLid){const sn=await jget('/l/'+lid+'/snap');if(!sn||!sn.S){toast0('That saved battle could not be found');lobbies();return}
+ if(resLid){const sn=await jget('/l/'+lid+'/snap');if(!sn||!sn.S){toast0('That saved battle could not be found');title();return}
   const S=JSON.parse(sn.S),pl={};pl[me]={...pdat(),c:S.pl.find(p=>p.id===me).c};await jput('/l/'+lid,{h:me,st:'open',res:1,pl,ord:S.pl.map(p=>p.id)},'PATCH');await jput('/l/'+lid+'/go',null,'PUT');
   await jput('/ix/'+lid,{hn:meName(),st:'open',ts:Date.now()},'PATCH')}
  else{await jput('/l/'+lid,{h:me,st:'open',pl:{[me]:pdat()}});await jput('/ix/'+lid,{hn:meName(),st:'open',ts:Date.now(),pl:{[me]:meName()}})}
  enter(lid,true)}
-async function join(lid){const L=await jget('/l/'+lid);if(!L||L.st!=='open'){toast0('That battle has already started or closed');lobbies();return}
+async function join(lid){const L=await jget('/l/'+lid);if(!L||L.st!=='open'){toast0('That battle has already started or closed');title();return}
  const n=Object.keys(L.pl||{}).length;if(n>=4){toast0('That battle is full');return}
  if(L.res&&L.ord&&!L.ord.includes(meId())){toast0('Only the knights of this saved battle can join it');return}
  const taken=Object.values(L.pl||{}).map(p=>p.c);let c=pro.c;if(taken.includes(c))c=COLS.find(x=>!taken.includes(x));
  await jput('/l/'+lid+'/pl/'+meId(),{...pdat(),c},'PUT');jput('/ix/'+lid+'/pl/'+meId(),meName(),'PUT');enter(lid,false)}
 function enter(lid,isHost){scr='lobby';lob={lid,host:isHost,L:{}};
- lob.s=stream('/l/'+lid,(path,d,patch)=>{if(!lob)return;if(path==='/'){if(patch)Object.assign(lob.L,d);else lob.L=d||{}}else{const ks=path.slice(1).split('/');let o=lob.L;for(let i=0;i<ks.length-1;i++)o=o[ks[i]]=o[ks[i]]||{};
-   const k=ks[ks.length-1];if(patch&&d&&typeof d==='object'&&o[k]&&typeof o[k]==='object')Object.assign(o[k],d);else if(d===null)delete o[k];else o[k]=d}
-  lobby()});
+ lob.s=stream('/l/'+lid,(path,d,patch)=>{if(!lob)return;lob.L=apply(lob.L,path,d,patch);lobby()});
  if(isHost)lob.hb=setInterval(()=>jput('/ix/'+lid,{ts:Date.now()},'PATCH'),20000);
  lobby()}
 function lobby(){if(!lob||scr!=='lobby')return;const L=lob.L||{},me=meId(),pl=L.pl||{},ids=Object.keys(pl).sort((a,b)=>(pl[a].t||0)-(pl[b].t||0));
@@ -3826,7 +3852,7 @@ function lobby(){if(!lob||scr!=='lobby')return;const L=lob.L||{},me=meId(),pl=L.
   B(lob.host?'Close the battle':'Leave',()=>lobLeave())))}
 async function lobLeave(quiet){if(!lob)return;const{lid,host,L}=lob;lob.s.close();clearInterval(lob.hb);lob=null;
  if(!quiet){if(host){if(L.res){await jput('/ix/'+lid,{st:'saved'},'PATCH');await jput('/l/'+lid,{st:'saved'},'PATCH')}else{await del('/ix/'+lid);await del('/l/'+lid)}}else{await del('/l/'+lid+'/pl/'+meId());del('/ix/'+lid+'/pl/'+meId())}}
- lobbies()}
+ title()}
 async function startMp(){const L=lob.L,pl=L.pl,ids=Object.keys(pl).sort((a,b)=>a===L.h?-1:b===L.h?1:(pl[a].t||0)-(pl[b].t||0));
  let go;if(L.res){const sn=await jget('/l/'+lob.lid+'/snap');if(!sn)return;const S=JSON.parse(sn.S);
   // the resumed battle keeps its seats; the one resuming hosts it
@@ -3844,9 +3870,10 @@ async function rejoin(o){const L=await jget('/l/'+o.lid);if(!L||L.st!=='run'){tr
  runMp(o.S,o.lid,L.h===meId(),L.h)}
 // ---- open and close
 function open(){if(!el)build();loadPro();el.hidden=false;document.body.classList.add('knon');title();pullPro()}
-function shut(){if(G)leaveRun();if(lob)lobLeave(true);if(el)el.hidden=true;document.body.classList.remove('knon');LC.back('kn')}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
-addEventListener('lcaway',away);addEventListener('pagehide',()=>{if(G&&G.mp&&G.host)G.net.saveNow();saveSolo()});
+function shut(){if(G)leaveRun();if(lob)lobLeave(true);ixOff();if(el)el.hidden=true;document.body.classList.remove('knon');LC.back('kn')}
+const ixBack=()=>{if(scr==='title'&&el&&!el.hidden&&!document.hidden)ixOn()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){away();ixOff()}else ixBack()});
+addEventListener('lcaway',()=>{away();ixOff()});addEventListener('lcback',ixBack);addEventListener('pagehide',()=>{if(G&&G.mp&&G.host)G.net.saveNow();saveSolo()});
 return{open,close:shut}})();
 /*}IF*/
 // Lovecraft logo and emblem, embedded so updates are just the index file
@@ -3907,7 +3934,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.1.1'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.2.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
