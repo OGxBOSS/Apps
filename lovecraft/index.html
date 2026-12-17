@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.36.0">
+<meta name="lcver" content="0.37.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1276,6 +1276,7 @@ body.ifon{overflow:hidden}
 .knsw{width:36px;height:36px;border-radius:50%;border:2px solid #fffa;background:var(--c);box-shadow:0 0 12px var(--c),0 2px 6px #000a}
 .kndd{position:absolute;top:44px;right:0;z-index:5;display:grid;grid-template-columns:repeat(4,32px);gap:8px;padding:10px;background:#120b08f4;border:1px solid #3a2a20;border-radius:12px;box-shadow:0 8px 24px #000c}
 .kndd[hidden]{display:none}
+.kndash{opacity:.55}.kndash.on{opacity:1;color:#9fe6ff}
 .knpinfo{grid-column:1/-1;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
 .knpinfo b{font:700 22px 'Cinzel',Georgia,serif;color:#f0dcb4}.knpinfo small{color:#b3a390;font-size:13px;max-width:34ch}.knpinfo .knb{margin-top:6px}
 .knlobs{display:flex;flex-direction:column;gap:8px}
@@ -1469,11 +1470,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.36.0</div>
+<div id="ver">v0.37.0</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.36.0";
+const LCVER="0.37.0";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -2378,10 +2379,12 @@ return{open,close:shut}})();
 // Every number that shapes a run lives here. Times are in seconds, distances in world units (a horse is about 37 long).
 const KD={
  tick:30,map:8000,maxEnemies:420,runEnd:900,
- player:{hearts:3,speed:140,accel:900,radius:17,hurtInv:1.2,pickup:70,magnetPull:430,crit:.05,critX:2},
+ player:{hearts:3,speed:140,accel:900,radius:17,hurtInv:1.2,pickup:70,magnetPull:430,crit:.05,critX:2,
+  // double tap away from your knight: the whole company dashes that way, untouchable. pole: the Pole Arm's share of the wait
+  dash:{dist:230,time:.22,cd:12,pole:.5}},
  // where companions ride, relative to the leader (forward, left)
- slots:[[-46,34],[-46,-34],[-86,0],[-86,62],[-86,-62]],compSpeed:1.35,
- maxWeapons:6,maxItems:6,maxLv:5,
+ slots:[[-30,26],[-30,-26],[-58,0],[-58,46],[-58,-46]],compSpeed:1.6,
+ maxWeapons:6,maxItems:8,maxLv:5,
  xp:{base:5,step:4.5,pow:1.2},
  rarity:{name:['Common','Rare','Epic'],w:[70,23,7],levels:[1,2,3],luck:[-14,9,5]},
  drops:{heal:.011,magnet:.0016,reroll:.0045,gold:.03},
@@ -2392,11 +2395,15 @@ const KD={
   ghoul:{n:'Ghoul',hp:10,spd:92,r:12,reach:18,wind:.5,rec:.5,xp:1,kb:1,sc:1.9},
   wolf:{n:'Wolf',hp:16,spd:84,r:13,reach:140,wind:.6,rec:.9,xp:2,kb:1,sc:1.7,lunge:330,lungeT:.42},
   brute:{n:'Brute',hp:60,spd:52,r:19,reach:30,wind:.8,rec:.7,xp:4,kb:.35,sc:1.7},
-  cultist:{n:'Cultist',hp:22,spd:56,r:12,reach:260,wind:.9,rec:1.6,xp:3,kb:.9,sc:1.7,keep:170,bolt:170},
+  cultist:{n:'Cultist',hp:22,spd:56,r:12,reach:260,wind:.9,rec:1.6,xp:3,kb:.9,sc:1.7,keep:170,bolt:170,bomb:1},
   lord:{n:'Gravelord',hp:2600,spd:50,r:46,reach:105,wind:1.1,rec:.8,xp:200,kb:0,sc:2.7}},
  elite:{hp:6,sc:1.45,every:40,xp:15},
  mini:{hp:70,sc:2.6,every:100,first:100,xp:60,kb:.1},
  boss:{at:[300,600,900],hpGrow:[1,2.2,4],summonEvery:12,summonN:8,slamEvery:3,slamR:150,slamWind:1.4},
+ // a bomb left by a dead cultist: flashes, then bursts (half a heart)
+ bomb:{fuse:1.6,r:62},
+ // burning pits on the map (half a heart to ride through)
+ pits:{n:90,r:[34,22]},
  hpGrow:200,// enemy health doubles every this many seconds
  coop:{hp:.6,spawn:.55},// per extra player
  spawn:{dist:560,base:.6,perMin:.5,bossSlow:.5,ring:[150,450,750],ringN:34,ringR:340,
@@ -2405,8 +2412,8 @@ const KD={
  weapons:{
   pole:{n:'Pole Arm',d:'Thrusts through a line of foes, and every third thrust lunges you forward untouchable.',dmg:[14,6],cd:[1.15,-.05],len:[72,8],lunge:58,lungeT:.27,kb:70},
   sword:{n:'Greatsword',d:'Sweeps a wide arc in front and hurls foes back.',dmg:[22,8],cd:[1.5,-.07],r:[62,6],arc:1.3,kb:150},
-  flail:{n:'Flail',d:'A spiked ball whirls around its rider, smashing all it touches.',dmg:[9,4],r:[44,4],spin:[4.2,.3],ball:[11,1],every:.45,kb:70},
-  crossbow:{n:'Crossbow',d:'Fires bolts at the nearest foe that punch through several.',dmg:[16,6],cd:[.95,-.06],range:330,spd:520,kb:40},
+  flail:{n:'Flail',d:'Spiked balls whirl around its rider, smashing all they touch. More balls as it grows.',dmg:[9,4],r:[44,4],spin:[4.2,.3],ball:[11,1],every:.45,kb:70},
+  crossbow:{n:'Crossbow',d:'Fires bolts at the nearest foe that punch through several.',dmg:[13,5],cd:[.95,-.06],range:330,spd:520,kb:40},
   axe:{n:'Axe',d:'Hurls axes that fly out and spin back to the rider.',dmg:[14,5],cd:[2,-.05],out:150,spd:330,kb:60},
   hammer:{n:'War Hammer',d:'Slams the ground, a shockwave that stuns everything near.',dmg:[18,7],cd:[2.8,-.1],r:[76,8],stun:.7,kb:110},
   bow:{n:'Longbow',d:'Looses a fan of arrows at the closest foe.',dmg:[10,3],cd:[1.8,-.06],range:360,spd:460,fan:.9,kb:30},
@@ -2414,13 +2421,17 @@ const KD={
   lance:{n:'Lance',d:'Charges straight through the horde, then rides back.',dmg:[30,10],cd:[3.5,-.2],dist:230,spd:520,kb:160},
   torch:{n:'Torch',d:'Leaves a trail of fire that burns whatever crosses it.',dmg:[5,2],every:.35,r:[18,2],life:[2,.3],tick:.5,kb:0},
   javelin:{n:'Javelin',d:'Throws spears the way you ride, through everything.',dmg:[20,7],cd:[1.3,-.05],range:420,spd:600,kb:50},
-  scythe:{n:'Scythe',d:'Reaps all around, and every 30 souls it takes heals you.',dmg:[16,6],cd:[2.2,-.08],r:[70,7],heal:30,kb:80}},
+  scythe:{n:'Scythe',d:'Reaps all around, and every 30 souls it takes heals you.',dmg:[16,6],cd:[2.2,-.08],r:[70,7],heal:30,kb:80},
+  book:{n:'Spell Book',d:'A mage calls fireballs down from the sky onto the horde.',dmg:[24,9],cd:[2.4,-.12],range:320,r:[46,5],fall:.6,kb:90}},
  starters:['pole','sword','flail','crossbow'],
  items:{
-  vigor:{n:'Vigor',d:'+1 heart'},plate:{n:'Plate',d:'6% chance to block a hit'},mending:{n:'Mending',d:'Heals half a heart now and then'},
+  vigor:{n:'Vigor',d:'+1 heart'},plate:{n:'Plate',d:'6% chance to block a hit'},mending:{n:'Mending',d:'1% chance per level to heal half a heart on a kill'},
   spurs:{n:'Spurs',d:'Ride 7% faster'},lodestone:{n:'Lodestone',d:'Pull souls from 30% farther'},haste:{n:'Haste',d:'Weapons ready 7% sooner'},
-  reach:{n:'Reach',d:'10% bigger swings and blasts'},might:{n:'Might',d:'10% more damage'},fortune:{n:'Fortune',d:'Better cards, more crits and gold'}},
- item:{plate:.06,mend:[40,-6],spurs:.07,lode:.3,haste:.07,reach:.1,might:.1,luck:.08}};
+  reach:{n:'Reach',d:'10% bigger swings and blasts'},might:{n:'Might',d:'10% more damage'},fortune:{n:'Fortune',d:'Better cards, more crits and gold'},
+  twin:{n:'Twin Strike',d:'Melee blows: 10% chance per level to strike twice'},volley:{n:'Volley',d:'+1 shot at levels 1, 3 and 5'},
+  pierce:{n:'Piercing',d:'Shots go through 1 more foe per level'},ricochet:{n:'Ricochet',d:'Spent shots bounce to another foe, once per level'},
+  chain:{n:'Chain Lightning',d:'Shots arc to 1 more foe per level for half damage'}},
+ item:{plate:.06,mend:.01,twin:.1,chain:.5,chainR:130,ricoR:170,spurs:.07,lode:.3,haste:.07,reach:.1,might:.1,luck:.08}};
 // ===== Knights: the simulation =====
 // The same inputs give the same run on every phone: own random numbers, own sine, nothing that depends on the device.
 const KS=(()=>{
@@ -2440,14 +2451,16 @@ function props(seed){if(propCache[seed])return propCache[seed];const S={rs:seed^
   if(r<.07)add('tree',x,y,a,s*1.1);else if(r<.11)add('stone',x,y,a,s);else if(r<.2)add('bones',x,y,a,s);else if(r<.215)add('cart',x,y,a,1);
   else if(r<.235){// a little graveyard
    for(let k=0;k<6;k++)add('grave',x+(k%3)*30-30+rnd(S)*8,y+fl(k/3)*34+rnd(S)*8,(rnd(S)-.5)*.5,s)}}
- return propCache[seed]={L,g,C,N}}
+ const Z={rs:seed^0x2f6a1c3b},hz=[],hg=new Map;for(let i=0;i<D.pits.n;i++){const x=rnd(Z)*D.map,y=rnd(Z)*D.map,r=D.pits.r[0]+rnd(Z)*D.pits.r[1];if(ab(x-D.map/2)<400&&ab(y-D.map/2)<400)continue;
+  const p={x,y,r};hz.push(p);for(let a=fl((x-r)/C);a<=fl((x+r)/C);a++)for(let b=fl((y-r)/C);b<=fl((y+r)/C);b++){const k=a*N+b;if(!hg.has(k))hg.set(k,[]);hg.get(k).push(p)}}
+ return propCache[seed]={L,g,C,N,hz,hg}}
 function propPush(P,o,r){const{g,C,N}=P,ci=fl(o.x/C),cj=fl(o.y/C);for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++){const L=g.get(i*N+j);if(!L)continue;
  for(const p of L){const dx=o.x-p.x,dy=o.y-p.y,d2=dx*dx+dy*dy,m=p.r+r;if(d2<m*m&&d2>1e-6){const d=sq(d2),k=(m-d)/d;o.x+=dx*k;o.y+=dy*k}}}}
 // ---- a new run
-function make(seed,players){const S={v:1,seed,rs:seed|0,tick:0,nid:1,pl:[],en:[],pr:[],ep:[],gm:[],pk:[],fz:[],over:0,win:0,boss:0,nb:0,elT:D.elite.every*TK,miT:D.mini.first*TK,sb:0,ring:0};
+function make(seed,players){const S={v:1,seed,rs:seed|0,tick:0,nid:1,pl:[],en:[],pr:[],ep:[],gm:[],pk:[],fz:[],mt:[],bm:[],over:0,win:0,boss:0,nb:0,elT:D.elite.every*TK,miT:D.mini.first*TK,sb:0,ring:0};
  const c=D.map/2;players.forEach((q,i)=>{const a=i*TAU/players.length,x=c+cs(a)*60,y=c+sn(a)*60,hm=D.player.hearts*2;
   S.pl.push({id:q.id,n:q.n,c:q.c,hm,hp:hm,inv:0,dead:0,xp:0,lv:1,rr:0,cq:[],co:null,ck:'',W:[{k:q.w,lv:1,cd:TK,c:0,a:-99,ax:1,ay:0,s:0}],I:{},
-   K:[{x,y,px:x,py:y,vx:0,vy:0,fx:1,fy:0,ch:0,cx:0,cy:0,dh:0,dx:0,dy:0}],kills:0,gold:0,dmg:{[q.w]:0},sk:0,mg:0,reg:0,jx:0,jy:0,disc:[q.w]})});
+   K:[{x,y,px:x,py:y,vx:0,vy:0,fx:1,fy:0,ch:0,cx:0,cy:0,dh:0,dx:0,dy:0}],kills:0,gold:0,dmg:{[q.w]:0},sk:0,mg:0,dc:0,jx:0,jy:0,disc:[q.w]})});
  return S}
 const need=l=>Math.round(D.xp.base+D.xp.step*Math.pow(l-1,D.xp.pow));
 // player stats from items
@@ -2458,9 +2471,11 @@ const hmOf=p=>D.player.hearts*2+2*il(p,'vigor');
 const GC=48;let grid=new Map;
 function buildGrid(S){grid=new Map;for(const e of S.en){const k=fl(e.x/GC)*1000+fl(e.y/GC);let L=grid.get(k);if(!L)grid.set(k,L=[]);L.push(e)}}
 function near(x,y,r,f){const i0=fl((x-r)/GC),i1=fl((x+r)/GC),j0=fl((y-r)/GC),j1=fl((y+r)/GC);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=grid.get(i*1000+j);if(L)for(const e of L)if(e.hp>0)f(e)}}
-function nearest(x,y,r){let b=null,bd=r*r;near(x,y,r,e=>{const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(d<bd){bd=d;b=e}});return b}
+function nearest(x,y,r,ex){let b=null,bd=r*r;near(x,y,r,e=>{if(ex&&ex.indexOf(e.i)>=0)return;const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(d<bd){bd=d;b=e}});return b}
+const MELEE={pole:1,sword:1,flail:1,hammer:1,scythe:1,lance:1};
 // ---- damage
-function hitE(S,e,dmg,p,wi,dx,dy,kb){if(e.hp<=0)return;const P=S.pl[p];let d=dmg*might(P),crit=rnd(S)<D.player.crit+luck(P)*.12;if(crit)d*=D.player.critX;d=Math.round(d);
+function hitE(S,e,dmg,p,wi,dx,dy,kb){if(e.hp<=0)return;const P=S.pl[p];let d=dmg*might(P),crit=rnd(S)<D.player.crit+luck(P)*.12;if(crit)d*=D.player.critX;
+ const tw=il(P,'twin');if(tw&&MELEE[P.W[wi].k]&&rnd(S)<D.item.twin*tw){d*=2;crit=true}d=Math.round(d);
  const ER=D.enemies[e.k],res=e.el===2?D.mini.kb:ER.kb*(e.el===1?.6:1),l=sq(dx*dx+dy*dy)||1;
  e.hp-=d;e.fl=4;if(kb){e.kx+=dx/l*kb*res;e.ky+=dy/l*kb*res}
  // a hit during a wind-up breaks it: the foe must start over (bosses only break on a heavy blow)
@@ -2469,6 +2484,8 @@ function hitE(S,e,dmg,p,wi,dx,dy,kb){if(e.hp<=0)return;const P=S.pl[p];let d=dmg
  ev('hit',{x:e.x,y:e.y,i:e.i,d,c:crit?1:0,w:k,dx:dx/l,dy:dy/l,p,sz:e.sz});
  if(e.hp<=0)kill(S,e,p,wi,dx/l,dy/l,-e.hp/e.hm)}
 function kill(S,e,p,wi,dx,dy,over){const P=S.pl[p],ER=D.enemies[e.k];P.kills++;
+ const mh=il(P,'mending');if(mh&&P.hp<P.hm&&rnd(S)<D.item.mend*mh){P.hp++;ev('heal',{p})}
+ if(ER.bomb)S.bm.push({x:e.x,y:e.y,t:fl(D.bomb.fuse*TK),i:S.nid++});
  if(P.W[wi].k==='scythe'&&++P.sk>=D.weapons.scythe.heal){P.sk=0;if(P.hp<P.hm){P.hp++;ev('heal',{p})}}
  const xp=e.el===3?ER.xp:e.el===2?D.mini.xp:e.el===1?D.elite.xp:ER.xp;
  S.gm.push({x:e.x,y:e.y,v:xp,m:-1});
@@ -2533,6 +2550,7 @@ function moveGroup(S,P,pi,inp){const L=P.K[0],sp=D.player.speed*(1+D.item.spurs*
  const v=sq(L.vx*L.vx+L.vy*L.vy);if(v>8){const k=Math.min(1,dt*7);let fx=L.fx+(L.vx/v-L.fx)*k,fy=L.fy+(L.vy/v-L.fy)*k;const f=sq(fx*fx+fy*fy)||1;L.fx=fx/f;L.fy=fy/f}
  // companions ride in formation, turned with the leader
  for(let i=1;i<P.K.length;i++){const K=P.K[i],sl=D.slots[(i-1)%D.slots.length];
+  if(K.dh>0){K.dh--;K.x+=K.dx;K.y+=K.dy;continue}
   if(K.ch>0){K.ch--;K.x+=K.cx;K.y+=K.cy;K.vx=K.cx*TK;K.vy=K.cy*TK;K.fx=K.cx;K.fy=K.cy;const l=sq(K.fx*K.fx+K.fy*K.fy)||1;K.fx/=l;K.fy/=l;continue}
   // left of facing (fx,fy) is (fy,-fx), since y points south
   const tx=L.x+L.fx*sl[0]+L.fy*sl[1],ty=L.y+L.fy*sl[0]-L.fx*sl[1];
@@ -2544,9 +2562,11 @@ function moveGroup(S,P,pi,inp){const L=P.K[0],sp=D.player.speed*(1+D.item.spurs*
  // knights don't ride through each other or through trees and stones
  const PR=props(S.seed),R=D.player.radius;
  for(let i=0;i<P.K.length;i++){const A=P.K[i];for(let j=i+1;j<P.K.length;j++){const B=P.K[j],dx=B.x-A.x,dy=B.y-A.y,d2=dx*dx+dy*dy,m=R*2;if(d2<m*m&&d2>1e-6){const d=sq(d2),k=(m-d)/d*.5;if(i){A.x-=dx*k;A.y-=dy*k}B.x+=dx*k*(i?1:2);B.y+=dy*k*(i?1:2)}}}
- for(const K of P.K){propPush(PR,K,R);K.x=Math.min(D.map-20,Math.max(20,K.x));K.y=Math.min(D.map-20,Math.max(20,K.y))}}
+ for(const K of P.K){propPush(PR,K,R);K.x=Math.min(D.map-20,Math.max(20,K.x));K.y=Math.min(D.map-20,Math.max(20,K.y))}
+ // the burning pits hurt any knight of the company standing in them
+ for(const K of P.K){const L=PR.hg.get(fl(K.x/PR.C)*PR.N+fl(K.y/PR.C));if(L)for(const p of L){const dx=K.x-p.x,dy=K.y-p.y;if(dx*dx+dy*dy<p.r*p.r){hurtP(S,pi,1,p.x,p.y);break}}}}
 // fire each knight's weapon
-function weapons(S,P,pi){const hs=haste(P),rc=reach(P);
+function weapons(S,P,pi){const hs=haste(P),rc=reach(P),vol=fl((il(P,'volley')+1)/2),prc=il(P,'pierce'),rco=il(P,'ricochet');
  P.W.forEach((w,wi)=>{const K=P.K[wi],Wd=D.weapons[w.k],l=w.lv;if(!K)return;
   const cdT=Wd.cd?Math.max(6,fl(lv(Wd.cd,l)*hs*TK)):0;
   const aim=(r)=>{const e=nearest(K.x,K.y,r);if(e){const dx=e.x-K.x,dy=e.y-K.y,d=sq(dx*dx+dy*dy)||1;w.ax=dx/d;w.ay=dy/d}return e};
@@ -2557,26 +2577,30 @@ function weapons(S,P,pi){const hs=haste(P),rc=reach(P);
    if(w.c%3===0){const n=fl(Wd.lungeT*TK);K.dh=n;K.dx=w.ax*Wd.lunge/n;K.dy=w.ay*Wd.lunge/n;if(wi===0)P.inv=Math.max(P.inv,n+12);ev('lunge',{p:pi,w:wi})}break}
   case'sword':{if(--w.cd>0)break;const r=lv(Wd.r,l)*rc,e=aim(r+20);if(!e){w.cd=4;break}w.cd=cdT;did();const ca=cs(Wd.arc);
    near(K.x,K.y,r+30,q=>{const dx=q.x-K.x,dy=q.y-K.y,d=sq(dx*dx+dy*dy)||1;if(d>r+q.r)return;if((dx*w.ax+dy*w.ay)/d<ca&&d>q.r+8)return;hitE(S,q,lv(Wd.dmg,l),pi,wi,dx,dy,Wd.kb)});break}
-  case'flail':{const r=lv(Wd.r,l)*rc,om=lv(Wd.spin,l)*dt;w.s=(w.s+om)%TAU;const bx=K.x+cs(w.s)*r,by=K.y+sn(w.s)*r,br=lv(Wd.ball,l)*rc,ev_=fl(Wd.every*TK),key=pi*16+wi;
-   w.a=S.tick;near(bx,by,br+30,q=>{const dx=q.x-bx,dy=q.y-by;if(dx*dx+dy*dy>(br+q.r)*(br+q.r))return;if(S.tick-(q.hc[key]|0)<ev_)return;q.hc[key]=S.tick;hitE(S,q,lv(Wd.dmg,l),pi,wi,q.x-K.x,q.y-K.y,Wd.kb)});break}
-  case'crossbow':{if(--w.cd>0)break;const e=aim(Wd.range);if(!e){w.cd=4;break}w.cd=cdT;did();const n=l>=5?2:1;
-   for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.12,c=cs(o),s=sn(o),vx=w.ax*c-w.ay*s,vy=w.ax*s+w.ay*c;S.pr.push({k:'bolt',p:pi,w:wi,x:K.x,y:K.y,px:K.x,py:K.y,vx:vx*Wd.spd,vy:vy*Wd.spd,l:fl(Wd.range/Wd.spd*TK)+2,n:1+fl(l/2),d:lv(Wd.dmg,l),kb:Wd.kb,h:[]})}break}
-  case'axe':{if(--w.cd>0)break;const e=aim(Wd.out+40);if(!e){w.cd=4;break}w.cd=cdT;did();const n=1+fl(l/2);
+  case'flail':{const r=lv(Wd.r,l)*rc,om=lv(Wd.spin,l)*dt;w.s=(w.s+om)%TAU;const br=lv(Wd.ball,l)*rc,ev_=fl(Wd.every*TK),key=pi*16+wi;
+   w.a=S.tick;const nb=1+fl(l/2);for(let j=0;j<nb;j++){const an=w.s+j*TAU/nb,x=K.x+cs(an)*r,y=K.y+sn(an)*r,kj=key*4+j;
+    near(x,y,br+30,q=>{const dx=q.x-x,dy=q.y-y;if(dx*dx+dy*dy>(br+q.r)*(br+q.r))return;if(S.tick-(q.hc[kj]|0)<ev_)return;q.hc[kj]=S.tick;hitE(S,q,lv(Wd.dmg,l),pi,wi,q.x-K.x,q.y-K.y,Wd.kb)})}break}
+  case'crossbow':{if(--w.cd>0)break;const e=aim(Wd.range);if(!e){w.cd=4;break}w.cd=cdT;did();const n=(l>=5?2:1)+vol;
+   for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.12,c=cs(o),s=sn(o),vx=w.ax*c-w.ay*s,vy=w.ax*s+w.ay*c;S.pr.push({k:'bolt',p:pi,w:wi,x:K.x,y:K.y,px:K.x,py:K.y,vx:vx*Wd.spd,vy:vy*Wd.spd,l:fl(Wd.range/Wd.spd*TK)+2,n:1+fl(l/2)+prc,d:lv(Wd.dmg,l),kb:Wd.kb,h:[],rb:rco})}break}
+  case'axe':{if(--w.cd>0)break;const e=aim(Wd.out+40);if(!e){w.cd=4;break}w.cd=cdT;did();const n=1+fl(l/2)+vol;
    for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.7,c=cs(o),s=sn(o),vx=w.ax*c-w.ay*s,vy=w.ax*s+w.ay*c;S.pr.push({k:'axe',p:pi,w:wi,x:K.x,y:K.y,px:K.x,py:K.y,vx:vx*Wd.spd,vy:vy*Wd.spd,l:TK*4,n:999,d:lv(Wd.dmg,l),kb:Wd.kb,h:[],ret:0,dist:0,out:Wd.out*rc})}break}
   case'hammer':{if(--w.cd>0)break;const r=lv(Wd.r,l)*rc;if(!nearest(K.x,K.y,r*.9)){w.cd=4;break}w.cd=cdT;did();
    near(K.x,K.y,r+30,q=>{const dx=q.x-K.x,dy=q.y-K.y;if(dx*dx+dy*dy>(r+q.r)*(r+q.r))return;if(q.el<2)q.st=fl(Wd.stun*TK);hitE(S,q,lv(Wd.dmg,l),pi,wi,dx,dy,Wd.kb)});ev('slam',{x:K.x,y:K.y,r});break}
-  case'bow':{if(--w.cd>0)break;const e=aim(Wd.range);if(!e){w.cd=4;break}w.cd=cdT;did();const n=2+l;
-   for(let i=0;i<n;i++){const o=(i/(n-1)-.5)*Wd.fan,c=cs(o),s=sn(o),vx=w.ax*c-w.ay*s,vy=w.ax*s+w.ay*c;S.pr.push({k:'arrow',p:pi,w:wi,x:K.x,y:K.y,px:K.x,py:K.y,vx:vx*Wd.spd,vy:vy*Wd.spd,l:fl(Wd.range/Wd.spd*TK),n:1,d:lv(Wd.dmg,l),kb:Wd.kb,h:[]})}break}
+  case'bow':{if(--w.cd>0)break;const e=aim(Wd.range);if(!e){w.cd=4;break}w.cd=cdT;did();const n=2+l+vol;
+   for(let i=0;i<n;i++){const o=(i/(n-1)-.5)*Wd.fan,c=cs(o),s=sn(o),vx=w.ax*c-w.ay*s,vy=w.ax*s+w.ay*c;S.pr.push({k:'arrow',p:pi,w:wi,x:K.x,y:K.y,px:K.x,py:K.y,vx:vx*Wd.spd,vy:vy*Wd.spd,l:fl(Wd.range/Wd.spd*TK),n:1+prc,d:lv(Wd.dmg,l),kb:Wd.kb,h:[],rb:rco})}break}
   case'banner':{const r=lv(Wd.r,l)*rc,ev_=fl(Wd.every*TK);if(S.tick%ev_!==(wi*3)%ev_)break;w.a=S.tick;
    near(K.x,K.y,r+30,q=>{const dx=q.x-K.x,dy=q.y-K.y;if(dx*dx+dy*dy>(r+q.r)*(r+q.r))return;q.sl=ev_+2;hitE(S,q,lv(Wd.dmg,l),pi,wi,dx,dy,0)});break}
   case'lance':{if(K.ch>0){near(K.x,K.y,50,q=>{const dx=q.x-K.x,dy=q.y-K.y;if(dx*dx+dy*dy>(24+q.r)*(24+q.r))return;const key='L'+pi;if(q.hc[key]===w.c)return;q.hc[key]=w.c;hitE(S,q,lv(Wd.dmg,l),pi,wi,K.cx,K.cy,Wd.kb)});break}
    if(--w.cd>0)break;const e=aim(Wd.dist);if(!e){w.cd=4;break}w.cd=cdT;did();const n=fl(Wd.dist*rc/Wd.spd*TK);K.ch=n;K.cx=w.ax*Wd.spd*dt;K.cy=w.ay*Wd.spd*dt;break}
   case'torch':{const ev_=fl(Wd.every*TK),mv=ab(K.x-K.px)+ab(K.y-K.py);if(S.tick%ev_!==0||mv<.5)break;w.a=S.tick;
    S.fz.push({x:K.x,y:K.y,r:lv(Wd.r,l)*rc,l:fl(lv(Wd.life,l)*TK),d:lv(Wd.dmg,l),p:pi,w:wi,i:S.nid++});break}
-  case'javelin':{if(--w.cd>0)break;if(!nearest(K.x,K.y,Wd.range)){w.cd=4;break}const L=P.K[0];let ax=P.jx,ay=P.jy,m=sq(ax*ax+ay*ay);if(m<.2){ax=L.fx;ay=L.fy;m=1}w.ax=ax/m;w.ay=ay/m;w.cd=cdT;did();const n=1+fl(l/3);
-   for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.16,c=cs(o),s=sn(o),vx=w.ax*c-w.ay*s,vy=w.ax*s+w.ay*c;S.pr.push({k:'jav',p:pi,w:wi,x:K.x,y:K.y,px:K.x,py:K.y,vx:vx*Wd.spd,vy:vy*Wd.spd,l:fl(Wd.range/Wd.spd*TK),n:999,d:lv(Wd.dmg,l),kb:Wd.kb,h:[]})}break}
+  case'javelin':{if(--w.cd>0)break;if(!nearest(K.x,K.y,Wd.range)){w.cd=4;break}const L=P.K[0];let ax=P.jx,ay=P.jy,m=sq(ax*ax+ay*ay);if(m<.2){ax=L.fx;ay=L.fy;m=1}w.ax=ax/m;w.ay=ay/m;w.cd=cdT;did();const n=1+fl(l/3)+vol;
+   for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.16,c=cs(o),s=sn(o),vx=w.ax*c-w.ay*s,vy=w.ax*s+w.ay*c;S.pr.push({k:'jav',p:pi,w:wi,x:K.x,y:K.y,px:K.x,py:K.y,vx:vx*Wd.spd,vy:vy*Wd.spd,l:fl(Wd.range/Wd.spd*TK),n:999,d:lv(Wd.dmg,l),kb:Wd.kb,h:[],rb:rco})}break}
   case'scythe':{if(--w.cd>0)break;const r=lv(Wd.r,l)*rc;if(!aim(r)){w.cd=4;break}w.cd=cdT;did();
-   near(K.x,K.y,r+30,q=>{const dx=q.x-K.x,dy=q.y-K.y;if(dx*dx+dy*dy>(r+q.r)*(r+q.r))return;hitE(S,q,lv(Wd.dmg,l),pi,wi,dx,dy,Wd.kb)});ev('reap',{x:K.x,y:K.y,r});break}}})}
+   near(K.x,K.y,r+30,q=>{const dx=q.x-K.x,dy=q.y-K.y;if(dx*dx+dy*dy>(r+q.r)*(r+q.r))return;hitE(S,q,lv(Wd.dmg,l),pi,wi,dx,dy,Wd.kb)});ev('reap',{x:K.x,y:K.y,r});break}
+  case'book':{if(--w.cd>0)break;const T=[];near(K.x,K.y,Wd.range,q=>{const dx=q.x-K.x,dy=q.y-K.y;if(dx*dx+dy*dy<Wd.range*Wd.range)T.push(q)});if(!T.length){w.cd=4;break}
+   T.sort((a,b)=>a.i-b.i);const n=1+fl(l/2)+vol,f=fl(Wd.fall*TK);w.cd=cdT;const t0=T[ri(S,T.length)];w.ax=t0.x-K.x;w.ay=t0.y-K.y;const m=sq(w.ax*w.ax+w.ay*w.ay)||1;w.ax/=m;w.ay/=m;did();
+   for(let i=0;i<n;i++){const t=i?T[ri(S,T.length)]:t0;S.mt.push({x:t.x,y:t.y,t:f+i*4,f,r:lv(Wd.r,l)*rc,d:lv(Wd.dmg,l),p:pi,w:wi})}break}}})}
 // ---- the horde
 function enemies(S){const al=[];S.pl.forEach((P,pi)=>{if(!P.dead)P.K.forEach((K,ki)=>al.push([K,pi,ki]))});
  for(const e of S.en){if(e.hp<=0)continue;const ER=D.enemies[e.k],sz=e.sz;e.px=e.x;e.py=e.y;if(e.fl>0)e.fl--;
@@ -2620,13 +2644,19 @@ function enemies(S){const al=[];S.pl.forEach((P,pi)=>{if(!P.dead)P.K.forEach((K,
 function shots(S){for(const b of S.pr){b.px=b.x;b.py=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;b.l--;const P=S.pl[b.p],K=P.K[b.w];
   if(b.k==='axe'){b.dist+=sq(b.vx*b.vx+b.vy*b.vy)*dt;if(!b.ret&&b.dist>=b.out){b.ret=1;b.h=[]}
    if(b.ret&&K){const dx=K.x-b.x,dy=K.y-b.y,d=sq(dx*dx+dy*dy)||1;const s=D.weapons.axe.spd*1.2;b.vx=dx/d*s;b.vy=dy/d*s;if(d<18)b.l=0}}
-  near(b.x,b.y,40,q=>{if(b.l<=0||b.n<=0||b.h.indexOf(q.i)>=0)return;const dx=q.x-b.x,dy=q.y-b.y;if(dx*dx+dy*dy>(q.r+6)*(q.r+6))return;b.h.push(q.i);hitE(S,q,b.d,b.p,b.w,b.vx,b.vy,b.kb);if(--b.n<=0)b.l=0})}
+  near(b.x,b.y,40,q=>{if(b.l<=0||b.n<=0||b.h.indexOf(q.i)>=0)return;const dx=q.x-b.x,dy=q.y-b.y;if(dx*dx+dy*dy>(q.r+6)*(q.r+6))return;b.h.push(q.i);hitE(S,q,b.d,b.p,b.w,b.vx,b.vy,b.kb);
+   const ch=il(P,'chain');if(ch){let a=q;const ex=[q.i];for(let c=0;c<ch;c++){const t=nearest(a.x,a.y,D.item.chainR,ex);if(!t)break;ex.push(t.i);ev('arc',{x:a.x,y:a.y,x2:t.x,y2:t.y});hitE(S,t,b.d*D.item.chain,b.p,b.w,t.x-a.x,t.y-a.y,0);a=t}}
+   if(--b.n<=0){const t=b.rb>0&&nearest(b.x,b.y,D.item.ricoR,b.h);if(t){b.rb--;b.n=1;const vx=t.x-b.x,vy=t.y-b.y,m=sq(vx*vx+vy*vy)||1,v=sq(b.vx*b.vx+b.vy*b.vy);b.vx=vx/m*v;b.vy=vy/m*v;b.l=Math.max(b.l,fl(TK*.6))}else b.l=0}})}
  S.pr=S.pr.filter(b=>b.l>0);
  const al=[];S.pl.forEach((P,pi)=>{if(!P.dead)P.K.forEach(K=>al.push([K,pi]))});
  for(const b of S.ep){b.px=b.x;b.py=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;b.l--;for(const a of al){const q=a[0],dx=q.x-b.x,dy=q.y-b.y;if(dx*dx+dy*dy<(D.player.radius+5)**2&&q.ch<=0&&q.dh<=0){hurtP(S,a[1],b.h,b.x,b.y);b.l=0;ev('pop',{x:b.x,y:b.y});break}}}
  S.ep=S.ep.filter(b=>b.l>0);
  for(const f of S.fz){f.l--;if(f.l%fl(D.weapons.torch.tick*TK)===0)near(f.x,f.y,f.r+30,q=>{const dx=q.x-f.x,dy=q.y-f.y;if(dx*dx+dy*dy<(f.r+q.r)**2)hitE(S,q,f.d,f.p,f.w,dx,dy,0)})}
- S.fz=S.fz.filter(f=>f.l>0)}
+ S.fz=S.fz.filter(f=>f.l>0);
+ for(const m of S.mt)if(--m.t<=0){near(m.x,m.y,m.r+30,q=>{const dx=q.x-m.x,dy=q.y-m.y;if(dx*dx+dy*dy<(m.r+q.r)*(m.r+q.r))hitE(S,q,m.d,m.p,m.w,dx,dy,D.weapons.book.kb)});ev('boom',{x:m.x,y:m.y,r:m.r,f:1})}
+ S.mt=S.mt.filter(m=>m.t>0);
+ for(const b of S.bm)if(--b.t<=0){const R=D.bomb.r+D.player.radius;S.pl.forEach((P,pi)=>{if(!P.dead&&P.K.some(K=>K.dh<=0&&K.ch<=0&&(K.x-b.x)*(K.x-b.x)+(K.y-b.y)*(K.y-b.y)<R*R))hurtP(S,pi,1,b.x,b.y)});ev('boom',{x:b.x,y:b.y,r:D.bomb.r})}
+ S.bm=S.bm.filter(b=>b.t>0)}
 // souls and pickups: whoever reaches them first takes them
 function loot(S){const PU=D.player.pickup;
  for(const g of S.gm){if(g.m<0){let b=-1,bd=1e18;S.pl.forEach((P,pi)=>{if(P.dead)return;const L=P.K[0],r=PU*(1+D.item.lode*il(P,'lodestone')),dx=L.x-g.x,dy=L.y-g.y,d=dx*dx+dy*dy;if(d<r*r&&d<bd){bd=d;b=pi}});g.m=b}
@@ -2641,14 +2671,17 @@ function loot(S){const PU=D.player.pickup;
    ev('take',{p:pi,k:k.k,x:k.x,y:k.y});k.x=-1})}
  S.pk=S.pk.filter(k=>k.x>=0)}
 function gain(S,P,pi,v){P.xp+=v;ev('soul',{p:pi,v});while(P.xp>=need(P.lv)){P.xp-=need(P.lv);P.lv++;P.cq.push('lv');ev('lvl',{p:pi,lv:P.lv})}}
-// ---- one tick. inputs[pi] = [joyX, joyY, action] (joystick -100..100; action 1-3 picks a card, 9 rerolls, 8 leaves the battle)
-function step(S,inputs){if(S.over)return;EV.length=0;S.tick++;
+// ---- one tick. inputs[pi] = [joyX, joyY, action] (joystick -100..100; action 1-3 picks a card, 9 rerolls, 8 leaves the battle, 10 dashes the joystick's way)
+function step(S,inputs){if(S.over)return;EV.length=0;S.tick++;if(!S.mt){S.mt=[];S.bm=[]}
  S.pl.forEach((P,pi)=>{const inp=inputs[pi];if(P.dead){for(const K of P.K){K.px=K.x;K.py=K.y}return}
   if(inp&&inp[2]===8){P.dead=1;ev('left',{p:pi});if(S.pl.every(q=>q.dead)){S.over=1;ev('lose',{})}return}
   if(inp&&inp[2]&&P.co){if(inp[2]===9){if(P.rr>0){P.rr--;deal(S,pi);ev('reroll',{p:pi})}}else pick(S,pi,inp[2]-1)}
   if(!P.co&&P.cq.length)deal(S,pi);
   if(P.inv>0)P.inv--;if(P.mg>0)P.mg--;
-  const m=il(P,'mending');if(m&&P.hp<P.hm&&++P.reg>=lv(D.item.mend,m)*TK){P.reg=0;P.hp++;ev('heal',{p:pi})}
+  if(P.dc>0)P.dc--;
+  if(inp&&inp[2]===10&&!(P.dc>0)&&!P.co){const ds=D.player.dash,m=sq(inp[0]*inp[0]+inp[1]*inp[1]);if(m>0){const x=inp[0]/m,y=inp[1]/m,n=fl(ds.time*TK),L=P.K[0];
+   for(const K of P.K)if(!(K.ch>0)){K.dh=n;K.dx=x*ds.dist/n;K.dy=y*ds.dist/n}L.vx=x*D.player.speed;L.vy=y*D.player.speed;L.fx=x;L.fy=y;
+   P.inv=Math.max(P.inv,n+8);P.dc=fl(ds.cd*(P.W[0].k==='pole'?ds.pole:1)*TK);ev('dash',{p:pi})}}
   moveGroup(S,P,pi,inp)});
  buildGrid(S);
  S.pl.forEach((P,pi)=>{if(!P.dead)weapons(S,P,pi)});
@@ -2800,7 +2833,8 @@ const helmD={
  kettle:(x,y,z)=>{let d=smin(ell(x,y,z-1.9,2.6,2.5,2.6),cap(x,y,z,0,0,-.7,.2,0,.5,2.3,2.2),.5);d=smin(d,ell(x+.1,y,z-2.6,2.7,2.6,2.9),.5);return mn(d,mx(ell(x,y,z-2.2,4.6,4.4,.5),-ell(x,y,z-2.2,2.4,2.3,3)))},
  bascinet:(x,y,z)=>{let d=smin(ell(x,y,z-2.1,2.7,2.5,3.1),cap(x,y,z,0,0,-.7,.2,0,.5,2.35,2.25),.5);d=smin(d,cap(x,y,z,-.6,0,3.8,-1.6,0,5.6,1.2,.05),1);return smin(d,cap(x,y,z,1.4,0,1.8,4.2,0,1.1,1.6,.3),.8)},
  great:(x,y,z)=>{let d=box(x-.2,y,z-2,2.6,2.55,2.9,1.1);return smin(d,cap(x,y,z,0,0,-.7,.2,0,.5,2.3,2.2),.4)},
- sallet:(x,y,z)=>{let d=smin(ell(x,y,z-2.2,2.7,2.5,2.6),ell(x+1.8,y,z-1.9,3,2.2,1.4),1.2);d=smin(d,ell(x-1.2,y,z+.1,1.9,2.2,1.6),.8);return smin(d,ell(x,y,z-4.2,1.8,.35,.8),.4)}};
+ sallet:(x,y,z)=>{let d=smin(ell(x,y,z-2.2,2.7,2.5,2.6),ell(x+1.8,y,z-1.9,3,2.2,1.4),1.2);d=smin(d,ell(x-1.2,y,z+.1,1.9,2.2,1.6),.8);return smin(d,ell(x,y,z-4.2,1.8,.35,.8),.4)},
+ hat:(x,y,z)=>{let d=smin(ell(x,y,z-1.6,2.5,2.4,2.4),ell(x,y,z-2.3,4.8,4.6,.32),.4);return smin(d,cap(x,y,z,0,0,2.2,-1.6,0,8.6,2.7,.12),.6)}};
 const helmM={
  armet(x,y,z){steel(x,y,z);const ya=ab(y);if(z<.15){if(fr(z*2.4+5)<.15)gold(x,y,z);return}if(z>3.65&&ya<.5){if(z>4.9)gold(x,y,z);return}
   if(ab(z-3.2)<.28&&x>-2.9)gold(x,y,z);if(x>1.2&&ab(z-2.2)<.22&&ya<2.3){P(BLACK,5);return}if(x>1.9&&ab(z-2.2)<.38&&ya<2.3)P(DSTEEL,1,.85);
@@ -2808,8 +2842,9 @@ const helmM={
  kettle(x,y,z){steel(x,y,z);if(ab(z-2.2)<.55&&sq(x*x+y*y)>2.8){if(sq(x*x+y*y)>4.2)gold(x,y,z);else P(STEEL,1,.85)}if(x>2.2&&z<2&&z>.6)P(BLACK,5,1);if(z>4.8)gold(x,y,z)},
  bascinet(x,y,z){steel(x,y,z);if(x>3&&ab(z-1.6)<.2)P(BLACK,5);if(x>2.6&&z<1.4&&z>.4&&fr(y*2.6)<.35)P(BLACK,5);if(z<.15&&fr(z*2.4+5)<.2)gold(x,y,z);if(x<-1.4&&z>5)gold(x,y,z)},
  great(x,y,z){steel(x,y,z);const ya=ab(y);if(x>2.6&&ab(z-2.6)<.22&&ya>.35&&ya<2.2){P(BLACK,5);return}if(x>2.6&&ya<.4&&z>.6&&z<3.4)gold(x,y,z);if(ab(z-2.6)<.36&&x>2.3&&ya<.4)gold(x,y,z);if(z>4.6)P(DSTEEL,1);if(x>2.6&&z<1.8&&z>.6&&fr(y*2)<.3&&ya>.6)P(BLACK,5)},
- sallet(x,y,z){steel(x,y,z);if(x>2&&ab(z-2.1)<.2&&ab(y)<2.2)P(BLACK,5);if(x>1&&z<1.2)P(STEEL,1,.9);if(ab(y)<.35&&z>4)gold(x,y,z);if(x<-3.4)gold(x,y,z)}};
-const helmPart=k=>({pi:16,sdf:{bb:[-5,5.5,-5,5,-1.5,6.2],d:helmD[k],m:helmM[k]}});
+ sallet(x,y,z){steel(x,y,z);if(x>2&&ab(z-2.1)<.2&&ab(y)<2.2)P(BLACK,5);if(x>1&&z<1.2)P(STEEL,1,.9);if(ab(y)<.35&&z>4)gold(x,y,z);if(x<-3.4)gold(x,y,z)},
+ hat(x,y,z){if(z<2&&sq(x*x+y*y)<2.6){P(MEAT,3,1.4);if(x>2&&ab(z-1.4)<.3&&ab(ab(y)-.8)<.3)P(BLACK,5);return}dye(1,.55+.15*vn(x*3,y*3,z));if(ab(z-2.9)<.35&&sq(x*x+y*y)<3)gold(x,y,z)}};
+const helmPart=k=>({pi:16,sdf:{bb:[-5,5.5,-5,5,-1.5,k==='hat'?8.8:6.2],d:helmD[k],m:helmM[k]}});
 const plume={pi:17,cloth:{kind:4,lu:10,lv:2*PI*1.1,wrap:1,m(u,v){const q=fr(v*14+u*5);P(IVORY,6,(q<.25?.72:1)*(.9+.2*vn(v*30,u*9,1)));if(u<.12)P(GOLD,2,.95)}}};
 const cape={pi:18,cloth:{kind:2,lu:16.5,lv:13.6,m(u,v){const sl=u*16.5,hw=lerp(4.3,6.8,u),vy=(v*2-1)*hw;crim(sl,vy,0);
  const ed=mn(hw-ab(vy),16.5-sl);if(ed<.75)P(GOLD,2,.92+.15*vn(sl*6,vy*6,0));else if(ab(ed-1.15)<.12)P(GOLD,2,.9);
@@ -2847,12 +2882,14 @@ const WM={
  javelin:{parts:[{pi:19,sdf:{bb:[-1,1,-1,1,-10,20],d:(x,y,z)=>mn(cap(x,y,z,0,0,-9,0,0,15,.33,.3),mx(ell(x,y,z-16.8,.9,.25,2.6),-1)),m(x,y,z){if(z>14.5){P(STEEL,1,1.1);return}if(ab(z)<1.6)P(LEATH,3);else if(z<-8.4){dye(1,.7,6)}else woodM(x,y,z)}}}]},
  scythe:{parts:[{pi:19,sdf:{bb:[-14,3,-1,1,-6,30],d:(x,y,z)=>{const s=mn(shaft(x,y,z,-5,27,.42),ell(x,y,z-27.5,.6,.6,.6));const bx=x+6.5,bz=z-25.8,r=sq(bx*bx+bz*bz);
    const bl=mx(mx(ab(r-7)-1.1+mx(0,-bx)*.11,ab(y)-.18),-bz+0*bx);return mn(s,mx(bl,-(bx+6.8)))},
-  m(x,y,z){if(z>24.2&&x<-.4){P(DSTEEL,1,1);const bx=x+6.5,bz=z-25.8;if(sq(bx*bx+bz*bz)<6.4)P(STEEL,1,1.25);return}if(z>26.6)gold(x,y,z);else if(ab(z-8)<1.6)P(LEATH,3);else woodM(x,y,z)}}}]}};
+  m(x,y,z){if(z>24.2&&x<-.4){P(DSTEEL,1,1);const bx=x+6.5,bz=z-25.8;if(sq(bx*bx+bz*bz)<6.4)P(STEEL,1,1.25);return}if(z>26.6)gold(x,y,z);else if(ab(z-8)<1.6)P(LEATH,3);else woodM(x,y,z)}}}]},
+ book:{parts:[{pi:19,sdf:{bb:[-4,4,-2,2,-1,9],d:(x,y,z)=>mn(box(x,y,z-3.6,3,1.1,3.6,.3),ell(x,y,z-8.2,1.1,1.1,1.1)),
+  m(x,y,z){if(z>7.2){P([1,.55,.15],8,1.3);return}if(ab(y)<.75&&ab(x)<2.8&&z>.3&&z<6.9){P(IVORY,6,.95);return}P([.32,.05,.06],3,1);if(ab(x)<.5&&ab(z-3.6)<.5||ab(x)>2.6||z<.4||z>6.7)gold(x,y,z)}}}]}};
 // ===================== characters =====================
 // every weapon is a knight. h: his helmet when he rides beside you. c: his own colour when he is the one you play
 const DYES={crimson:[.5,.035,.05],royal:[.06,.12,.45],emerald:[.04,.3,.12],violet:[.28,.06,.38],amber:[.55,.25,.03],onyx:[.07,.07,.085],teal:[.03,.3,.32],ivory:[.75,.72,.66],rose:[.55,.12,.25],gold:[.6,.45,.08],slate:[.2,.24,.3],rust:[.42,.12,.04]};
 const WEAP={pole:{h:'bascinet',c:'crimson'},sword:{h:'great',c:'royal'},flail:{h:'kettle',c:'emerald'},crossbow:{h:'sallet',c:'violet'},axe:{h:'kettle',c:'amber'},hammer:{h:'great',c:'onyx'},
- bow:{h:'sallet',c:'teal'},banner:{h:'bascinet',c:'ivory'},lance:{h:'great',c:'rose'},torch:{h:'kettle',c:'rust'},javelin:{h:'sallet',c:'gold'},scythe:{h:'bascinet',c:'slate'}};
+ bow:{h:'sallet',c:'teal'},banner:{h:'bascinet',c:'ivory'},lance:{h:'great',c:'rose'},torch:{h:'kettle',c:'rust'},javelin:{h:'sallet',c:'gold'},scythe:{h:'bascinet',c:'slate'},book:{h:'hat',c:'violet'}};
 // ===================== knight pose =====================
 const LEG={4:[10,4,-2],6:[10,-4,-2],8:[-10,4,-1],10:[-10,-4,-1]};
 const WALK={4:.25,6:.75,8:0,10:.5},GAL={4:.48,6:.58,8:0,10:.1};
@@ -2892,7 +2929,8 @@ const WPOSE={
  lance:(st,ap)=>[0,-.15,0,0,1.48,.08,ap>=0?sin(PI*ap)*4:0,0,0],
  torch:(st,ap)=>[0,-1.4,0,0,-.2+.05*sin(st.t*3),.2,0,0,0],
  javelin:(st,ap)=>{if(ap<0)return[0,-2.2,0,0,1.6,0,0,0,0];return[0,lerp(-2.6,-.6,ease(ap*2)),0,0,1.6,0,0,0,0]},
- scythe:(st,ap)=>{if(ap<0)return[0,0,0,0,-.2,.3,0,0,0];return[ap*2*PI,-1.1,0,0,1.3,0,0,0,1]}};
+ scythe:(st,ap)=>{if(ap<0)return[0,0,0,0,-.2,.3,0,0,0];return[ap*2*PI,-1.1,0,0,1.3,0,0,0,1]},
+ book:(st,ap)=>{const e=ap>=0?sin(PI*ap):0;return[0,-1.2-e*1.3,0,0,.3-e*.4,0,0,0,e*2]}};
 // ===================== enemies =====================
 // Part slots: 0 chest 1 hips 2 head 3 left arm 4 right arm 5 left leg 6 right leg 7 extra
 const FLESH=[.42,.44,.36],ROT=[.3,.27,.22],RUST=[.36,.22,.13],ROBE=[.16,.05,.06],FUR=[.17,.15,.14];
@@ -2992,7 +3030,7 @@ const PROJ={
  axe:{parts:[{pi:0,sdf:{bb:[-6,6,-1,1,-6,6],d:(x,y,z)=>mn(cap(x,y,z,0,0,-5,0,0,5,.4,.4),mx(box(x-2.4,y,z-3.6,2.4,.2,1.8,.1),-ell(x-5.6,y,z-3.6,1.6,2,3.4))),m(x,y,z){if(x>.6)P(STEEL,1,1.15);else woodM(x,y,z)}}}]},
  jav:{parts:[{pi:0,sdf:{bb:[-12,14,-1,1,-1,1],d:(x,y,z)=>mn(cap(x,y,z,-11,0,0,10,0,0,.3,.28),mx(ell(x-11.6,y,z,2.4,.25,.9),-1)),m(x,y,z){if(x>9.6)P(STEEL,1,1.1);else woodM(x,y,z)}}}]},
  arrow:{parts:[{pi:0,sdf:{bb:[-8,8,-1,1,-1,1],d:(x,y,z)=>mn(cap(x,y,z,-7,0,0,6,0,0,.17,.17),mx(ell(x-6.4,y,z,1,.4,.4),-1),box(x+6.4,y,z,1,.6,.03,.02)),m(x,y,z){if(x>5.6)P(STEEL,1,1.1);else if(x<-5.4)P(IVORY,6);else woodM(x,y,z)}}}]},
- hammer:{parts:[{pi:0,sdf:{bb:[-5,5,-3,3,-3,3],d:(x,y,z)=>box(x,y,z,3.6,1.9,1.9,.5),m:(x,y,z)=>P(DSTEEL,1,1)}}]}};
+ ball:{parts:[{...WM.flail.parts[1],pi:0}]}};
 // pickups and gore pieces
 const MEAT=[.45,.06,.05],BONE=[.85,.8,.68];
 const LOOT={
@@ -3313,7 +3351,7 @@ const MD={},CPU={};let built=false;
 // ---- models: built once (in small slices, with progress), kept in memory; sent to the graphics card each time the game opens
 const JOBS=()=>{const J=[['base',()=>KM.baseModel(H.base)]];for(const k in D.weapons){J.push(['c:'+k,()=>KM.knightModels(H.knight,k,0)],['w:'+k,()=>KM.weaponModel(k,H.wpn)])}
  for(const k in D.enemies)J.push(['e:'+k,()=>KM.enemyModel(k,k==='lord'?H.lord:H.enemy)]);for(const k in KM.PROPS)J.push(['p:'+k,()=>KM.propModel(k,H.prop)]);
- for(const k of['bolt','axe','jav','arrow'])J.push(['j:'+k,()=>KM.projModel(k,H.proj)]);for(const k of['chest','flask','coin','mag','rr'])J.push(['l:'+k,()=>KM.lootModel(k,H.loot)]);
+ for(const k of['bolt','axe','jav','arrow','ball'])J.push(['j:'+k,()=>KM.projModel(k,H.proj)]);for(const k of['chest','flask','coin','mag','rr'])J.push(['l:'+k,()=>KM.lootModel(k,H.loot)]);
  for(const k of['lump','bone'])J.push(['l:'+k,()=>KM.lootModel(k,H.gib)]);return J};
 function buildAll(onp){return new Promise(ok=>{const J=JOBS().filter(j=>!CPU[j[0]]);let i=0;const n=J.length;
  const go=()=>{const t0=performance.now();while(i<n&&performance.now()-t0<12){const[k,f]=J[i++];CPU[k]=f()}onp&&onp(n?i/n:1);if(i<n)setTimeout(go,0);else{built=true;ok()}};go()})}
@@ -3339,7 +3377,7 @@ function adapt(dt){fa+=(dt-fa)*.05;qT+=dt;if(qT<1)return;qT=0;if(fa>1/50)q=mx(.3
 const dyeOf=c=>KM.DYES[c]||KM.DYES.crimson;
 const wl=(a,l)=>a[0]+a[1]*l;
 const reachOf=P=>1+D.item.reach*(P.I.reach||0);
-const WDUR={pole:9,sword:12,crossbow:8,axe:10,hammer:16,bow:8,javelin:10,scythe:14,lance:12};
+const WDUR={pole:9,sword:12,crossbow:8,axe:10,hammer:16,bow:8,javelin:10,scythe:14,lance:12,book:14};
 // ---- the frame. a: how far between the last two ticks (0..1); dt: real seconds since the last frame
 function frame(dt,a){if(!on||!S||!KG.ok)return;vt+=dt;pi_=0;adapt(dt);
  const P0=S.pl[me],F=P0&&!P0.dead?P0:S.pl.find(p=>!p.dead)||P0,L=F.K[0],lx=L.px+(L.x-L.px)*a,ly=L.py+(L.y-L.py)*a;
@@ -3352,11 +3390,20 @@ function frame(dt,a){if(!on||!S||!KG.ok)return;vt+=dt;pi_=0;adapt(dt);
  const PR=propsGrid(S.seed);const c0=Math.floor((cam.x-vw)/PR.C),c1=Math.floor((cam.x+vw)/PR.C),r0=Math.floor((cam.y-vh)/PR.C),r1=Math.floor((cam.y+vh+80)/PR.C);
  for(let i=c0;i<=c1;i++)for(let j=r0;j<=r1;j++){const Lp=PR.m.get(i*1000+j);if(!Lp)continue;for(const p of Lp){const M=[ROT0];const pm=pmA();KG.figure(M,p.x,p.y,0,p.a,p.s,pm);const[f,ps]=lod(H.prop,p.s);
   KG.model(MD['p:'+p.k],pm,{cnt:f,ps,np:1,shadow:p.k!=='bones'});if(p.k==='stone'){const g=.5+.5*Math.sin(vt*1.3+p.x);KG.E.glow(p.x,p.y+3,18*p.s,10,.25,.9,.6,.12*g)}}}
+ // burning pits
+ for(const p of KS.props(S.seed).hz){if(!inV(p.x,p.y))continue;const g=.75+.25*Math.sin(vt*2+p.x);KG.E.disc(p.x,p.y,p.r,.5,.08,.02,.01,.85);KG.E.disc(p.x,p.y,p.r*.85,.6,1,.32,.05,.45*g,1);
+  KG.E.glow(p.x,p.y,6,p.r*1.3,1,.4,.1,.25*g);if(R()<.3)embers.push({x:p.x+(R()-.5)*p.r,y:p.y+(R()-.5)*p.r,z:2,vz:30+R()*40,l:.6+R()*.4,t:0,f:1})}
  // souls, pickups, fire
  for(const g of S.gm){if(!inV(g.x,g.y))continue;const v=g.v,c=v>=100?[1,.8,.3]:v>=20?[.8,.4,1]:v>=5?[.4,.6,1]:[.35,1,.85],z=5+Math.sin(vt*4+g.x)*1.5,r=v>=20?5:v>=5?4:3;
   KG.E.glow(g.x,g.y,z,r*3,c[0],c[1],c[2],.35);KG.E.dot(g.x,g.y,z,r*.55,c[0]*.6+.4,c[1]*.6+.4,c[2]*.6+.4,1,1)}
  for(const k of S.pk){if(k.o>=0&&k.o!==me)continue;if(!inV(k.x,k.y))continue;drawLoot(k)}
  for(const f of S.fz){if(!inV(f.x,f.y))continue;const l=mn(1,f.l/12);KG.E.glow(f.x,f.y,4,f.r*1.6,1,.45,.1,.35*l);for(let i=0;i<2;i++)if(R()<.5)embers.push({x:f.x+(R()-.5)*f.r,y:f.y+(R()-.5)*f.r,z:2,vz:30+R()*40,l:.5+R()*.4,t:0,f:1})}
+ // cultists' bombs: they flash faster as they are about to burst
+ for(const b of S.bm){if(!inV(b.x,b.y))continue;const q=b.t/(D.bomb.fuse*TK),on_=Math.sin(vt*(q>.5?3:q>.2?7:14)*2*PI)>0;
+  KG.E.ring(b.x,b.y,D.bomb.r-3,D.bomb.r,0,7,1,.2,.1,on_?.55:.2,1);KG.E.dot(b.x,b.y,6,5,.12,.1,.1,1);KG.E.glow(b.x,b.y,8,on_?22:10,1,.15,.05,on_?.9:.4)}
+ // the mage's fireballs, falling onto a marked spot
+ for(const m of S.mt){if(!inV(m.x,m.y))continue;const q=Math.max(0,(m.t-a)/m.f),w=1-Math.min(1,q);KG.E.ring(m.x,m.y,m.r*.9,m.r,0,7,1,.35,.08,.5*w,1);KG.E.disc(m.x,m.y,m.r,.6,1,.3,.05,.15*w,1);
+  if(q<=1){const z=20+q*260,x=m.x-q*60;KG.E.glow(x,m.y,z,26,1,.5,.12,.9);KG.E.dot(x,m.y,z,6,1,.9,.6,1,1);if(R()<.7)embers.push({x,y:m.y,z,vz:-20,l:.4,t:0,f:1})}}
  // enemy bolts
  for(const b of S.ep){const x=b.px+(b.x-b.px)*a,y=b.py+(b.y-b.py)*a;KG.E.glow(x,y,16,14,.4,1,.35,.7);KG.E.dot(x,y,16,2.6,.8,1,.7,1,1);if(R()<.5)embers.push({x,y,z:16,vz:5,l:.3,t:0,f:2})}
  // the horde
@@ -3410,6 +3457,9 @@ function drawKnight(P,pi,K,ki,a,dt){const key=pi+':'+ki,A=anim[key]||(anim[key]=
  const o={cnt,ps,np:22,d1:dyeOf(P.c),cl:[vt+ki,A.sp,0,0],cl2:[A.sp,0,0,0],fl:KM.WM[w.k].fl||Z4};
  if(P.inv>0&&hurtT[pi]!==undefined&&S.tick-hurtT[pi]<TK)o.tint=[1,.1,.05,(S.tick&2)?.3:0];
  KG.model(MD.base,pm,o);KG.model(ki===0?hero(w.k):MD['c:'+w.k],pm,o);
+ // the flail's other balls
+ if(w.k==='flail'){const nb=1+Math.floor(w.lv/2),r=wl(D.weapons.flail.r,w.lv)*reachOf(P),M=scratch.fb||(scratch.fb=[KB.M0()]);KB.rot(M[0],vt*9,vt*5,0);
+  for(let j=1;j<nb;j++){const an=w.s+j*2*PI/nb,bx=x+Math.cos(an)*r,by=y+Math.sin(an)*r,bp=pmA();KG.figure(M,bx,by,13,0,1,bp);const[f,ps]=lod(H.proj,1);KG.model(MD['j:ball'],bp,{cnt:f,ps,np:1});KG.E.glow(bx,by,13,10,.9,.7,.5,.15)}}
  if(w.k==='banner'){const r=wl(D.weapons.banner.r,w.lv)*reachOf(P);KG.E.ring(x,y,r-3,r,0,7,1,.85,.4,.22+.1*Math.sin(vt*3));KG.E.disc(x,y,r,.6,1,.8,.3,.06)}
  if(w.k==='torch'){const c=Math.cos(A.yaw),s=Math.sin(A.yaw);KG.E.glow(x+c*8,y+s*8,40,26,1,.55,.15,.5+.1*Math.sin(vt*17))}
  if(ki===0&&pi!==me)KG.E.ring(x,y,26,30,0,7,dyeOf(P.c)[0]*2,dyeOf(P.c)[1]*2,dyeOf(P.c)[2]*2,.6)}
@@ -3475,7 +3525,8 @@ function timed(dt){for(let i=fxl.length-1;i>=0;i--){const f=fxl[i];f.t+=dt;const
  case'ring':KG.E.ring(f.x,f.y,f.r*q*.9,f.r*(.15+q*.85),0,7,f.c[0],f.c[1],f.c[2],.8*(1-q),1);break;
  case'reap':KG.E.arcAir(f.x,f.y,14,f.r*.6,f.r,q*7,2.4,.75,.85,1,.6*(1-q));break;
  case'flash':KG.E.glow(f.x,f.y,f.z,f.r*(1+q),f.c[0],f.c[1],f.c[2],(1-q)*f.a);break;
- case'charge':KG.E.disc(f.x,f.y,f.r,.7,.3,.25,.2,.25*(1-q));break}}}
+ case'charge':KG.E.disc(f.x,f.y,f.r,.7,.3,.25,.2,.25*(1-q));break;
+ case'zap':for(let i=0;i<=6;i++){const u=i/6,j=(R()-.5)*8;KG.E.glow(f.x+(f.x2-f.x)*u+j,f.y+(f.y2-f.y)*u+j,18,8,.5,.7,1,.8*(1-q))}break}}}
 const push=(k,o,d)=>{if(fxl.length<160)fxl.push({k,t:0,d,...o})};
 // ---- react to what happened in the run
 function events(EV){if(!on)return;const mine=p=>p===me;
@@ -3488,7 +3539,11 @@ function events(EV){if(!on)return;const mine=p=>p===me;
   if(k==='pole'){push('thrust',{x:e.x,y:e.y,ax:e.ax,ay:e.ay,l:wl(D.weapons.pole.len,P.W[e.w].lv)*reachOf(P)},.16);SND.whoosh(.6,1.4)}
   else if(k==='sword'){push('arc',{x:e.x,y:e.y,a:at2(e.ay,e.ax),r:wl(D.weapons.sword.r,P.W[e.w].lv)*reachOf(P),sw:1.6,sp:2.6},.22);SND.whoosh(1,.8)}
   else if(k==='crossbow'||k==='bow')SND.twang(k==='bow'?1.3:1);else if(k==='axe'||k==='javelin')SND.whoosh(.7,1.1);
-  else if(k==='lance'){push('charge',{x:e.x,y:e.y,r:30},.6);SND.horn()}break}
+  else if(k==='lance'){push('charge',{x:e.x,y:e.y,r:30},.6);SND.horn()}else if(k==='book')SND.cast();break}
+ case'boom':push('ring',{x:e.x,y:e.y,r:e.r,c:e.f?[1,.55,.15]:[1,.3,.1]},.4);push('flash',{x:e.x,y:e.y,z:14,r:e.r*.7,c:[1,.6,.2],a:1},.3);dust(e.x,e.y,10);shake=mx(shake,e.f?3:6);SND.boom(e.f?.7:.9);
+  for(let i=0;i<10;i++)embers.push({x:e.x+(R()-.5)*e.r,y:e.y+(R()-.5)*e.r,z:4,vz:40+R()*60,l:.5+R()*.4,t:0,f:1});break;
+ case'arc':push('zap',{x:e.x,y:e.y,x2:e.x2,y2:e.y2},.15);break;
+ case'dash':{for(const K of S.pl[e.p].K)dust(K.x,K.y,6);SND.whoosh(1.4,.5);break}
  case'slam':push('ring',{x:e.x,y:e.y,r:e.r,c:[1,.85,.6]},.35);dust(e.x,e.y,10);shake=mx(shake,4);SND.boom(.6);break;
  case'reap':push('reap',{x:e.x,y:e.y,r:e.r},.3);SND.whoosh(1.2,.6);break;
  case'lunge':SND.whoosh(.8,.5);break;
@@ -3579,10 +3634,15 @@ let titleE=null,ixS=null,ix={},sel=null;
 const show=(...c)=>{if(c[0]!==titleE)ixOff();scrE.replaceChildren(...c);scrE.hidden=!c.length};
 const B=(t,f,cl)=>h('button',{class:'knb'+(cl?' '+cl:''),type:'button',onclick:e=>{KV.SND.ui();f(e)}},t);
 // ---- the joystick: appears wherever your thumb lands
-let jid=null,jx0=0,jy0=0,jx=0,jy=0;const keys={};
-function jDown(e){if(!G||jid!==null)return;jid=e.pointerId;jx0=e.clientX;jy0=e.clientY;jx=jy=0;joyE.style.left=jx0+'px';joyE.style.top=jy0+'px';joyE.hidden=false;joyE.firstChild.style.transform='';KV.SND.init()}
+let jid=null,jx0=0,jy0=0,jx=0,jy=0,tapT=0,tapX=0,tapY=0;const keys={};
+// a double tap: on your knight it pauses, anywhere else your company dashes that way
+function jDown(e){if(!G||jid!==null)return;const now=performance.now();
+ if(now-tapT<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<60){tapT=0;dbl(e.clientX,e.clientY);return}tapT=now;tapX=e.clientX;tapY=e.clientY;
+jid=e.pointerId;jx0=e.clientX;jy0=e.clientY;jx=jy=0;joyE.style.left=jx0+'px';joyE.style.top=jy0+'px';joyE.hidden=false;joyE.firstChild.style.transform='';KV.SND.init()}
 function jMove(e){if(e.pointerId!==jid)return;e.preventDefault();let dx=e.clientX-jx0,dy=e.clientY-jy0;const R=56,d=Math.hypot(dx,dy);if(d>R){jx0+=dx*(d-R)/d;jy0+=dy*(d-R)/d;dx=e.clientX-jx0;dy=e.clientY-jy0;joyE.style.left=jx0+'px';joyE.style.top=jy0+'px'}
  joyE.firstChild.style.transform='translate('+dx+'px,'+dy+'px)';const m=Math.min(1,Math.hypot(dx,dy)/R);if(m<.12){jx=jy=0;return}jx=dx/Math.hypot(dx,dy)*m;jy=dy/Math.hypot(dx,dy)*m}
+function dbl(x,y){const P=myP();if(!P||P.dead||G.ended)return;const L=P.K[0],[sx,sy]=KV.toScreen(L.x,L.y,20),dx=x-sx,dy=(y-sy)/KG.CA,d=Math.hypot(dx,dy);
+ if(Math.hypot(x-sx,y-sy)<60){pause();return}if(P.dc>0||P.co)return;G.dash=[Math.round(dx/d*100),Math.round(dy/d*100)]}
 function jUp(e){if(e.pointerId!==jid)return;jid=null;jx=jy=0;joyE.hidden=true}
 const KM_={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
 function kd(e){if(!G)return;if(KM_[e.code]){keys[e.code]=1;e.preventDefault()}if(e.code==='Escape'||e.code==='KeyP')pause()}
@@ -3604,7 +3664,7 @@ function loop(ts){if(!G)return;raf=requestAnimationFrame(loop);const dt=Math.min
  if(G.mp)mpTick(dt);else soloTick(dt);
  KV.frame(dt,Math.min(1,G.acc/TDT));hud()}
 const myP=()=>G&&G.S.pl[G.me];
-function inputNow(){const[x,y]=joy();let a=0;const P=myP();if(G.act&&P&&P.co&&G.sentFor!==P.co){a=G.act;G.sentFor=P.co}G.act=0;return[x,y,a]}
+function inputNow(){if(G.dash){const d=G.dash;G.dash=null;return[d[0],d[1],10]}const[x,y]=joy();let a=0;const P=myP();if(G.act&&P&&P.co&&G.sentFor!==P.co){a=G.act;G.sentFor=P.co}G.act=0;return[x,y,a]}
 function soloTick(dt){const P=myP();if(G.paused||G.ended||(P.co&&!G.act)){G.acc=0;return}
  if(KV.stopT>0){KV.stopT-=dt;return}
  G.acc+=dt;let n=0;while(G.acc>=TDT&&n<4){G.acc-=TDT;n++;KS.step(G.S,[inputNow()]);after();if(G.ended||P.co)break}if(n>=4)G.acc=0}
@@ -3715,7 +3775,13 @@ const ICONS={vigor:'<path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.3 5.3 5.3 0 
  hammer:'<path d="M12 9v13" stroke="#a87" stroke-width="2.5"/><rect x="5" y="3" width="14" height="7" rx="1" fill="#999"/>',bow:'<path d="M6 3q12 9 0 18" stroke="#c96" stroke-width="2.4" fill="none"/><path d="M6 3v18M3 12h17" stroke="#ddd" stroke-width="1.4"/>',
  banner:'<path d="M6 2v20" stroke="#a87" stroke-width="2.5"/><path d="M7 3h12l-3 4 3 4H7z" fill="#e33"/>',lance:'<path d="M3 21L21 3" stroke="#e8a" stroke-width="3"/><path d="M5 15l4 4" stroke="#ddd" stroke-width="3"/>',
  torch:'<path d="M12 10v12" stroke="#a87" stroke-width="3"/><path d="M12 2q5 4 0 9-5-5 0-9z" fill="#fa4"/>',javelin:'<path d="M3 21L19 5" stroke="#a87" stroke-width="2"/><path d="M17 3l4 0 0 4-3 0z" fill="#ddd"/>',
- scythe:'<path d="M14 22V4" stroke="#a87" stroke-width="2.5"/><path d="M14 4Q4 3 2 11q6-6 12-4z" fill="#ccd"/>'};
+ scythe:'<path d="M14 22V4" stroke="#a87" stroke-width="2.5"/><path d="M14 4Q4 3 2 11q6-6 12-4z" fill="#ccd"/>',
+ book:'<path d="M4 4h7v16H4zM13 4h7v16h-7z" fill="#7a1d22"/><path d="M11 5h2v14h-2z" fill="#eee"/><circle cx="16.5" cy="6" r="3" fill="#ff9a3a"/>',
+ twin:'<path d="M4 20L16 8M8 20L20 8" stroke="#e8e8f0" stroke-width="2.4"/><path d="M14 4l6 6M18 4l2 2" stroke="#ffd36b" stroke-width="2"/>',
+ volley:'<path d="M3 12h14M3 6l12 3M3 18l12-3" stroke="#ddd" stroke-width="2"/><path d="M17 9l4 3-4 3z" fill="#ddd"/>',
+ pierce:'<circle cx="12" cy="12" r="5" fill="none" stroke="#c66" stroke-width="2"/><path d="M2 12h20M18 8l4 4-4 4" stroke="#eee" stroke-width="2" fill="none"/>',
+ ricochet:'<path d="M3 20L11 6l10 12" stroke="#9cf" stroke-width="2.2" fill="none"/><path d="M17 18h4v-4" stroke="#9cf" stroke-width="2.2" fill="none"/>',
+ chain:'<path d="M13 2L5 13h6l-2 9 9-12h-6z" fill="#8fd0ff"/>'};
 let chestT=0;
 function cards(){const P=myP(),co=P.co,kind=P.ck;cardE._co=co;
  const small=G.mp,cols=kind==='wp'?KV.portraits(co.map(c=>c.k),P.c):{};
@@ -3734,18 +3800,18 @@ function cards(){const P=myP(),co=P.co,kind=P.ck;cardE._co=co;
 function cardsHide(){cardE.hidden=true;cardE._co=null;cardE.classList.remove('kngone')}
 // ---- the heads-up display
 let hudR={};
-function hudBuild(){hudR={hearts:h('div',{class:'knhearts'}),time:h('div',{class:'kntime'}),lv:h('b',{}),xp:h('i',{}),kills:h('span',{}),gold:h('span',{}),rr:h('span',{}),wp:h('div',{class:'knwps'}),boss:h('div',{class:'knboss',hidden:true},h('small',{},'THE GRAVELORD'),h('div',{},h('i',{})))};
+function hudBuild(){hudR={hearts:h('div',{class:'knhearts'}),time:h('div',{class:'kntime'}),lv:h('b',{}),xp:h('i',{}),kills:h('span',{}),gold:h('span',{}),rr:h('span',{}),dash:h('span',{class:'kndash'}),wp:h('div',{class:'knwps'}),boss:h('div',{class:'knboss',hidden:true},h('small',{},'THE GRAVELORD'),h('div',{},h('i',{})))};
  hudE.replaceChildren(h('div',{class:'kntop'},hudR.hearts,hudR.time,h('button',{class:'knpause',type:'button','aria-label':'Pause',onclick:pause},'❚❚')),
-  h('div',{class:'knxp'},hudR.xp,hudR.lv),h('div',{class:'knstat'},hudR.kills,hudR.gold,hudR.rr),hudR.wp,hudR.boss)}
+  h('div',{class:'knxp'},hudR.xp,hudR.lv),h('div',{class:'knstat'},hudR.kills,hudR.gold,hudR.rr,hudR.dash),hudR.wp,hudR.boss)}
 let hudK='';
 function hud(){const S=G.S,P=myP();if(!P)return;
- const k=[P.hp,P.hm,P.lv,Math.floor(S.tick/TK),P.kills,P.gold,P.rr,P.W.map(w=>w.k+w.lv).join(),Object.keys(P.I).join(),P.dead].join('|');
+ const k=[P.hp,P.hm,P.lv,Math.floor(S.tick/TK),P.kills,P.gold,P.rr,P.W.map(w=>w.k+w.lv).join(),Object.keys(P.I).join(),P.dead,Math.ceil((P.dc|0)/TK)].join('|');
  hudR.xp.style.width=(P.xp/KS.need(P.lv)*100).toFixed(1)+'%';
  const bo=S.boss&&S.en.find(e=>e.i===S.boss);hudR.boss.hidden=!bo;if(bo)hudR.boss.querySelector('i').style.width=(bo.hp/bo.hm*100).toFixed(1)+'%';
  tags();if(k===hudK)return;hudK=k;
  const hs=[];for(let i=0;i<P.hm;i+=2){const v=Math.min(2,Math.max(0,P.hp-i));hs.push(h('i',{class:'knh h'+v}))}hudR.hearts.replaceChildren(...hs);
  const t=Math.floor(S.tick/TK);hudR.time.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');hudR.lv.textContent='Lv '+P.lv;
- hudR.kills.textContent='☠ '+P.kills;hudR.gold.textContent='⛀ '+P.gold;hudR.rr.textContent=P.rr?'⟳ '+P.rr:'';
+ hudR.kills.textContent='☠ '+P.kills;hudR.gold.textContent='⛀ '+P.gold;hudR.rr.textContent=P.rr?'⟳ '+P.rr:'';const dc=Math.ceil((P.dc|0)/TK);hudR.dash.textContent=dc?'Dash '+dc+'s':'Dash ready';hudR.dash.classList.toggle('on',!dc);
  hudR.wp.replaceChildren(...P.W.map(w=>{const d=h('span',{class:'knwi'});d.innerHTML=icon(w.k)+'<b>'+w.lv+'</b>';return d}),...Object.keys(P.I).map(k=>{const d=h('span',{class:'knwi kni'});d.innerHTML=icon(k)+'<b>'+P.I[k]+'</b>';return d}))}
 // names over your friends, arrows toward weapons waiting for you
 function tags(){const S=G.S,out=[];const W=cv.clientWidth,Hh=cv.clientHeight;
@@ -3934,7 +4000,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.2.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.3.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}

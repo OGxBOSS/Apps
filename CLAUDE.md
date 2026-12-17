@@ -111,6 +111,15 @@ A survivors-style game for phones, dark fantasy, full 3D on the GPU (WebGL2). Re
 - Full gore with a Full/Reduced/Off setting, plus screen shake and sound switches. Sound is synthesized (WebAudio).
 - No "what's new" list in this game.
 
+### Added in v0.3.0 (fast pass; a polish pass is planned)
+- Double tap on your knight pauses. Double tap anywhere else: the whole company dashes that way, untouchable, 12s wait (6s if you started as the Pole Arm). Sent as input action 10 with the direction. HUD shows "Dash ready" / "Dash Ns".
+- Companions ride close (`slots` in KD), as an extension of you, not a shield. Any hit on any of them costs your half heart.
+- Crossbow does less damage than the others (ranged advantage). Flail gets 1 ball, plus 1 at level 2 and level 4.
+- Hazards: cultists leave a bomb that flashes faster and bursts after 1.6s (half a heart). Burning pits on the map (their own random stream from the seed, so trees didn't move) cost half a heart.
+- New weapon: Spell Book, a mage in a pointed hat who calls fireballs down onto marked spots.
+- New items: Twin Strike (melee double hit), Volley (+shots), Piercing, Ricochet, Chain Lightning. Mending now heals half a heart on a kill (1% per level). Up to 8 items.
+- Later (owner's list): many more enemies, more items and weapons, and no level cap, so builds can get absurdly strong.
+
 ### Main menu (v0.2.0)
 - Your knight sits at the top: a 3D picture (drawn once on a throwaway drawing surface, a few kept) with ‹ › arrows through the knights you have met. A locked one shows dimmed with an "Unlock" button. A colour swatch beside the picture opens a dropdown of the 12 colours.
 - Below: Continue / Rejoin when there is something to go back to, Ride out alone, then "Battles waiting": open lobbies kept live (a stream on `/kn/ix` that runs only while the title shows and the screen is on), tap one to join. Your own saved battles show there too with Resume and ✕. Then Host a battle, Settings, Back to Lovecraft.
