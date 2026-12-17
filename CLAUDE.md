@@ -99,7 +99,7 @@ A survivors-style game for phones, dark fantasy, full 3D on the GPU (WebGL2). Re
 - The renderer releases its GPU context when a run ends, so every run gets a fresh canvas.
 
 ### Design decisions (v0.1.0)
-- One-thumb joystick that appears where you touch (WASD/arrows too). Weapons attack on their own. Portrait and landscape both play; the camera slowly zooms out over the run.
+- One-thumb joystick that appears where you touch (WASD/arrows too). Weapons attack on their own. Portrait and landscape both play. The camera slowly zooms out over the run, and further each time a knight joins your company (v0.1.1), so the company keeps about the same share of the screen.
 - 4 starting knights on horses with capes (Pole Arm, Greatsword, Flail, Crossbow); 12 player colors. Other weapons become starters once found in a run and bought with Knights gold (its own currency; Lovecraft coins are not used).
 - Each extra weapon is a companion knight riding in your color, no cape, its own helmet. Max 6 weapons with the starter. Level-up cards only upgrade weapons you own, never offer new ones.
 - New weapons come from bosses and roaming mini-bosses: each player gets a private pickup that stays until taken, which shows 3 knight cards (model, name, one sentence).

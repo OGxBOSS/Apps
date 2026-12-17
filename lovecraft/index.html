@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.35.0">
+<meta name="lcver" content="0.35.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1459,11 +1459,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.35.0</div>
+<div id="ver">v0.35.1</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.35.0";
+const LCVER="0.35.1";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -3333,8 +3333,8 @@ const WDUR={pole:9,sword:12,crossbow:8,axe:10,hammer:16,bow:8,javelin:10,scythe:
 // ---- the frame. a: how far between the last two ticks (0..1); dt: real seconds since the last frame
 function frame(dt,a){if(!on||!S||!KG.ok)return;vt+=dt;pi_=0;adapt(dt);
  const P0=S.pl[me],F=P0&&!P0.dead?P0:S.pl.find(p=>!p.dead)||P0,L=F.K[0],lx=L.px+(L.x-L.px)*a,ly=L.py+(L.y-L.py)*a;
- // camera: follows your leader, slowly pulls back as the run goes on
- const W=KG.W,Hh=KG.H,prog=mn(1,S.tick/TK/D.runEnd*.65+(F.lv-1)/40*.35),A=170000*(1+.9*prog),s=sq(W*Hh/(A*KG.CA));
+ // camera: follows your leader, slowly pulls back as the run goes on, and further for each knight in your company
+ const W=KG.W,Hh=KG.H,prog=mn(1,S.tick/TK/D.runEnd*.65+(F.lv-1)/40*.35),A=170000*(1+.7*prog)*(1+.1*(F.K.length-1)),s=sq(W*Hh/(A*KG.CA));
  camS.s+=(s-camS.s)*mn(1,dt*1.5);const lead=.35;camS.x+=(lx+(L.x-L.px)*TK*lead-camS.x)*mn(1,dt*5);camS.y+=(ly+(L.y-L.py)*TK*lead-camS.y)*mn(1,dt*5);
  shake*=Math.exp(-dt*9);const sh=set.shake?shake:0;cam.s=camS.s;cam.x=camS.x+(R()-.5)*sh*2;cam.y=camS.y+(R()-.5)*sh*2;
  const vw=W/cam.s/2+90,vh=Hh/(cam.s*KG.CA)/2+120,inV=(x,y)=>ab(x-cam.x)<vw&&ab(y-cam.y)<vh+(y<cam.y?60:0);
@@ -3907,7 +3907,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.1.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.1.1'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
