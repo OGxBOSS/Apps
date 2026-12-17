@@ -128,7 +128,7 @@ A survivors-style game for phones, dark fantasy, full 3D on the GPU (WebGL2). Re
 - New mob: Skeleton (`skel`), comes in packs of 5 from 2:30, fast and fragile.
 - New boss design: The Bone King (`king`), a crowned skeleton with a dark rune blade. Fires rings of bone shards with gaps every 6s when you're within 450, and summons skeletons. Boss order: Gravelord at 5:00, Bone King at 10:00, both together at 15:00 (beat both to win). Boss code checks `boss:1` in `KD.enemies`, not names.
 - Enemy models can set `hand` for where their weapon sits.
-- Pole Arm lunge (v0.4.2): every third thrust gets a lunge ready, but it only fires toward a target within 60° of where you're riding (`lungeCos`). Before, most lunges pulled you sideways or back into enemies.
+- Pole Arm lunge (v0.4.2, stacking from v0.4.3, the owner's design): every third thrust stores a lunge (`w.lg`, no cap). Stored lunges fire one per thrust, only toward a target within 60° of where you're riding (`lungeCos`). Before, most lunges pulled you sideways or back into enemies. They show as gold dots in rings under the knight, 16 to a ring (up to 80 dots drawn).
 
 ### Main menu (v0.2.0)
 - Your knight sits at the top: a 3D picture (drawn once on a throwaway drawing surface, a few kept) with ‹ › arrows through the knights you have met. A locked one shows dimmed with an "Unlock" button. A colour swatch beside the picture opens a dropdown of the 12 colours.

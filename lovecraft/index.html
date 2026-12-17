@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.38.2">
+<meta name="lcver" content="0.38.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1471,11 +1471,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.38.2</div>
+<div id="ver">v0.38.3</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.38.2";
+const LCVER="0.38.3";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -2579,8 +2579,8 @@ function weapons(S,P,pi){const hs=haste(P),rc=reach(P),vol=fl((il(P,'volley')+1)
   switch(w.k){
   case'pole':{if(--w.cd>0)break;const L=lv(Wd.len,l)*rc,e=aim(L+30);if(!e){w.cd=4;break}w.cd=cdT;did();
    near(K.x+w.ax*L/2,K.y+w.ay*L/2,L/2+30,q=>{const rx=q.x-K.x,ry=q.y-K.y,t=rx*w.ax+ry*w.ay;if(t<-q.r||t>L+q.r)return;const px=rx-t*w.ax,py=ry-t*w.ay;if(px*px+py*py<(14+q.r)*(14+q.r))hitE(S,q,lv(Wd.dmg,l),pi,wi,w.ax,w.ay,Wd.kb)});
-   // every third thrust readies a lunge; it only fires toward where you're riding, never sideways or back
-   if(w.c%3===0)w.lg=1;if(w.lg&&w.ax*K.fx+w.ay*K.fy>Wd.lungeCos){w.lg=0;const n=fl(Wd.lungeT*TK);K.dh=n;K.dx=w.ax*Wd.lunge/n;K.dy=w.ay*Wd.lunge/n;if(wi===0)P.inv=Math.max(P.inv,n+12);ev('lunge',{p:pi,w:wi})}break}
+   // every third thrust stores a lunge; stored lunges fire one per thrust, only toward where you're riding, never sideways or back
+   if(w.c%3===0)w.lg=(w.lg|0)+1;if(w.lg>0&&w.ax*K.fx+w.ay*K.fy>Wd.lungeCos){w.lg--;const n=fl(Wd.lungeT*TK);K.dh=n;K.dx=w.ax*Wd.lunge/n;K.dy=w.ay*Wd.lunge/n;if(wi===0)P.inv=Math.max(P.inv,n+12);ev('lunge',{p:pi,w:wi})}break}
   case'sword':{if(--w.cd>0)break;const r=lv(Wd.r,l)*rc,e=aim(r+20);if(!e){w.cd=4;break}w.cd=cdT;did();const ca=cs(Wd.arc);
    near(K.x,K.y,r+30,q=>{const dx=q.x-K.x,dy=q.y-K.y,d=sq(dx*dx+dy*dy)||1;if(d>r+q.r)return;if((dx*w.ax+dy*w.ay)/d<ca&&d>q.r+8)return;hitE(S,q,lv(Wd.dmg,l),pi,wi,dx,dy,Wd.kb)});break}
   case'flail':{const r=lv(Wd.r,l)*rc,om=lv(Wd.spin,l)*dt;w.s=(w.s+om)%TAU;const br=lv(Wd.ball,l)*rc,ev_=fl(Wd.every*TK),key=pi*16+wi;
@@ -3492,6 +3492,8 @@ function drawKnight(P,pi,K,ki,a,dt){const key=pi+':'+ki,A=anim[key]||(anim[key]=
  if(w.k==='flail'){const nb=1+Math.floor(w.lv/2),r=wl(D.weapons.flail.r,w.lv)*reachOf(P),M=scratch.fb||(scratch.fb=[KB.M0()]);KB.rot(M[0],vt*9,vt*5,0);
   for(let j=1;j<nb;j++){const an=w.s+j*2*PI/nb,bx=x+Math.cos(an)*r,by=y+Math.sin(an)*r,bp=pmA();KG.figure(M,bx,by,13,0,1,bp);const[f,ps]=lod(H.proj,1);KG.model(MD['j:ball'],bp,{cnt:f,ps,np:1});
    for(let c=1;c<6;c++){const u=c/6;KG.E.dot(x+(bx-x)*u,y+(by-y)*u,19-6*u,1.3,.35,.35,.38,1)}}}
+ // stored Pole Arm lunges: dots in rings under the knight, 16 to a ring, the next ring a little wider
+ if(w.lg>0)for(let j=0,n=Math.min(w.lg,80);j<n;j++){const an=A.yaw+(j%16)*PI/8,r=24+7*(j>>4);KG.E.dot(x+Math.cos(an)*r,y+Math.sin(an)*r,2,2.2,1,.85,.45,.9,1)}
  // a dash leaves a streak behind each knight
  if(K.dh>0)KG.E.streak(x-K.dx*3,y-K.dy*3,14,46,7,at2(-K.dy*KG.CA,K.dx),1,.95,.85,.35);
  if(w.k==='banner'){const r=wl(D.weapons.banner.r,w.lv)*reachOf(P);KG.E.ring(x,y,r-3,r,0,7,1,.85,.4,.22+.1*Math.sin(vt*3));KG.E.disc(x,y,r,.6,1,.8,.3,.06)}
@@ -4047,7 +4049,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.4.2'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.4.3'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
