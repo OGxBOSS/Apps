@@ -118,7 +118,15 @@ A survivors-style game for phones, dark fantasy, full 3D on the GPU (WebGL2). Re
 - Hazards: cultists leave a bomb that flashes faster and bursts after 1.6s (half a heart). Burning pits on the map (their own random stream from the seed, so trees didn't move) cost half a heart.
 - New weapon: Spell Book, a mage in a pointed hat who calls fireballs down onto marked spots.
 - New items: Twin Strike (melee double hit), Volley (+shots), Piercing, Ricochet, Chain Lightning. Mending now heals half a heart on a kill (1% per level). Up to 8 items.
-- Later (owner's list): many more enemies, more items and weapons, and no level cap, so builds can get absurdly strong.
+- Later (owner's list): many more enemies, more items and weapons, and no level cap, so builds can get absurdly strong. The owner wants these added slowly, a few at a time.
+
+### Added in v0.4.0 (polish pass)
+- Auto-run: a toggle at the top of the run screen, on by default (`pro.set.run`, saved in the profile). When the thumb lifts, the company keeps riding in the last direction; steering still works.
+- Double tap now needs two quick taps (each under 220 ms and under 20 px of movement), so normal steering never triggers a dash or pause.
+- Spell Book fireball marks are very faint on purpose (the owner asked, so the screen doesn't crowd). Spell Book damage was cut hard; it was far above every other weapon.
+- New mob: Skeleton (`skel`), comes in packs of 5 from 2:30, fast and fragile.
+- New boss design: The Bone King (`king`), a crowned skeleton with a dark rune blade. Fires rings of bone shards with gaps every 6s when you're within 450, and summons skeletons. Boss order: Gravelord at 5:00, Bone King at 10:00, both together at 15:00 (beat both to win). Boss code checks `boss:1` in `KD.enemies`, not names.
+- Enemy models can set `hand` for where their weapon sits.
 
 ### Main menu (v0.2.0)
 - Your knight sits at the top: a 3D picture (drawn once on a throwaway drawing surface, a few kept) with ‹ › arrows through the knights you have met. A locked one shows dimmed with an "Unlock" button. A colour swatch beside the picture opens a dropdown of the 12 colours.

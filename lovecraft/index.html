@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.37.0">
+<meta name="lcver" content="0.38.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1276,6 +1276,7 @@ body.ifon{overflow:hidden}
 .knsw{width:36px;height:36px;border-radius:50%;border:2px solid #fffa;background:var(--c);box-shadow:0 0 12px var(--c),0 2px 6px #000a}
 .kndd{position:absolute;top:44px;right:0;z-index:5;display:grid;grid-template-columns:repeat(4,32px);gap:8px;padding:10px;background:#120b08f4;border:1px solid #3a2a20;border-radius:12px;box-shadow:0 8px 24px #000c}
 .kndd[hidden]{display:none}
+.knrun{pointer-events:auto;height:42px;padding:0 10px;border-radius:12px;border:1px solid #ffffff30;background:#0008;color:#b9a892;font:700 12px system-ui,sans-serif;flex:none}.knrun.on{color:#9fe6ff;border-color:#9fe6ff80}
 .kndash{opacity:.55}.kndash.on{opacity:1;color:#9fe6ff}
 .knpinfo{grid-column:1/-1;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
 .knpinfo b{font:700 22px 'Cinzel',Georgia,serif;color:#f0dcb4}.knpinfo small{color:#b3a390;font-size:13px;max-width:34ch}.knpinfo .knb{margin-top:6px}
@@ -1470,11 +1471,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.37.0</div>
+<div id="ver">v0.38.0</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.37.0";
+const LCVER="0.38.0";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -2396,10 +2397,14 @@ const KD={
   wolf:{n:'Wolf',hp:16,spd:84,r:13,reach:140,wind:.6,rec:.9,xp:2,kb:1,sc:1.7,lunge:330,lungeT:.42},
   brute:{n:'Brute',hp:60,spd:52,r:19,reach:30,wind:.8,rec:.7,xp:4,kb:.35,sc:1.7},
   cultist:{n:'Cultist',hp:22,spd:56,r:12,reach:260,wind:.9,rec:1.6,xp:3,kb:.9,sc:1.7,keep:170,bolt:170,bomb:1},
-  lord:{n:'Gravelord',hp:2600,spd:50,r:46,reach:105,wind:1.1,rec:.8,xp:200,kb:0,sc:2.7}},
+  skel:{n:'Skeleton',hp:8,spd:112,r:11,reach:18,wind:.45,rec:.5,xp:1,kb:1.1,sc:1.75,pack:5},
+  // bosses. summon: what they call in; ring: how many bone shards the Bone King looses at once
+  lord:{n:'The Gravelord',hp:2600,spd:50,r:46,reach:105,wind:1.1,rec:.8,xp:200,kb:0,sc:2.7,boss:1,summon:'ghoul'},
+  king:{n:'The Bone King',hp:2300,spd:56,r:40,reach:95,wind:1,rec:.8,xp:200,kb:0,sc:3.6,boss:1,summon:'skel',ring:18}},
  elite:{hp:6,sc:1.45,every:40,xp:15},
  mini:{hp:70,sc:2.6,every:100,first:100,xp:60,kb:.1},
- boss:{at:[300,600,900],hpGrow:[1,2.2,4],summonEvery:12,summonN:8,slamEvery:3,slamR:150,slamWind:1.4},
+ // who comes at each boss time (the last time both come together; beat them all to win)
+ boss:{at:[300,600,900],kinds:[['lord'],['king'],['lord','king']],hpGrow:[1,2.2,3],summonEvery:12,summonN:8,slamEvery:3,slamR:150,slamWind:1.4,ringEvery:6,ringR:450,ringSpd:190},
  // a bomb left by a dead cultist: flashes, then bursts (half a heart)
  bomb:{fuse:1.6,r:62},
  // burning pits on the map (half a heart to ride through)
@@ -2407,12 +2412,12 @@ const KD={
  hpGrow:200,// enemy health doubles every this many seconds
  coop:{hp:.6,spawn:.55},// per extra player
  spawn:{dist:560,base:.6,perMin:.5,bossSlow:.5,ring:[150,450,750],ringN:34,ringR:340,
-  mix:[[0,{ghoul:1}],[90,{ghoul:3,wolf:1}],[180,{ghoul:3,wolf:1,brute:1}],[240,{ghoul:3,wolf:1.2,brute:1,cultist:.8}],[480,{ghoul:2.5,wolf:1.5,brute:1.5,cultist:1.2}]]},
+  mix:[[0,{ghoul:1}],[90,{ghoul:3,wolf:1}],[150,{ghoul:3,wolf:1,skel:.4}],[180,{ghoul:3,wolf:1,brute:1,skel:.4}],[240,{ghoul:3,wolf:1.2,brute:1,cultist:.8,skel:.5}],[480,{ghoul:2.5,wolf:1.5,brute:1.5,cultist:1.2,skel:.6}]]},
  // weapons: dmg = a + b*level, cd = a + b*level (seconds)
  weapons:{
   pole:{n:'Pole Arm',d:'Thrusts through a line of foes, and every third thrust lunges you forward untouchable.',dmg:[14,6],cd:[1.15,-.05],len:[72,8],lunge:58,lungeT:.27,kb:70},
   sword:{n:'Greatsword',d:'Sweeps a wide arc in front and hurls foes back.',dmg:[22,8],cd:[1.5,-.07],r:[62,6],arc:1.3,kb:150},
-  flail:{n:'Flail',d:'Spiked balls whirl around its rider, smashing all they touch. More balls as it grows.',dmg:[9,4],r:[44,4],spin:[4.2,.3],ball:[11,1],every:.45,kb:70},
+  flail:{n:'Flail',d:'Spiked balls whirl around its rider, smashing all they touch. More balls as it grows.',dmg:[7,2.4],r:[44,4],spin:[4.2,.3],ball:[11,1],every:.45,kb:70},
   crossbow:{n:'Crossbow',d:'Fires bolts at the nearest foe that punch through several.',dmg:[13,5],cd:[.95,-.06],range:330,spd:520,kb:40},
   axe:{n:'Axe',d:'Hurls axes that fly out and spin back to the rider.',dmg:[14,5],cd:[2,-.05],out:150,spd:330,kb:60},
   hammer:{n:'War Hammer',d:'Slams the ground, a shockwave that stuns everything near.',dmg:[18,7],cd:[2.8,-.1],r:[76,8],stun:.7,kb:110},
@@ -2422,7 +2427,7 @@ const KD={
   torch:{n:'Torch',d:'Leaves a trail of fire that burns whatever crosses it.',dmg:[5,2],every:.35,r:[18,2],life:[2,.3],tick:.5,kb:0},
   javelin:{n:'Javelin',d:'Throws spears the way you ride, through everything.',dmg:[20,7],cd:[1.3,-.05],range:420,spd:600,kb:50},
   scythe:{n:'Scythe',d:'Reaps all around, and every 30 souls it takes heals you.',dmg:[16,6],cd:[2.2,-.08],r:[70,7],heal:30,kb:80},
-  book:{n:'Spell Book',d:'A mage calls fireballs down from the sky onto the horde.',dmg:[24,9],cd:[2.4,-.12],range:320,r:[46,5],fall:.6,kb:90}},
+  book:{n:'Spell Book',d:'A mage calls fireballs down from the sky onto the horde.',dmg:[15,5],cd:[2.6,-.1],range:320,r:[40,4],fall:.6,kb:90}},
  starters:['pole','sword','flail','crossbow'],
  items:{
   vigor:{n:'Vigor',d:'+1 heart'},plate:{n:'Plate',d:'6% chance to block a hit'},mending:{n:'Mending',d:'1% chance per level to heal half a heart on a kill'},
@@ -2493,7 +2498,7 @@ function kill(S,e,p,wi,dx,dy,over){const P=S.pl[p],ER=D.enemies[e.k];P.kills++;
  if(e.el>=2){// a weapon (or a chest when full) for every player, waiting at this spot only for them
   S.pl.forEach((q,i)=>{if(!q.dead)S.pk.push({k:'wp',x:e.x+(i-(S.pl.length-1)/2)*26,y:e.y,o:i,m:-1})});
   S.pk.push({k:'gold',x:e.x,y:e.y+20,v:e.el===3?D.gold.boss:D.gold.mini,o:-1,m:-1});
-  if(e.el===3){S.boss=0;if(S.nb>=D.boss.at.length){S.over=1;S.win=1;ev('win',{})}}}
+  if(e.el===3){const o=S.en.find(q=>q.el===3&&q.hp>0&&q!==e);S.boss=o?o.i:0;if(!o&&S.nb>=D.boss.at.length){S.over=1;S.win=1;ev('win',{})}}}
  else if(e.el===1){S.pk.push({k:'ch',x:e.x,y:e.y,o:-1,m:-1},{k:'rr',x:e.x+16,y:e.y+8,o:-1,m:-1},{k:'gold',x:e.x-16,y:e.y+8,v:D.gold.elite,o:-1,m:-1})}
  else{const dr=D.drops;let a=dr.heal;if(r<a)S.pk.push({k:'heal',x:e.x,y:e.y,o:-1,m:-1});else if(r<(a+=dr.magnet))S.pk.push({k:'mag',x:e.x,y:e.y,o:-1,m:-1});
   else if(r<(a+=dr.reroll*(1+L)))S.pk.push({k:'rr',x:e.x,y:e.y,o:-1,m:-1});else if(r<(a+=dr.gold*(1+L)))S.pk.push({k:'gold',x:e.x,y:e.y,v:D.gold.coin,o:-1,m:-1})}
@@ -2534,11 +2539,11 @@ function pickKind(S,m){let tot=0;for(const k in m)tot+=m[k];let q=rnd(S)*tot;for
 function spawner(S){const t=S.tick/TK,n=S.pl.filter(p=>!p.dead).length;if(!n)return;const SP=D.spawn;
  let rate=(SP.base+SP.perMin*t/60)*(1+D.coop.spawn*(n-1));if(S.boss)rate*=SP.bossSlow;
  S.sb+=rate*dt;const m=mixAt(t);
- while(S.sb>=1){S.sb--;if(S.en.length>=D.maxEnemies)break;const[x,y]=edge(S);spawn(S,pickKind(S,m),x,y,0)}
+ while(S.sb>=1){S.sb--;if(S.en.length>=D.maxEnemies)break;const[x,y]=edge(S),k=pickKind(S,m),n=D.enemies[k].pack||1;for(let i=0;i<n;i++)spawn(S,k,x+(i%3)*24-24,y+fl(i/3)*24,0)}
  if(--S.elT<=0){S.elT=D.elite.every*TK;const[x,y]=edge(S);spawn(S,pickKind(S,m),x,y,1);ev('elite',{})}
  const nextBoss=D.boss.at[S.nb];
  if(--S.miT<=0){S.miT=D.mini.every*TK;if(!(nextBoss&&nextBoss-t<30)&&!S.boss){const[x,y]=edge(S);spawn(S,pickKind(S,m),x,y,2);ev('mini',{})}}
- if(nextBoss&&t>=nextBoss){S.nb++;const[x,y]=edge(S);S.boss=spawn(S,'lord',x,y,3).i;ev('boss',{n:S.nb})}
+ if(nextBoss&&t>=nextBoss){const ks=D.boss.kinds[S.nb];S.nb++;let id=0;ks.forEach((k,i)=>{const[x,y]=edge(S),e=spawn(S,k,x,y,3);if(!i)id=e.i});S.boss=id;ev('boss',{n:S.nb})}
  if(S.ring<SP.ring.length&&t>=SP.ring[S.ring]){S.ring++;for(const P of S.pl){if(P.dead)continue;const L=P.K[0];for(let i=0;i<SP.ringN;i++){const a=i*TAU/SP.ringN;spawn(S,'ghoul',L.x+cs(a)*SP.ringR,L.y+sn(a)*SP.ringR,0)}}ev('ring',{})}}
 // ---- the knights
 function moveGroup(S,P,pi,inp){const L=P.K[0],sp=D.player.speed*(1+D.item.spurs*il(P,'spurs'));
@@ -2599,7 +2604,7 @@ function weapons(S,P,pi){const hs=haste(P),rc=reach(P),vol=fl((il(P,'volley')+1)
   case'scythe':{if(--w.cd>0)break;const r=lv(Wd.r,l)*rc;if(!aim(r)){w.cd=4;break}w.cd=cdT;did();
    near(K.x,K.y,r+30,q=>{const dx=q.x-K.x,dy=q.y-K.y;if(dx*dx+dy*dy>(r+q.r)*(r+q.r))return;hitE(S,q,lv(Wd.dmg,l),pi,wi,dx,dy,Wd.kb)});ev('reap',{x:K.x,y:K.y,r});break}
   case'book':{if(--w.cd>0)break;const T=[];near(K.x,K.y,Wd.range,q=>{const dx=q.x-K.x,dy=q.y-K.y;if(dx*dx+dy*dy<Wd.range*Wd.range)T.push(q)});if(!T.length){w.cd=4;break}
-   T.sort((a,b)=>a.i-b.i);const n=1+fl(l/2)+vol,f=fl(Wd.fall*TK);w.cd=cdT;const t0=T[ri(S,T.length)];w.ax=t0.x-K.x;w.ay=t0.y-K.y;const m=sq(w.ax*w.ax+w.ay*w.ay)||1;w.ax/=m;w.ay/=m;did();
+   T.sort((a,b)=>a.i-b.i);const n=1+fl(l/3)+vol,f=fl(Wd.fall*TK);w.cd=cdT;const t0=T[ri(S,T.length)];w.ax=t0.x-K.x;w.ay=t0.y-K.y;const m=sq(w.ax*w.ax+w.ay*w.ay)||1;w.ax/=m;w.ay/=m;did();
    for(let i=0;i<n;i++){const t=i?T[ri(S,T.length)]:t0;S.mt.push({x:t.x,y:t.y,t:f+i*4,f,r:lv(Wd.r,l)*rc,d:lv(Wd.dmg,l),p:pi,w:wi})}break}}})}
 // ---- the horde
 function enemies(S){const al=[];S.pl.forEach((P,pi)=>{if(!P.dead)P.K.forEach((K,ki)=>al.push([K,pi,ki]))});
@@ -2617,18 +2622,21 @@ function enemies(S){const al=[];S.pl.forEach((P,pi)=>{if(!P.dead)P.K.forEach((K,
    if(e.k==='cultist'&&e.el<3){if(d<ER.keep){mx=-ux;my=-uy}else if(d<ER.keep+50){mx=-uy*.6;my=ux*.6}}
    e.n++;const wob=sn(e.n*.07+e.sd)*.25;e.x+=(mx-my*wob)*spd*dt;e.y+=(my+mx*wob)*spd*dt;face(ux,uy);
    if(e.t<=0){
-    if(e.k==='lord'){if(gap<reach){e.s=1;e.t=fl(ER.wind*TK);e.cd++;e.atk=e.cd%D.boss.slamEvery===0?2:1;if(e.atk===2)e.t=fl(D.boss.slamWind*TK);ev('wind',{i:e.i,k:e.k,a:e.atk})}
-     else if(S.tick%(D.boss.summonEvery*TK)===0){for(let i=0;i<D.boss.summonN;i++){const a=i*TAU/D.boss.summonN;spawn(S,'ghoul',e.x+cs(a)*70,e.y+sn(a)*70,0)}ev('summon',{x:e.x,y:e.y})}}
+    if(ER.boss){const rg=ER.ring&&(e.rc=(e.rc|0)-1)<=0&&d<D.boss.ringR;
+     if(rg||gap<reach){e.s=1;e.t=fl(ER.wind*TK);e.cd++;e.atk=rg?2:!ER.ring&&e.cd%D.boss.slamEvery===0?2:1;if(rg)e.rc=D.boss.ringEvery*TK;if(e.atk===2)e.t=fl(D.boss.slamWind*TK);ev('wind',{i:e.i,k:e.k,a:e.atk})}
+     else if(S.tick%(D.boss.summonEvery*TK)===0){for(let i=0;i<D.boss.summonN;i++){const a=i*TAU/D.boss.summonN;spawn(S,ER.summon,e.x+cs(a)*70,e.y+sn(a)*70,0)}ev('summon',{x:e.x,y:e.y})}}
     else if(e.k==='cultist'){if(d<reach&&--e.cd<=0){e.s=1;e.t=fl(ER.wind*TK);ev('wind',{i:e.i,k:e.k})}}
     else if(gap<reach){e.s=1;e.t=fl(ER.wind*TK*(e.el>=2?1.3:1));e.dx=ux;e.dy=uy;ev('wind',{i:e.i,k:e.k})}}}
   else if(e.s===1){face(ux,uy);if(e.k==='wolf'){e.dx=ux;e.dy=uy}
    if(e.t<=0){const half=e.el>=2?2:1;
     if(e.k==='wolf'){e.s=2;e.t=fl(ER.lungeT*TK);e.dx=ux;e.dy=uy}
+    else if(ER.ring&&e.atk===2){// the Bone King looses a ring of shards, with gaps to slip through
+     e.s=3;e.t=fl(ER.rec*TK);const n=ER.ring,o=e.cd*.37;for(let i=0;i<n;i++){if(i%6===5)continue;const a=o+i*TAU/n;S.ep.push({x:e.x,y:e.y,px:e.x,py:e.y,vx:cs(a)*D.boss.ringSpd,vy:sn(a)*D.boss.ringSpd,l:TK*4,h:2,k:'bone'})}ev('shards',{x:e.x,y:e.y})}
     else if(e.k==='cultist'){e.s=3;e.t=fl(ER.rec*TK);e.cd=TK+ri(S,TK);const n=e.el>=2?5:1;for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.3,c=cs(o),s=sn(o);S.ep.push({x:e.x,y:e.y,px:e.x,py:e.y,vx:(ux*c-uy*s)*ER.bolt,vy:(ux*s+uy*c)*ER.bolt,l:TK*4,h:half})}ev('cast',{i:e.i,x:e.x,y:e.y})}
     else{// strike: everyone in reach (the boss's slam hits all around)
-     const big=e.k==='lord'&&e.atk===2,R=big?D.boss.slamR:reach*1.25+e.r;ev('strike',{i:e.i,x:e.x,y:e.y,k:e.k,big:big?1:0,r:R,dx:e.fx,dy:e.fy});
+     const big=ER.boss&&e.atk===2,R=big?D.boss.slamR:reach*1.25+e.r;ev('strike',{i:e.i,x:e.x,y:e.y,k:e.k,big:big?1:0,r:R,dx:e.fx,dy:e.fy});
      for(const a of al){const q=a[0];if(q.ch>0||q.dh>0)continue;const qx=q.x-e.x,qy=q.y-e.y,qd=sq(qx*qx+qy*qy);if(qd>R+D.player.radius)continue;
-      if(!big&&e.k==='lord'&&(qx*e.fx+qy*e.fy)<-.2*qd)continue;hurtP(S,a[1],e.k==='lord'?2:half,e.x,e.y)}
+      if(!big&&ER.boss&&(qx*e.fx+qy*e.fy)<-.2*qd)continue;hurtP(S,a[1],ER.boss?2:half,e.x,e.y)}
      e.s=3;e.t=fl(ER.rec*TK)}}}
   else if(e.s===2){// wolf lunge
    e.x+=e.dx*ER.lunge*dt;e.y+=e.dy*ER.lunge*dt;
@@ -2935,8 +2943,25 @@ const WPOSE={
 // Part slots: 0 chest 1 hips 2 head 3 left arm 4 right arm 5 left leg 6 right leg 7 extra
 const FLESH=[.42,.44,.36],ROT=[.3,.27,.22],RUST=[.36,.22,.13],ROBE=[.16,.05,.06],FUR=[.17,.15,.14];
 const eyes=(x,y,z,ex,ey,ez,r,col)=>{if(sq((x-ex)**2+(ab(y)-ey)**2+(z-ez)**2)<r){paint(col[0],col[1],col[2],8);return true}return false};
+// skeletons: the plain one, and the Bone King (crowned, with a great jagged blade)
+const BN=[.74,.7,.58];
+const boneM=(x,y,z)=>{P(BN,6,.72+.35*vn(x*2,y*2,z*2));if(vn(x*3,y*3,z*3)>.74)P([.4,.36,.28],3,.8)};
+function skelParts(king){return[
+ {pi:0,sdf:{bb:[-4,4,-4.5,4.5,-4.5,6],d:(x,y,z)=>{const cage=mx(ab(ell(x-.2,y,z-.6,2.3,3,3.1))-.32,(ab(fr(z*1.25+.1)-.5)-.22)*.8);
+   return mn(cage,cap(x,y,z,-1.5,0,-3.8,-1.3,0,5.2,.55,.45),cap(x,ab(y),z,-.4,.3,4,0,3.2,3.6,.4,.35))},m:boneM}},
+ {pi:1,sdf:{bb:[-3,3,-4,4,-2.5,2.5],d:(x,y,z)=>mx(ab(ell(x,y,z,1.6,2.6,1.2))-.3,-z-.9),m:boneM}},
+ {pi:2,sdf:{bb:[-3,4,-3,3,-3,king?5:3],d:(x,y,z)=>{let d=smin(ell(x,y,z,1.9,1.6,1.9),ell(x-1.3,y,z+1.2,1.1,1.05,.8),.6);
+   if(king){const a=Math.atan2(y,x);d=mn(d,mx(ab(sq(x*x+y*y)-1.8)-.28,mx(z-2.9-1*mx(0,cos(a*5)),1.2-z)))}return d},
+  m(x,y,z){if(king&&z>1.3&&sq(x*x+y*y)>1.45){gold(x,y,z);return}boneM(x,y,z);if(eyes(x,y,z,1.55,.68,.25,.5,king?[.7,.4,1]:[1,.35,.15]))return;if(x>1.6&&z<-.4&&fr(y*3)<.4)P(BLACK,5)}}},
+ ...[3,4].map(pi=>({pi,sdf:{bb:[-1.5,5,-1.5,1.5,-8,1],d:(x,y,z)=>mn(cap(x,y,z,0,0,0,.6,0,-4,.5,.4),cap(x,y,z,.6,0,-4,3,0,-6.4,.4,.35),ell(x-3.4,y,z+6.8,.75,.5,.6)),m:boneM}})),
+ ...[5,6].map(pi=>({pi,sdf:{bb:[-2,2.5,-1.5,1.5,-10.5,1],d:(x,y,z)=>mn(cap(x,y,z,0,0,0,.3,0,-4.6,.55,.45),cap(x,y,z,.3,0,-4.6,-.2,0,-9,.45,.4),ell(x-.5,y,z+9.6,1.2,.6,.35)),m:boneM}})),
+ king?{pi:7,sdf:{bb:[-1.5,1.5,-3.5,3.5,-3,21],d:(x,y,z)=>mn(cap(x,y,z,0,0,-2.4,0,0,1.4,.4,.4),box(x,y,z-1.6,.35,2.6,.3,.1),box(x,y,z-10.6,.22,1.4-.03*mx(0,z-6)+.25*vn(0,z*.8,1),8.6,.1)),
+   m(x,y,z){if(z<1.9){gold(x,y,z);return}P([.3,.3,.34],1,.8+.4*vn(x,y*2,z*.6));if(ab(y)>1)P([.55,.55,.6],1,1.15);if(vn(y*2,z,5)>.7)P([.45,.2,.7],8,1)}}}
+  :{pi:7,sdf:{bb:[-1,1,-2,2,-2,12],d:(x,y,z)=>mn(cap(x,y,z,0,0,-1.5,0,0,1,.35,.35),box(x,y,z-1.2,.3,1.4,.25,.1),box(x,y,z-6.5,.18,.75,5,.1)),
+   m(x,y,z){if(z<1.5){P(LEATH,3,.6);return}P([.45,.42,.4],1,.85+.3*vn(x,y*2,z));if(vn(y*3,z*.8,2)>.6)P(RUST,1,.9)}}}]}
+const SKRIG={1:[0,0,10.5],0:[0,0,3.6],2:[.6,0,8.4],3:[0,3.4,6.2],4:[0,-3.4,6.2],5:[0,1.4,-.6],6:[0,-1.4,-.6]};
 const EN={
- ghoul:{h:20,parts:[
+ ghoul:{parts:[
   {pi:0,sdf:{bb:[-4,5,-5,5,-4,6],d:(x,y,z)=>smin(ell(x-.5,y,z-1,3,3.6,3.2),cap(x,y,z,0,0,-2,1.5,0,3.5,1.6,2),1.5),m(x,y,z){P(FLESH,7,.85+.3*fbm(x,y,z));if(ab(fr(z*1.5+ab(y)*.3)-.5)<.12&&x<0)P(FLESH,7,.6)}}},
   {pi:1,sdf:{bb:[-3,3,-4,4,-3,3],d:(x,y,z)=>ell(x,y,z,2.2,2.8,2),m(x,y,z){P(ROT,0,.8+.4*vn(x*2,y*2,z*2));if(z<-1)P(ROT,0,.5)}}},
   {pi:2,sdf:{bb:[-3,4,-3,3,-3,3.5],d:(x,y,z)=>smin(ell(x,y,z,2,1.8,2.1),ell(x-1.6,y,z+1,1.3,1.2,1),.8),m(x,y,z){P(FLESH,7,.8+.3*fbm(x*2,y*2,z*2));eyes(x,y,z,1.5,.75,.2,.45,[1,.85,.3]);if(x>2.2&&z<-.6)P(BLACK,5)}}},
@@ -2945,7 +2970,7 @@ const EN={
   {pi:5,sdf:{bb:[-3,3,-2,2,-9,1.5],d:(x,y,z)=>mn(cap(x,y,z,0,0,0,.6,0,-4,1,.7),cap(x,y,z,.6,0,-4,-.4,0,-7.6,.7,.5),ell(x-.6,y,z+8,1.4,.7,.5)),m:(x,y,z)=>P(FLESH,7,.75+.3*vn(x,y,z))}},
   {pi:6,sdf:{bb:[-3,3,-2,2,-9,1.5],d:(x,y,z)=>mn(cap(x,y,z,0,0,0,.6,0,-4,1,.7),cap(x,y,z,.6,0,-4,-.4,0,-7.6,.7,.5),ell(x-.6,y,z+8,1.4,.7,.5)),m:(x,y,z)=>P(FLESH,7,.75+.3*vn(x,y,z))}}],
   rig:{1:[0,0,9],0:[1,0,3.2],2:[4,0,4.4],3:[.8,3.6,2],4:[.8,-3.6,2],5:[0,1.6,-1],6:[0,-1.6,-1]},hunch:.6},
- brute:{h:30,parts:[
+ brute:{parts:[
   {pi:0,sdf:{bb:[-6,7,-8,8,-5,9],d:(x,y,z)=>{let d=smin(ell(x,y,z-1.8,4.5,5.6,5),ell(x-1,y,z-.5,4,4.8,4),2);return smin(d,ell(x+.4,ab(y)-5.6,z-4.4,2.9,2.7,2.4),1)},
    m(x,y,z,nx,ny,nz){P(RUST,1,.75+.5*fbm(x*.8,y*.8,z*.8));if(fr(z*.9)<.08)P(RUST,1,.45);if(ab(y)>4.6&&z>5.4&&ab(fr(x*1.1)-.5)<.15)P([.6,.58,.52],1,1.1);if(nz>.6&&ab(y)>4)P(RUST,1,1.1)}}},
   {pi:1,sdf:{bb:[-5,5,-6,6,-4,3],d:(x,y,z)=>ell(x,y,z,3.6,4.6,2.6),m(x,y,z){P(LEATH,3,.6+.3*vn(x*2,y*2,z));if(fr(Math.atan2(y,x)*1.6)<.15)P(RUST,1,.8)}}},
@@ -2956,7 +2981,7 @@ const EN={
   {pi:6,sdf:{bb:[-3,3,-3,3,-12,2],d:(x,y,z)=>mn(cap(x,y,z,0,0,0,.4,0,-5.4,2.2,1.8),cap(x,y,z,.4,0,-5.4,0,0,-10.2,1.8,1.6),ell(x-.8,y,z+10.8,2.3,1.6,.9)),m(x,y,z){P(RUST,1,.7+.4*vn(x,y,z));if(z>-3)P(LEATH,3,.6)}}},
   {pi:7,sdf:{bb:[-2,2,-6,5,-3,17],d:(x,y,z)=>mn(cap(x,y,z,0,0,-2,0,0,3,.55,.5),mx(box(x,y-.8,z-9.8,.35,3.4,6.8,.2),-(ell(x,y+4,z-16,2,2.4,3)))),m(x,y,z){if(z>3){P([.5,.48,.45],1,.8+.4*vn(x*2,y*2,z*.8));if(y<-2.2)P([.7,.68,.64],1,1.1);if(vn(y*1.5,z*1.5,0)>.7)P([.35,.04,.03],7)}else P(LEATH,3)}}}],
   rig:{1:[0,0,12],0:[.5,0,4],2:[1.6,0,8.4],3:[0,6.8,5.4],4:[0,-6.8,5.4],5:[0,2.4,-1.5],6:[0,-2.4,-1.5]},hunch:.25},
- wolf:{h:16,parts:[
+ wolf:{parts:[
   {pi:0,sdf:{bb:[-4,7,-5,5,-5,6],d:(x,y,z)=>smin(ell(x-1,y,z,5,3.4,3.8),ell(x-3,y,z+.6,3.4,3,3.6),2),m(x,y,z,nx,ny,nz){const n=vn(x*3,y*3,z*1.2);P(FUR,6,.7+.5*n);if(nz>.5)P(FUR,6,.5+.3*n)}}},
   {pi:1,sdf:{bb:[-7,3,-4,4,-4,5],d:(x,y,z)=>ell(x+2,y,z,5,2.9,3.1),m(x,y,z,nx,ny,nz){const n=vn(x*3,y*3,z*1.2);P(FUR,6,.7+.5*n);if(nz<-.4)P(FUR,6,1.2)}}},
   {pi:2,sdf:{bb:[-3,8,-3.5,3.5,-3,5],d:(x,y,z)=>{let d=smin(ell(x,y,z,2.6,2.2,2.2),cap(x,y,z,1.4,0,-.4,5.6,0,-.9,1.3,.8),1.2);return mn(d,cap(x,ab(y),z,-.4,1.2,1.6,-.8,1.4,4,.8,.1))},
@@ -2965,7 +2990,7 @@ const EN={
   ...[5,6].map(pi=>({pi,sdf:{bb:[-3,3,-2,2,-11,1.5],d:(x,y,z)=>mn(cap(x,y,z,0,0,0,-1.4,0,-4.6,1.5,.8),cap(x,y,z,-1.4,0,-4.6,-.6,0,-9.4,.7,.5),ell(x,y,z+9.8,1,.7,.5)),m:(x,y,z)=>P(FUR,6,.6+.4*vn(x*3,y*3,z))}})),
   {pi:7,sdf:{bb:[-10,1,-2,2,-3,4],d:(x,y,z)=>cap(x,y,z,0,0,0,-8,0,-.8,1.1,.5),m:(x,y,z)=>P(FUR,6,.7+.5*vn(x*3,y*3,z))}}],
   rig:{0:[3.5,0,11],1:[-4,0,11],2:[8.6,0,13.6],3:[5.4,1.8,8.8],4:[5.4,-1.8,8.8],5:[-5.4,1.8,9],6:[-5.4,-1.8,9],7:[-8.6,0,12.4]},quad:1},
- cultist:{h:22,parts:[
+ cultist:{parts:[
   {pi:0,sdf:{bb:[-5,5,-6,6,-4,7],d:(x,y,z)=>smin(ell(x,y,z-1,2.8,3.6,3.6),cap(x,y,z,0,0,-1,0,0,4,2.6,2.2),1),m(x,y,z){P(ROBE,0,.8+.5*fbm(x,y,z));if(ab(y)<.5&&x>1.6)P(GOLD,2,.7);if(ab(fr(z*.8)-.5)<.05)P(ROBE,0,.5)}}},
   {pi:1,sdf:{bb:[-6,6,-6,6,-11,3],d:(x,y,z)=>{const r=lerp(2.8,5.2,cl(-z/10,0,1));return mx(sq(x*x+y*y)-r-.4*Math.sin(Math.atan2(y,x)*9+z)*cl(-z/10,0,1),mx(z-2,-10-z))},m(x,y,z){P(ROBE,0,.7+.5*fbm(x,y,z));if(z<-9.2)P([.32,.05,.06],0,1)}}},
   {pi:2,sdf:{bb:[-4,4,-4,4,-3,5],d:(x,y,z)=>{const hood=mx(ell(x+.3,y,z-1.2,3,2.8,3.4),-ell(x-1.8,y,z-.8,2.2,2,2.6));return mn(hood,ell(x-.4,y,z-.6,1.9,1.7,2.1))},
@@ -2974,7 +2999,7 @@ const EN={
   {pi:7,sdf:{bb:[-1,1,-1,1,-12,6],d:(x,y,z)=>mn(cap(x,y,z,0,0,-11,0,0,3,.32,.3),ell(x,y,z-4,.9,.9,1.2)),m(x,y,z){if(z>2.8)paint(.5,1,.4,8);else P(WOOD,3,.7)}}}],
   rig:{1:[0,0,10.5],0:[0,0,12],2:[.4,0,18.2],3:[0,3.6,16],4:[0,-3.6,16],7:[5.6,-3.6,11]},robe:1},
  // the Gravelord: a giant crowned corpse-knight with a great cleaver. Built at brute size and drawn much larger
- lord:{h:34,parts:[
+ lord:{parts:[
   {pi:0,sdf:{bb:[-7,8,-10,10,-6,11],d:(x,y,z)=>{let d=smin(ell(x,y,z-2,5,6.4,5.6),ell(x-1.2,y,z+.5,4.6,5.4,4.4),2);return smin(d,ell(x,ab(y)-6.4,z-5.6,3.4,3.2,2.8),1)},
    m(x,y,z,nx,ny,nz){P([.22,.22,.24],1,.7+.5*fbm(x*.6,y*.6,z*.6));if(fr(z*.8)<.07)gold(x,y,z);if(ab(y)<.4&&x>3)gold(x,y,z);if(ab(y)>5.2&&z>7)P([.3,.3,.33],1,1.1);if(vn(x*.5,y*.5,z*.5)>.72)P([.35,.04,.03],7)}}},
   {pi:1,sdf:{bb:[-6,6,-7,7,-6,3],d:(x,y,z)=>{const r=lerp(4.6,6,cl(-z/6,0,1));return mx(sq(x*x+y*y*.8)-r,mx(z-2,-6-z))},m(x,y,z){P([.12,.02,.03],0,.7+.5*fbm(x,y,z));if(z<-5.3)gold(x,y,z)}}},
@@ -2984,7 +3009,9 @@ const EN={
   ...[5,6].map(pi=>({pi,sdf:{bb:[-3,3,-3,3,-13,2],d:(x,y,z)=>mn(cap(x,y,z,0,0,0,.4,0,-6,2.4,2),cap(x,y,z,.4,0,-6,0,0,-11,2,1.8),ell(x-1,y,z+11.7,2.6,1.8,1)),m(x,y,z){P([.22,.22,.24],1,.8+.4*vn(x,y,z));if(ab(z+6)<.5)gold(x,y,z)}}})),
   {pi:7,sdf:{bb:[-2,2,-8,7,-4,26],d:(x,y,z)=>mn(cap(x,y,z,0,0,-3,0,0,4,.7,.6),box(x,y,z-4.6,.6,2.6,.5,.2),mx(box(x,y-1.2,z-14.6,.4,4.4,9.8,.3),-(ell(x,y+5.6,z-24,2,2.6,3.4)))),
    m(x,y,z){if(z>5.2){P([.45,.44,.46],1,.8+.4*vn(x,y*2,z*.7));if(y<-2.6)P([.7,.7,.72],1,1.15);if(vn(y,z,3)>.68)P([.35,.04,.03],7)}else gold(x,y,z)}}}],
-  rig:{1:[0,0,13],0:[.5,0,5.6],2:[1.6,0,11.6],3:[0,7.8,7],4:[0,-7.8,7],5:[0,2.8,-2.5],6:[0,-2.8,-2.5]},hunch:.15}};
+  rig:{1:[0,0,13],0:[.5,0,5.6],2:[1.6,0,11.6],3:[0,7.8,7],4:[0,-7.8,7],5:[0,2.8,-2.5],6:[0,-2.8,-2.5]},hunch:.15},
+ skel:{parts:skelParts(0),rig:SKRIG,hunch:.1,hand:[3.4,0,-6.8]},
+ king:{parts:skelParts(1),rig:SKRIG,hunch:.05,hand:[3.4,0,-6.8]}};
 // enemy pose: kind, f (0..1 run cycle), w (wind-up 0..1), act (lunge/cast/swing 0..1), t
 function epose(k,f,w,act,t,out){const E=EN[k],R=E.rig,M=out.M||(out.M=Array.from({length:8},M0)),T=out.T||(out.T=M0()),s=sin(2*PI*f),c2=cos(2*PI*f);
  if(E.quad){// four legs: a bounding run, a crouch to wind up, a stretched leap
@@ -3004,7 +3031,7 @@ function epose(k,f,w,act,t,out){const E=EN[k],R=E.rig,M=out.M||(out.M=Array.from
  mul(M[3],M[0],at(rot(T,E.robe?.2:-.15,-.6+s*armSw+(E.robe?up*.6:up*.8)+hit*.6,.25),R[3][0]-R[0][0],R[3][1],R[3][2]-R[0][2]));
  mul(M[4],M[0],at(rot(T,E.robe?-.2:.15,-.6-s*armSw+up+hit,-.25),R[4][0]-R[0][0],R[4][1],R[4][2]-R[0][2]));
  if(!E.robe){mul(M[5],M[1],at(rot(T,0,s*.7,0),...R[5]));mul(M[6],M[1],at(rot(T,0,-s*.7,0),...R[6]))}
- if(k==='brute'||k==='lord')mul(M[7],M[4],at(rot(T,0,-1.2+w*.6,0),4.4,0,-9.6));
+ if(E.hand||k==='brute'||k==='lord'){const hd=E.hand||[4.4,0,-9.6];mul(M[7],M[4],at(rot(T,0,-1.2+w*.6,0),hd[0],hd[1],hd[2]))}
  else if(E.robe)mul(M[7],M[0],at(rot(T,0,-.1-w*.5+act*.8,0),R[7][0]-R[0][0],R[7][1],R[7][2]-R[0][2]));
  return M}
 // ===================== props, projectiles =====================
@@ -3350,7 +3377,7 @@ const H={base:.33,knight:.33,enemy:.4,lord:.5,prop:.55,proj:.3,loot:.6,gib:.4,wp
 const MD={},CPU={};let built=false;
 // ---- models: built once (in small slices, with progress), kept in memory; sent to the graphics card each time the game opens
 const JOBS=()=>{const J=[['base',()=>KM.baseModel(H.base)]];for(const k in D.weapons){J.push(['c:'+k,()=>KM.knightModels(H.knight,k,0)],['w:'+k,()=>KM.weaponModel(k,H.wpn)])}
- for(const k in D.enemies)J.push(['e:'+k,()=>KM.enemyModel(k,k==='lord'?H.lord:H.enemy)]);for(const k in KM.PROPS)J.push(['p:'+k,()=>KM.propModel(k,H.prop)]);
+ for(const k in D.enemies)J.push(['e:'+k,()=>KM.enemyModel(k,D.enemies[k].boss?H.lord:H.enemy)]);for(const k in KM.PROPS)J.push(['p:'+k,()=>KM.propModel(k,H.prop)]);
  for(const k of['bolt','axe','jav','arrow','ball'])J.push(['j:'+k,()=>KM.projModel(k,H.proj)]);for(const k of['chest','flask','coin','mag','rr'])J.push(['l:'+k,()=>KM.lootModel(k,H.loot)]);
  for(const k of['lump','bone'])J.push(['l:'+k,()=>KM.lootModel(k,H.gib)]);return J};
 function buildAll(onp){return new Promise(ok=>{const J=JOBS().filter(j=>!CPU[j[0]]);let i=0;const n=J.length;
@@ -3391,8 +3418,8 @@ function frame(dt,a){if(!on||!S||!KG.ok)return;vt+=dt;pi_=0;adapt(dt);
  for(let i=c0;i<=c1;i++)for(let j=r0;j<=r1;j++){const Lp=PR.m.get(i*1000+j);if(!Lp)continue;for(const p of Lp){const M=[ROT0];const pm=pmA();KG.figure(M,p.x,p.y,0,p.a,p.s,pm);const[f,ps]=lod(H.prop,p.s);
   KG.model(MD['p:'+p.k],pm,{cnt:f,ps,np:1,shadow:p.k!=='bones'});if(p.k==='stone'){const g=.5+.5*Math.sin(vt*1.3+p.x);KG.E.glow(p.x,p.y+3,18*p.s,10,.25,.9,.6,.12*g)}}}
  // burning pits
- for(const p of KS.props(S.seed).hz){if(!inV(p.x,p.y))continue;const g=.75+.25*Math.sin(vt*2+p.x);KG.E.disc(p.x,p.y,p.r,.5,.08,.02,.01,.85);KG.E.disc(p.x,p.y,p.r*.85,.6,1,.32,.05,.45*g,1);
-  KG.E.glow(p.x,p.y,6,p.r*1.3,1,.4,.1,.25*g);if(R()<.3)embers.push({x:p.x+(R()-.5)*p.r,y:p.y+(R()-.5)*p.r,z:2,vz:30+R()*40,l:.6+R()*.4,t:0,f:1})}
+ for(const p of KS.props(S.seed).hz){if(!inV(p.x,p.y))continue;const g=.75+.25*Math.sin(vt*2+p.x);KG.E.disc(p.x,p.y,p.r*1.15,.35,.05,.02,.01,.9);KG.E.disc(p.x,p.y,p.r*.8,.7,1,.3,.04,.55*g,1);
+  KG.E.ring(p.x,p.y,p.r*.86,p.r,0,7,1,.45,.1,.7*g,1);KG.E.glow(p.x,p.y,6,p.r*1.2,1,.4,.1,.3*g);if(R()<.3)embers.push({x:p.x+(R()-.5)*p.r,y:p.y+(R()-.5)*p.r,z:2,vz:30+R()*40,l:.6+R()*.4,t:0,f:1})}
  // souls, pickups, fire
  for(const g of S.gm){if(!inV(g.x,g.y))continue;const v=g.v,c=v>=100?[1,.8,.3]:v>=20?[.8,.4,1]:v>=5?[.4,.6,1]:[.35,1,.85],z=5+Math.sin(vt*4+g.x)*1.5,r=v>=20?5:v>=5?4:3;
   KG.E.glow(g.x,g.y,z,r*3,c[0],c[1],c[2],.35);KG.E.dot(g.x,g.y,z,r*.55,c[0]*.6+.4,c[1]*.6+.4,c[2]*.6+.4,1,1)}
@@ -3402,10 +3429,12 @@ function frame(dt,a){if(!on||!S||!KG.ok)return;vt+=dt;pi_=0;adapt(dt);
  for(const b of S.bm){if(!inV(b.x,b.y))continue;const q=b.t/(D.bomb.fuse*TK),on_=Math.sin(vt*(q>.5?3:q>.2?7:14)*2*PI)>0;
   KG.E.ring(b.x,b.y,D.bomb.r-3,D.bomb.r,0,7,1,.2,.1,on_?.55:.2,1);KG.E.dot(b.x,b.y,6,5,.12,.1,.1,1);KG.E.glow(b.x,b.y,8,on_?22:10,1,.15,.05,on_?.9:.4)}
  // the mage's fireballs, falling onto a marked spot
- for(const m of S.mt){if(!inV(m.x,m.y))continue;const q=Math.max(0,(m.t-a)/m.f),w=1-Math.min(1,q);KG.E.ring(m.x,m.y,m.r*.9,m.r,0,7,1,.35,.08,.5*w,1);KG.E.disc(m.x,m.y,m.r,.6,1,.3,.05,.15*w,1);
+ for(const m of S.mt){if(!inV(m.x,m.y))continue;const q=Math.max(0,(m.t-a)/m.f),w=1-Math.min(1,q);KG.E.ring(m.x,m.y,m.r*.93,m.r,0,7,1,.4,.1,.16*w,1);
   if(q<=1){const z=20+q*260,x=m.x-q*60;KG.E.glow(x,m.y,z,26,1,.5,.12,.9);KG.E.dot(x,m.y,z,6,1,.9,.6,1,1);if(R()<.7)embers.push({x,y:m.y,z,vz:-20,l:.4,t:0,f:1})}}
  // enemy bolts
- for(const b of S.ep){const x=b.px+(b.x-b.px)*a,y=b.py+(b.y-b.py)*a;KG.E.glow(x,y,16,14,.4,1,.35,.7);KG.E.dot(x,y,16,2.6,.8,1,.7,1,1);if(R()<.5)embers.push({x,y,z:16,vz:5,l:.3,t:0,f:2})}
+ for(const b of S.ep){const x=b.px+(b.x-b.px)*a,y=b.py+(b.y-b.py)*a;if(!inV(x,y))continue;
+  if(b.k==='bone'){KG.E.glow(x,y,16,16,.75,.6,1,.6);KG.E.streak(x,y,16,14,2.4,at2(-b.vy*KG.CA,b.vx),1,.95,.85,.9);continue}
+  KG.E.glow(x,y,16,14,.4,1,.35,.7);KG.E.dot(x,y,16,2.6,.8,1,.7,1,1);if(R()<.5)embers.push({x,y,z:16,vz:5,l:.3,t:0,f:2})}
  // the horde
  for(const e of S.en){const x=e.px+(e.x-e.px)*a,y=e.py+(e.y-e.py)*a;if(!inV(x,y))continue;drawEnemy(e,x,y)}
  // the knights
@@ -3431,8 +3460,8 @@ function drawLoot(k){const pm=pmA(),M=scratch.lt||(scratch.lt=[KB.M0()]),b=Math.
 // the weapon pickup shows the blade it is most likely to hold: just a pretty spinning weapon, the real choice comes on the cards
 function wpPreview(k){const L=Object.keys(D.weapons);return L[Math.floor(ab(k.x*7+k.y*13))%L.length]}
 function drawEnemy(e,x,y){const ER=D.enemies[e.k],yaw=at2(e.fy,e.fx),f=(e.n*ER.spd/TK/ (e.k==='wolf'?60:34))%1;
- let w=0,act=0;if(e.s===1){const T=e.k==='lord'&&e.atk===2?D.boss.slamWind*TK:ER.wind*TK*(e.el>=2&&e.k!=='lord'?1.3:1);w=mn(1,1-e.t/T)}else if(e.s===2)act=1;else if(e.s===3)act=mx(0,e.t/(ER.rec*TK)-.3)/.7;
- const M=KM.epose(e.k,f,w,act,vt+e.sd,eo),pm=pmA();KG.figure(M,x,y,0,yaw,e.sc,pm);const[cnt,ps]=lod(e.k==='lord'?H.lord:H.enemy,e.sc);
+ let w=0,act=0;if(e.s===1){const T=ER.boss&&e.atk===2?D.boss.slamWind*TK:ER.wind*TK*(e.el>=2&&!ER.boss?1.3:1);w=mn(1,1-e.t/T)}else if(e.s===2)act=1;else if(e.s===3)act=mx(0,e.t/(ER.rec*TK)-.3)/.7;
+ const M=KM.epose(e.k,f,w,act,vt+e.sd,eo),pm=pmA();KG.figure(M,x,y,0,yaw,e.sc,pm);const[cnt,ps]=lod(ER.boss?H.lord:H.enemy,e.sc);
  const o={cnt,ps,np:8,shadow:e.el>=2};
  if(e.fl>0)o.tint=[1,.95,.9,.55*e.fl/4];else if(e.st>0)o.tint=[.5,.6,1,.3];
  if(e.el===1)o.glow=[1,.35,.1,.55];else if(e.el===2)o.glow=[.7,.2,1,.5];
@@ -3442,7 +3471,8 @@ function drawEnemy(e,x,y){const ER=D.enemies[e.k],yaw=at2(e.fy,e.fx),f=(e.n*ER.s
  if(e.s===1){const ang=yaw;
   if(e.k==='wolf')KG.E.bar(x,y,ER.reach*.9,e.r*1.6,ang,.9*w,.1,.05,.35+.3*w);
   else if(e.k==='cultist'){const hx=x+e.fx*8*e.sc,hy=y+e.fy*8*e.sc;KG.E.glow(hx,hy,18*e.sc/1.7,10+14*w,.4,1,.35,.5+.4*w)}
-  else if(e.k==='lord'){const big=e.atk===2,r=big?D.boss.slamR:ER.reach+e.r;KG.E.ring(x,y,r*w*.98,r,ang,big?7:3.6,1,.1,.05,.18+.4*w);KG.E.ring(x,y,r-4,r,ang,big?7:3.6,1,.2,.1,.7)}
+  else if(ER.ring&&e.atk===2){const r=40+110*w;KG.E.ring(x,y,r-6,r,0,7,.85,.75,1,.15+.45*w,1);KG.E.glow(x,y,30*e.sz,20+30*w,.7,.5,1,.3+.4*w)}
+  else if(ER.boss){const big=e.atk===2,r=big?D.boss.slamR:ER.reach+e.r;KG.E.ring(x,y,r*w*.98,r,ang,big?7:3.6,1,.1,.05,.18+.4*w);KG.E.ring(x,y,r-4,r,ang,big?7:3.6,1,.2,.1,.7)}
   else{const r=ER.reach*e.sz*1.25+e.r;KG.E.ring(x,y,r*.4,r,ang,2.2,1,.12,.05,.12+.35*w)}}
  if(e.el===1)KG.E.ring(x,y,e.r*1.2,e.r*1.45,0,7,1,.45,.1,.5,1);else if(e.el===2)KG.E.ring(x,y,e.r*1.1,e.r*1.3,0,7,.7,.3,1,.5,1)}
 function drawKnight(P,pi,K,ki,a,dt){const key=pi+':'+ki,A=anim[key]||(anim[key]={cyc:R(),yaw:at2(K.fy,K.fx),tv:0,sp:0}),w=P.W[ki];if(!w)return;
@@ -3459,7 +3489,10 @@ function drawKnight(P,pi,K,ki,a,dt){const key=pi+':'+ki,A=anim[key]||(anim[key]=
  KG.model(MD.base,pm,o);KG.model(ki===0?hero(w.k):MD['c:'+w.k],pm,o);
  // the flail's other balls
  if(w.k==='flail'){const nb=1+Math.floor(w.lv/2),r=wl(D.weapons.flail.r,w.lv)*reachOf(P),M=scratch.fb||(scratch.fb=[KB.M0()]);KB.rot(M[0],vt*9,vt*5,0);
-  for(let j=1;j<nb;j++){const an=w.s+j*2*PI/nb,bx=x+Math.cos(an)*r,by=y+Math.sin(an)*r,bp=pmA();KG.figure(M,bx,by,13,0,1,bp);const[f,ps]=lod(H.proj,1);KG.model(MD['j:ball'],bp,{cnt:f,ps,np:1});KG.E.glow(bx,by,13,10,.9,.7,.5,.15)}}
+  for(let j=1;j<nb;j++){const an=w.s+j*2*PI/nb,bx=x+Math.cos(an)*r,by=y+Math.sin(an)*r,bp=pmA();KG.figure(M,bx,by,13,0,1,bp);const[f,ps]=lod(H.proj,1);KG.model(MD['j:ball'],bp,{cnt:f,ps,np:1});
+   for(let c=1;c<6;c++){const u=c/6;KG.E.dot(x+(bx-x)*u,y+(by-y)*u,19-6*u,1.3,.35,.35,.38,1)}}}
+ // a dash leaves a streak behind each knight
+ if(K.dh>0)KG.E.streak(x-K.dx*3,y-K.dy*3,14,46,7,at2(-K.dy*KG.CA,K.dx),1,.95,.85,.35);
  if(w.k==='banner'){const r=wl(D.weapons.banner.r,w.lv)*reachOf(P);KG.E.ring(x,y,r-3,r,0,7,1,.85,.4,.22+.1*Math.sin(vt*3));KG.E.disc(x,y,r,.6,1,.8,.3,.06)}
  if(w.k==='torch'){const c=Math.cos(A.yaw),s=Math.sin(A.yaw);KG.E.glow(x+c*8,y+s*8,40,26,1,.55,.15,.5+.1*Math.sin(vt*17))}
  if(ki===0&&pi!==me)KG.E.ring(x,y,26,30,0,7,dyeOf(P.c)[0]*2,dyeOf(P.c)[1]*2,dyeOf(P.c)[2]*2,.6)}
@@ -3503,7 +3536,7 @@ function corpsesDraw(dt){for(let i=corpses.length-1;i>=0;i--){const c=corpses[i]
   for(let k=0;k<8;k++){const m=c.p[k].m,o=k*12;for(let i=0;i<3;i++){for(let j=0;j<3;j++)pm[o+i*4+j]=Rr[i*3]*m[j]+Rr[i*3+1]*m[4+j]+Rr[i*3+2]*m[8+j];
     const px=m[3]-fx,py=m[7]-fy,pz=m[11];pm[o+i*4+3]=Rr[i*3]*px+Rr[i*3+1]*py+Rr[i*3+2]*pz+(i===0?fx:i===1?fy:-sink)}}}
  else for(let k=0;k<8;k++){const p=c.p[k],o=k*12;if(p.hide){for(let j=0;j<12;j++)pm[o+j]=0;pm[o+11]=-999;continue}pm.set(p.m,o);pm[o+11]-=sink}
- const[cnt,ps]=lod(c.k==='lord'?H.lord:H.enemy,c.sc);KG.model(MD['e:'+c.k],pm,{cnt,ps,np:8,sink:0,shadow:false,tint:[.08,0,0,mn(.5,c.t*.3)]})}}
+ const[cnt,ps]=lod(D.enemies[c.k].boss?H.lord:H.enemy,c.sc);KG.model(MD['e:'+c.k],pm,{cnt,ps,np:8,sink:0,shadow:false,tint:[.08,0,0,mn(.5,c.t*.3)]})}}
 function spray(x,y,z,dx,dy,n,sp){n=Math.round(n);for(let i=0;i<n;i++){if(drops.length>1400)drops.shift();const a=at2(dy,dx)+(R()-.5)*1.6,s=sp*(.3+R());drops.push({x,y,z:z*(.5+R()*.8),vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:40+R()*160,s:1+R()*2.2,t:0})}}
 function dust(x,y,n){for(let i=0;i<n;i++)embers.push({x:x+(R()-.5)*20,y:y+(R()-.5)*20,z:3,vz:15+R()*20,l:.8,t:0,f:3})}
 function particles(dt){
@@ -3522,7 +3555,7 @@ function timed(dt){for(let i=fxl.length-1;i>=0;i--){const f=fxl[i];f.t+=dt;const
  switch(f.k){
  case'arc':KG.E.arcAir(f.x,f.y,15,f.r*.55,f.r,f.a+(q-.5)*f.sw,f.sp,1,.9,.75,.55*(1-q));break;
  case'thrust':KG.E.streak(f.x+f.ax*f.l*q*.6,f.y+f.ay*f.l*q*.6,16,f.l*.7,2.2,at2(-f.ay*KG.CA,f.ax),1,.9,.7,.7*(1-q));break;
- case'ring':KG.E.ring(f.x,f.y,f.r*q*.9,f.r*(.15+q*.85),0,7,f.c[0],f.c[1],f.c[2],.8*(1-q),1);break;
+ case'ring':KG.E.ring(f.x,f.y,f.r*q*.9,f.r*(.15+q*.85),0,7,f.c[0],f.c[1],f.c[2],.8*(f.a||1)*(1-q),1);break;
  case'reap':KG.E.arcAir(f.x,f.y,14,f.r*.6,f.r,q*7,2.4,.75,.85,1,.6*(1-q));break;
  case'flash':KG.E.glow(f.x,f.y,f.z,f.r*(1+q),f.c[0],f.c[1],f.c[2],(1-q)*f.a);break;
  case'charge':KG.E.disc(f.x,f.y,f.r,.7,.3,.25,.2,.25*(1-q));break;
@@ -3540,16 +3573,17 @@ function events(EV){if(!on)return;const mine=p=>p===me;
   else if(k==='sword'){push('arc',{x:e.x,y:e.y,a:at2(e.ay,e.ax),r:wl(D.weapons.sword.r,P.W[e.w].lv)*reachOf(P),sw:1.6,sp:2.6},.22);SND.whoosh(1,.8)}
   else if(k==='crossbow'||k==='bow')SND.twang(k==='bow'?1.3:1);else if(k==='axe'||k==='javelin')SND.whoosh(.7,1.1);
   else if(k==='lance'){push('charge',{x:e.x,y:e.y,r:30},.6);SND.horn()}else if(k==='book')SND.cast();break}
- case'boom':push('ring',{x:e.x,y:e.y,r:e.r,c:e.f?[1,.55,.15]:[1,.3,.1]},.4);push('flash',{x:e.x,y:e.y,z:14,r:e.r*.7,c:[1,.6,.2],a:1},.3);dust(e.x,e.y,10);shake=mx(shake,e.f?3:6);SND.boom(e.f?.7:.9);
+ case'boom':push('ring',{x:e.x,y:e.y,r:e.r,c:e.f?[1,.55,.15]:[1,.3,.1],a:e.f?.3:1},.4);push('flash',{x:e.x,y:e.y,z:14,r:e.r*.7,c:[1,.6,.2],a:e.f?.35:1},.3);dust(e.x,e.y,10);shake=mx(shake,e.f?3:6);SND.boom(e.f?.7:.9);
   for(let i=0;i<10;i++)embers.push({x:e.x+(R()-.5)*e.r,y:e.y+(R()-.5)*e.r,z:4,vz:40+R()*60,l:.5+R()*.4,t:0,f:1});break;
  case'arc':push('zap',{x:e.x,y:e.y,x2:e.x2,y2:e.y2},.15);break;
  case'dash':{for(const K of S.pl[e.p].K)dust(K.x,K.y,6);SND.whoosh(1.4,.5);break}
  case'slam':push('ring',{x:e.x,y:e.y,r:e.r,c:[1,.85,.6]},.35);dust(e.x,e.y,10);shake=mx(shake,4);SND.boom(.6);break;
  case'reap':push('reap',{x:e.x,y:e.y,r:e.r},.3);SND.whoosh(1.2,.6);break;
  case'lunge':SND.whoosh(.8,.5);break;
- case'strike':{if(e.big){push('ring',{x:e.x,y:e.y,r:e.r,c:[1,.3,.1]},.5);shake=mx(shake,10);SND.boom(1.2);dust(e.x,e.y,16)}else if(e.k==='lord'){push('arc',{x:e.x,y:e.y,a:at2(e.dy,e.dx),r:e.r,sw:2,sp:3.4},.3);SND.boom(.8)}else SND.swipe();break}
+ case'strike':{if(e.big){push('ring',{x:e.x,y:e.y,r:e.r,c:[1,.3,.1]},.5);shake=mx(shake,10);SND.boom(1.2);dust(e.x,e.y,16)}else if(D.enemies[e.k].boss){push('arc',{x:e.x,y:e.y,a:at2(e.dy,e.dx),r:e.r,sw:2,sp:3.4},.3);SND.boom(.8)}else SND.swipe();break}
  case'int':push('flash',{x:e.x,y:e.y,z:22,r:14,c:[.6,.8,1],a:.9},.2);SND.clink();break;
- case'wind':if(e.k==='lord')SND.roar(.5);break;
+ case'wind':if(D.enemies[e.k].boss)SND.roar(.5);break;
+ case'shards':SND.roar(.35);SND.whoosh(1.6,.4);push('ring',{x:e.x,y:e.y,r:120,c:[.85,.75,1],a:.5},.4);break;
  case'cast':SND.cast();break;
  case'pop':push('flash',{x:e.x,y:e.y,z:16,r:18,c:[.4,1,.4],a:.8},.25);break;
  case'hurt':if(mine(e.p)){hurtF=1;shake=mx(shake,e.h>1?12:7);}hurtT[e.p]=S.tick;SND.hurt(mine(e.p));{const P=S.pl[e.p],L=P.K[0];if(set.gore)spray(L.x,L.y,24,L.x-e.x,L.y-e.y,10,120)}break;
@@ -3634,26 +3668,29 @@ let titleE=null,ixS=null,ix={},sel=null;
 const show=(...c)=>{if(c[0]!==titleE)ixOff();scrE.replaceChildren(...c);scrE.hidden=!c.length};
 const B=(t,f,cl)=>h('button',{class:'knb'+(cl?' '+cl:''),type:'button',onclick:e=>{KV.SND.ui();f(e)}},t);
 // ---- the joystick: appears wherever your thumb lands
-let jid=null,jx0=0,jy0=0,jx=0,jy=0,tapT=0,tapX=0,tapY=0;const keys={};
-// a double tap: on your knight it pauses, anywhere else your company dashes that way
+let jid=null,jx0=0,jy0=0,jx=0,jy=0,tapT=0,tapX=0,tapY=0,dnT=0,dnX=0,dnY=0,runX=0,runY=0;const keys={};
+// a double tap: two quick taps (not a hold to steer). On your knight it pauses, anywhere else your company dashes that way
 function jDown(e){if(!G||jid!==null)return;const now=performance.now();
- if(now-tapT<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<60){tapT=0;dbl(e.clientX,e.clientY);return}tapT=now;tapX=e.clientX;tapY=e.clientY;
+ if(now-tapT<300&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<60){tapT=0;dbl(e.clientX,e.clientY);return}dnT=now;dnX=e.clientX;dnY=e.clientY;
 jid=e.pointerId;jx0=e.clientX;jy0=e.clientY;jx=jy=0;joyE.style.left=jx0+'px';joyE.style.top=jy0+'px';joyE.hidden=false;joyE.firstChild.style.transform='';KV.SND.init()}
 function jMove(e){if(e.pointerId!==jid)return;e.preventDefault();let dx=e.clientX-jx0,dy=e.clientY-jy0;const R=56,d=Math.hypot(dx,dy);if(d>R){jx0+=dx*(d-R)/d;jy0+=dy*(d-R)/d;dx=e.clientX-jx0;dy=e.clientY-jy0;joyE.style.left=jx0+'px';joyE.style.top=jy0+'px'}
  joyE.firstChild.style.transform='translate('+dx+'px,'+dy+'px)';const m=Math.min(1,Math.hypot(dx,dy)/R);if(m<.12){jx=jy=0;return}jx=dx/Math.hypot(dx,dy)*m;jy=dy/Math.hypot(dx,dy)*m}
 function dbl(x,y){const P=myP();if(!P||P.dead||G.ended)return;const L=P.K[0],[sx,sy]=KV.toScreen(L.x,L.y,20),dx=x-sx,dy=(y-sy)/KG.CA,d=Math.hypot(dx,dy);
  if(Math.hypot(x-sx,y-sy)<60){pause();return}if(P.dc>0||P.co)return;G.dash=[Math.round(dx/d*100),Math.round(dy/d*100)]}
-function jUp(e){if(e.pointerId!==jid)return;jid=null;jx=jy=0;joyE.hidden=true}
+function jUp(e){if(e.pointerId!==jid)return;jid=null;jx=jy=0;joyE.hidden=true;const now=performance.now();
+ if(now-dnT<220&&Math.hypot(e.clientX-dnX,e.clientY-dnY)<20){tapT=now;tapX=dnX;tapY=dnY}else tapT=0}
 const KM_={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
 function kd(e){if(!G)return;if(KM_[e.code]){keys[e.code]=1;e.preventDefault()}if(e.code==='Escape'||e.code==='KeyP')pause()}
 function ku(e){delete keys[e.code]}
+// auto-run (on unless turned off): with no thumb on the stick, keep riding the last way you steered
 function joy(){let x=jx,y=jy;for(const k in keys){x+=KM_[k][0];y+=KM_[k][1]}const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
+ if(m>.05){runX=x/m;runY=y/m}else if(pro.set.run!==0){x=runX;y=runY}
  // the screen is tilted: up on the glass is north on the ground
  return[Math.round(x*100),Math.round(y*100)]}
 // ---- a run in progress
 let G=null;
 // G: {S, me, mp, host, lid, paused, acc, act, sentFor, inTick, frames, D, net, ended}
-function runStart(S,me,mp){G={S,me,mp:!!mp,paused:false,acc:0,act:0,sentFor:null,inTick:S.tick+1,frames:new Map,D:2,ended:false,...(mp||{})};
+function runStart(S,me,mp){runX=runY=0;G={S,me,mp:!!mp,paused:false,acc:0,act:0,sentFor:null,inTick:S.tick+1,frames:new Map,D:2,ended:false,...(mp||{})};
  show(load_('Saddling the horses…'));
  KV.buildAll(p=>{const b=scrE.querySelector('.knbar i');if(b)b.style.width=Math.round(p*100)+'%'}).then(()=>{if(!G)return;
   if(!KV.start(cv)){toast0('This phone can\'t draw Knights (no WebGL2)');leaveRun();return}fit();
@@ -3800,14 +3837,15 @@ function cards(){const P=myP(),co=P.co,kind=P.ck;cardE._co=co;
 function cardsHide(){cardE.hidden=true;cardE._co=null;cardE.classList.remove('kngone')}
 // ---- the heads-up display
 let hudR={};
-function hudBuild(){hudR={hearts:h('div',{class:'knhearts'}),time:h('div',{class:'kntime'}),lv:h('b',{}),xp:h('i',{}),kills:h('span',{}),gold:h('span',{}),rr:h('span',{}),dash:h('span',{class:'kndash'}),wp:h('div',{class:'knwps'}),boss:h('div',{class:'knboss',hidden:true},h('small',{},'THE GRAVELORD'),h('div',{},h('i',{})))};
- hudE.replaceChildren(h('div',{class:'kntop'},hudR.hearts,hudR.time,h('button',{class:'knpause',type:'button','aria-label':'Pause',onclick:pause},'❚❚')),
-  h('div',{class:'knxp'},hudR.xp,hudR.lv),h('div',{class:'knstat'},hudR.kills,hudR.gold,hudR.rr,hudR.dash),hudR.wp,hudR.boss)}
+function hudBuild(){hudR={hearts:h('div',{class:'knhearts'}),time:h('div',{class:'kntime'}),lv:h('b',{}),xp:h('i',{}),kills:h('span',{}),gold:h('span',{}),rr:h('span',{}),dash:h('span',{class:'kndash'}),run:h('button',{class:'knrun',type:'button',onclick:()=>{pro.set.run=pro.set.run===0?1:0;savePro();runBtn()}},'Auto-run'),wp:h('div',{class:'knwps'}),boss:h('div',{class:'knboss',hidden:true},h('small',{},''),h('div',{},h('i',{})))};
+ hudE.replaceChildren(h('div',{class:'kntop'},hudR.hearts,hudR.time,hudR.run,h('button',{class:'knpause',type:'button','aria-label':'Pause',onclick:pause},'❚❚')),
+  h('div',{class:'knxp'},hudR.xp,hudR.lv),h('div',{class:'knstat'},hudR.kills,hudR.gold,hudR.rr,hudR.dash),hudR.wp,hudR.boss);runBtn()}
+function runBtn(){hudR.run.classList.toggle('on',pro.set.run!==0)}
 let hudK='';
 function hud(){const S=G.S,P=myP();if(!P)return;
  const k=[P.hp,P.hm,P.lv,Math.floor(S.tick/TK),P.kills,P.gold,P.rr,P.W.map(w=>w.k+w.lv).join(),Object.keys(P.I).join(),P.dead,Math.ceil((P.dc|0)/TK)].join('|');
  hudR.xp.style.width=(P.xp/KS.need(P.lv)*100).toFixed(1)+'%';
- const bo=S.boss&&S.en.find(e=>e.i===S.boss);hudR.boss.hidden=!bo;if(bo)hudR.boss.querySelector('i').style.width=(bo.hp/bo.hm*100).toFixed(1)+'%';
+ const bo=S.boss&&S.en.find(e=>e.i===S.boss);hudR.boss.hidden=!bo;if(bo){hudR.boss.firstChild.textContent=D.enemies[bo.k].n.toUpperCase()}if(bo)hudR.boss.querySelector('i').style.width=(bo.hp/bo.hm*100).toFixed(1)+'%';
  tags();if(k===hudK)return;hudK=k;
  const hs=[];for(let i=0;i<P.hm;i+=2){const v=Math.min(2,Math.max(0,P.hp-i));hs.push(h('i',{class:'knh h'+v}))}hudR.hearts.replaceChildren(...hs);
  const t=Math.floor(S.tick/TK);hudR.time.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');hudR.lv.textContent='Lv '+P.lv;
@@ -4000,7 +4038,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.3.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.4.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
