@@ -131,7 +131,9 @@ A survivors-style game for phones, dark fantasy, full 3D on the GPU (WebGL2). Re
 - Pole Arm lunge (v0.4.2, stacking from v0.4.3, the owner's design): every third thrust stores a lunge (`w.lg`, no cap). Stored lunges fire one per thrust, only toward a target within 60° of where you're riding (`lungeCos`). Before, most lunges pulled you sideways or back into enemies. They show as gold dots in rings under the knight, 16 to a ring (up to 80 dots drawn).
 
 ### Main menu (v0.2.0)
-- Your knight sits at the top: a 3D picture (drawn once on a throwaway drawing surface, a few kept) with ‹ › arrows through the knights you have met. A locked one shows dimmed with an "Unlock" button. A colour swatch beside the picture opens a dropdown of the 12 colours.
+- Your knight sits at the top: a 3D picture (drawn once on a throwaway drawing surface, a few kept) with ‹ › arrows through the knights. A found but locked one shows dimmed with an "Unlock" button. A colour swatch beside the picture opens a dropdown of the 12 colours.
 - Below: Continue / Rejoin when there is something to go back to, Ride out alone, then "Battles waiting": open lobbies kept live (a stream on `/kn/ix` that runs only while the title shows and the screen is on), tap one to join. Your own saved battles show there too with Resume and ✕. Then Host a battle, Settings, Back to Lovecraft.
 - Sideways: picture on the left, buttons on the right.
+- (v0.4.4) The arrows go through every knight. Not found yet: black shape plus how to find it (beat a boss or mini-boss and pick it from the drop), no Unlock button. Found knights are saved the moment you take one in a run, not only when the run ends.
+- (v0.4.4) Menu pictures share one hidden drawing surface that stays up while the menus show (`picOff` frees it when a run starts or Knights closes). Making a new one per picture froze every arrow tap for about 1s.
 - The end screen's way out is called "Main menu".

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.38.3">
+<meta name="lcver" content="0.38.4">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1270,7 +1270,7 @@ body.ifon{overflow:hidden}
 .kncol{aspect-ratio:1;border-radius:50%;border:2px solid #0006;background:var(--c)}.kncol.on{border-color:#fff;box-shadow:0 0 12px var(--c)}
 .knpick{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px}
 .knpk{position:relative;justify-self:center;width:min(100%,34vh);aspect-ratio:1}
-.knhp,.knhp canvas{width:100%;height:100%;display:block}.knlockd canvas{filter:brightness(.5) saturate(.2)}
+.knhp,.knhp canvas{width:100%;height:100%;display:block}.knlockd canvas{filter:brightness(.5) saturate(.2)}.knunf canvas{filter:brightness(0) opacity(.55)}
 .knnav{height:72px;border-radius:12px;border:1px solid #3a2a20;background:#140d0aa8;color:#f0c985;font-size:34px;line-height:1}
 .knpcol{position:absolute;top:4px;right:0}
 .knsw{width:36px;height:36px;border-radius:50%;border:2px solid #fffa;background:var(--c);box-shadow:0 0 12px var(--c),0 2px 6px #000a}
@@ -1471,11 +1471,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.38.3</div>
+<div id="ver">v0.38.4</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.38.3";
+const LCVER="0.38.4";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -3386,7 +3386,7 @@ function buildAll(onp){return new Promise(ok=>{const J=JOBS().filter(j=>!CPU[j[0
 function heroes(L){for(const k of L)hero(k)}
 function hero(k){const key='h:'+k;if(!CPU[key])CPU[key]=KM.knightModels(H.knight,k,1);if(!MD[key])MD[key]=KG.addModel(CPU[key]);return MD[key]}
 let cv=null,on=false;
-function start(canvas){cv=canvas;if(!KG.init(cv))return false;for(const k in MD)delete MD[k];for(const k in CPU)if(!k.startsWith('h:'))MD[k]=KG.addModel(CPU[k]);on=true;reset();return true}
+function start(canvas){picOff();cv=canvas;if(!KG.init(cv))return false;for(const k in MD)delete MD[k];for(const k in CPU)if(!k.startsWith('h:'))MD[k]=KG.addModel(CPU[k]);on=true;reset();return true}
 function stop(){on=false;KG.dispose();for(const k in MD)delete MD[k];SND.off()}
 // ---- view state
 let S=null,me=0,vt=0,stopT=0,shake=0,hurtF=0,fade=0;const anim={},hurtT={},corpses=[],drops=[],nums=[],fxl=[],embers=[];
@@ -3606,13 +3606,14 @@ function toScreen(x,y,z){const sx=(x-cam.x)*cam.s,sy=((y-cam.y)*KG.CA-(z||0)*KG.
 const PORT={};
 function portraits(keys,color){const out={};for(const k of keys){const id=k+':'+color;if(!PORT[id]){const M=KM.kpose({t:1,sp:0,cyc:0,w:k,ap:-1,poleT:.2,ball:[4,-10,6]},{}),pm=new Float32Array(384);KG.figure(M,0,0,0,-.75,1,pm);
   const o={ps:1.5,np:22,d1:dyeOf(color),fl:KM.WM[k].fl||Z4,cl:[1,0,0,0]};PORT[id]=KG.portrait(220,220,-2,-28,2.6,[{m:MD.base,pm,o},{m:MD['c:'+k],pm,o}])}out[k]=PORT[id]}return out}
-// your knight on the title screen: drawn once on a throwaway drawing surface while no battle runs; the last few are kept
-const HP=new Map;
-function heroPic(k,c){const id=k+':'+c;if(HP.has(id)||on)return HP.get(id)||null;const t=document.createElement('canvas');if(!KG.init(t))return null;
+// your knight on the title screen: drawn on one hidden drawing surface that stays up while the menus show (setting one up costs about a second), the last few pictures kept
+const HP=new Map,PM={};let picOn=false;
+function picOff(){if(!picOn)return;KG.dispose();picOn=false;for(const k in PM)delete PM[k]}
+function heroPic(k,c){const id=k+':'+c;if(HP.has(id)||on)return HP.get(id)||null;if(picOn&&KG.lost)picOff();if(!picOn){if(!KG.init(document.createElement('canvas')))return null;picOn=true}
  if(!CPU.base)CPU.base=KM.baseModel(H.base);if(!CPU['h:'+k])CPU['h:'+k]=KM.knightModels(H.knight,k,1);
  const M=KM.kpose({t:1,sp:0,cyc:0,turn:0,aim:0,w:k,ap:-1,poleT:.2,ball:[4,-10,6]},{}),pm=new Float32Array(384);KG.figure(M,0,0,0,-.75,1,pm);
  const o={ps:3,np:22,d1:dyeOf(c),fl:KM.WM[k].fl||Z4,cl:[1,0,0,0],cl2:[0,0,0,0]};
- const pic=KG.portrait(512,512,-2,-28,5.5,[{m:KG.addModel(CPU.base),pm,o},{m:KG.addModel(CPU['h:'+k]),pm,o}]);KG.dispose();
+ const pic=KG.portrait(512,512,-2,-28,5.5,[{m:PM.base||(PM.base=KG.addModel(CPU.base)),pm,o},{m:PM[k]||(PM[k]=KG.addModel(CPU['h:'+k])),pm,o}]);
  HP.set(id,pic);if(HP.size>6)HP.delete(HP.keys().next().value);return pic}
 // ---- sound, made on the spot
 const SND=(()=>{let AC=null,out=null,last={},amb=null;
@@ -3643,7 +3644,7 @@ const SND=(()=>{let AC=null,out=null,last={},amb=null;
   heal(){if(!ok())return;tone('sine',523,1046,.4,.18,.05)},pick(){if(!ok())return;tone('triangle',660,990,.15,.15)},
   ui(){if(!ok()||lim('ui',40))return;tone('triangle',700,600,.05,.08)}}})();
 let combo=0,cT=0;
-return{buildAll,heroes,get built(){return built},start,stop,use,frame,events,toScreen,portraits,heroPic,set,SND,cam,get stopT(){return stopT},set stopT(v){stopT=v},reset}})();
+return{buildAll,heroes,get built(){return built},start,stop,use,frame,events,toScreen,portraits,heroPic,picOff,set,SND,cam,get stopT(){return stopT},set stopT(v){stopT=v},reset}})();
 // ===== Knights: screens, controls, saving and playing together =====
 const KN=(()=>{
 const D=KD,TK=D.tick,TDT=1/TK,LK='lovecraft.kn';
@@ -3708,7 +3709,7 @@ function inputNow(){if(G.dash){const d=G.dash;G.dash=null;return[d[0],d[1],10]}c
 function soloTick(dt){const P=myP();if(G.paused||G.ended||(P.co&&!G.act)){G.acc=0;return}
  if(KV.stopT>0){KV.stopT-=dt;return}
  G.acc+=dt;let n=0;while(G.acc>=TDT&&n<4){G.acc-=TDT;n++;KS.step(G.S,[inputNow()]);after();if(G.ended||P.co)break}if(n>=4)G.acc=0}
-function after(){KV.events(KS.EV);const P=myP();if(P.co&&cardE._co!==P.co)cards();if(!P.co&&!cardE.hidden)cardsHide();
+function after(){KV.events(KS.EV);const P=myP();const nw=P.disc.filter(k=>!pro.disc.includes(k));if(nw.length){(G.nw=G.nw||[]).push(...nw);pro.disc.push(...nw);savePro()}if(P.co&&cardE._co!==P.co)cards();if(!P.co&&!cardE.hidden)cardsHide();
  if(G.S.over&&!G.ended){G.ended=true;setTimeout(end,G.S.win?1800:1400)}}
 // ---- playing together: one phone (the host) gathers everyone's steering and hands out each moment of the battle to all
 function mpTick(dt){const N=G.net,F=G.frames;N.pump(dt);if(G.ended)return;
@@ -3880,7 +3881,7 @@ function resume(){if(!G)return;show();if(G.mp){G.away=0;G.net.away(0)}else G.pau
 function away(){if(!G||G.ended)return;if(scrE.hidden)pause();if(G.mp&&G.host)G.net.saveNow();KV.SND.off()}
 function saveSolo(){if(G&&!G.mp&&!G.ended)try{localStorage.setItem(LK+'.run',JSON.stringify(G.S))}catch(e){}}
 function end(){if(!G)return;const S=G.S,P=myP(),gold=KS.endGold(S,G.me),t=Math.floor(S.tick/TK);
- pro.gold+=gold;const nw=P.disc.filter(k=>pro.disc.indexOf(k)<0);pro.disc=[...new Set(pro.disc.concat(P.disc))];savePro();try{localStorage.removeItem(LK+'.run')}catch(e){}
+ pro.gold+=gold;const nw=G.nw||[];savePro();try{localStorage.removeItem(LK+'.run')}catch(e){}
  if(G.mp&&G.host){del('/ix/'+G.lid);del('/l/'+G.lid);try{localStorage.removeItem(LK+'.mp')}catch(e){}}
  pro.xp=(pro.xp||0)+Math.round(t/30+P.kills/40);try{LC.addXp('kn',pro.xp)}catch(e){}
  const tot=Object.values(P.dmg).reduce((a,b)=>a+b,0)||1;
@@ -3904,14 +3905,14 @@ function title(){scr='title';sel=pro.w;const sv=savedSolo(),mp=savedMp();
     B('Back to Lovecraft',()=>{shut();LC.show&&LC.show()},'knghost'))));
  show(titleE);lobList();ixOn()}
 // your knight: the arrows go through the knights you have met, the swatch opens your colours
-function picker(){const all=Object.keys(D.weapons).filter(k=>pro.unl.includes(k)||pro.disc.includes(k)),k=sel,un=pro.unl.includes(k),i=all.indexOf(k);
+function picker(){const all=Object.keys(D.weapons),k=sel,un=pro.unl.includes(k),fd=pro.disc.includes(k),i=all.indexOf(k);
  const step=d=>{sel=all[(i+d+all.length)%all.length];if(pro.unl.includes(sel)){pro.w=sel;savePro()}repick()};
- const pic=h('div',{class:'knhp'+(un?'':' knlockd')}),dd=h('div',{class:'kndd',hidden:true},...COLS.map(c=>h('button',{type:'button',class:'kncol'+(pro.c===c?' on':''),style:'--c:'+css(c),'aria-label':c,onclick:()=>{pro.c=c;savePro();repick()}})));
+ const pic=h('div',{class:'knhp'+(un?'':fd?' knlockd':' knunf')}),dd=h('div',{class:'kndd',hidden:true},...COLS.map(c=>h('button',{type:'button',class:'kncol'+(pro.c===c?' on':''),style:'--c:'+css(c),'aria-label':c,onclick:()=>{pro.c=c;savePro();repick()}})));
  const d=h('div',{class:'knpick'},h('button',{type:'button',class:'knnav','aria-label':'Previous knight',onclick:()=>step(-1)},'‹'),
   h('div',{class:'knpk'},pic,h('div',{class:'knpcol'},h('button',{type:'button',class:'knsw',style:'--c:'+css(pro.c),'aria-label':'Your colour',onclick:e=>{e.stopPropagation();dd.hidden=!dd.hidden}}),dd)),
   h('button',{type:'button',class:'knnav','aria-label':'Next knight',onclick:()=>step(1)},'›'),
-  h('div',{class:'knpinfo'},h('b',{},WN(k)),h('small',{},D.weapons[k].d),
-   un?null:B('Unlock this knight · ⛀'+D.gold.unlock,()=>{if(pro.gold<D.gold.unlock){toast0('Not enough gold yet');return}pro.gold-=D.gold.unlock;pro.unl.push(k);pro.w=k;savePro();title()},'kngo')));
+  h('div',{class:'knpinfo'},h('b',{},WN(k)),h('small',{},fd?D.weapons[k].d:'Not found yet. Beat a boss or a roaming mini-boss and pick this knight from what it drops, then unlock it here.'),
+   un||!fd?null:B('Unlock this knight · ⛀'+D.gold.unlock,()=>{if(pro.gold<D.gold.unlock){toast0('Not enough gold yet');return}pro.gold-=D.gold.unlock;pro.unl.push(k);pro.w=k;savePro();title()},'kngo')));
  const c=KV.heroPic(k,pro.c);if(c)pic.append(c);else setTimeout(()=>{const c=KV.heroPic(k,pro.c);if(c&&pic.isConnected)pic.append(c)},30);
  return d}
 function repick(){const o=titleE&&titleE.querySelector('.knpick');if(o)o.replaceWith(picker())}
@@ -3985,7 +3986,7 @@ async function rejoin(o){const L=await jget('/l/'+o.lid);if(!L||L.st!=='run'){tr
  runMp(o.S,o.lid,L.h===meId(),L.h)}
 // ---- open and close
 function open(){if(!el)build();loadPro();el.hidden=false;document.body.classList.add('knon');title();pullPro()}
-function shut(){if(G)leaveRun();if(lob)lobLeave(true);ixOff();if(el)el.hidden=true;document.body.classList.remove('knon');LC.back('kn')}
+function shut(){if(G)leaveRun();KV.picOff();if(lob)lobLeave(true);ixOff();if(el)el.hidden=true;document.body.classList.remove('knon');LC.back('kn')}
 const ixBack=()=>{if(scr==='title'&&el&&!el.hidden&&!document.hidden)ixOn()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){away();ixOff()}else ixBack()});
 addEventListener('lcaway',()=>{away();ixOff()});addEventListener('lcback',ixBack);addEventListener('pagehide',()=>{if(G&&G.mp&&G.host)G.net.saveNow();saveSolo()});
@@ -4049,7 +4050,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.4.3'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.4.4'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
