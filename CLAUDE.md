@@ -94,7 +94,8 @@ A survivors-style game for phones, dark fantasy, full 3D on the GPU (WebGL2). Re
 
 ### How it works (keep these)
 - The simulation is deterministic lockstep at 30 ticks a second: its own random numbers and its own sin/cos (no `Math.sin`/`Math.random` in `KS`), plain JSON state, `KS.hash` to check sync. Any change to `KS` must keep this.
-- Multiplayer is a star: clients send input to the host; the host sends one frame per tick with everyone's input. WebRTC data channel when it connects, Firebase relay otherwise. Input delay: host 2 ticks, direct 4, relay 9 (0.1–0.3s, which the owner accepted).
+- Multiplayer is a star: clients send input to the host; the host sends one frame per tick with everyone's input. WebRTC data channel when it connects, Firebase relay otherwise.
+- The host never waits for late input (v0.4.1). Before that, a slow link slowed the whole game for everyone (20% speed in a test with 0.6s round trips). Each guest's newest input goes into the host's next frame: extra joystick inputs are dropped, taps and dashes never are. A missing input repeats the last joystick. The host only stops when a guest is away or hasn't been heard from in 2.5s. Guests keep a small buffer of frames that grows after a stall and shrinks when things are calm. A guest on the relay feels its own steering late (about the round trip), but the game no longer slows down.
 - Models are 3D point clouds built from shapes in code, built in small time slices on open. Capes are cloth moved on the GPU. Detail drops by using fewer, bigger points when the frame gets slow; the screen resolution is never lowered.
 - Leaving the screen always pauses (solo and multiplayer). In multiplayer, if a player leaves, everyone waits with "Waiting for (name) to reconnect". The host can save and stop; the lobby can be resumed later.
 - The renderer releases its GPU context when a run ends, so every run gets a fresh canvas.

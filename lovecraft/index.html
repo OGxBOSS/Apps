@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.38.0">
+<meta name="lcver" content="0.38.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1471,11 +1471,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.38.0</div>
+<div id="ver">v0.38.1</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.38.0";
+const LCVER="0.38.1";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -3689,8 +3689,8 @@ function joy(){let x=jx,y=jy;for(const k in keys){x+=KM_[k][0];y+=KM_[k][1]}cons
  return[Math.round(x*100),Math.round(y*100)]}
 // ---- a run in progress
 let G=null;
-// G: {S, me, mp, host, lid, paused, acc, act, sentFor, inTick, frames, D, net, ended}
-function runStart(S,me,mp){runX=runY=0;G={S,me,mp:!!mp,paused:false,acc:0,act:0,sentFor:null,inTick:S.tick+1,frames:new Map,D:2,ended:false,...(mp||{})};
+// G: {S, me, mp, host, lid, paused, acc, act, sentFor, inTick, frames, buf, net, ended}
+function runStart(S,me,mp){runX=runY=0;G={S,me,mp:!!mp,paused:false,acc:0,act:0,sentFor:null,inTick:S.tick+1,frames:new Map,buf:3,ended:false,...(mp||{})};
  show(load_('Saddling the horses…'));
  KV.buildAll(p=>{const b=scrE.querySelector('.knbar i');if(b)b.style.width=Math.round(p*100)+'%'}).then(()=>{if(!G)return;
   if(!KV.start(cv)){toast0('This phone can\'t draw Knights (no WebGL2)');leaveRun();return}fit();
@@ -3708,13 +3708,18 @@ function soloTick(dt){const P=myP();if(G.paused||G.ended||(P.co&&!G.act)){G.acc=
 function after(){KV.events(KS.EV);const P=myP();if(P.co&&cardE._co!==P.co)cards();if(!P.co&&!cardE.hidden)cardsHide();
  if(G.S.over&&!G.ended){G.ended=true;setTimeout(end,G.S.win?1800:1400)}}
 // ---- playing together: one phone (the host) gathers everyone's steering and hands out each moment of the battle to all
-function mpTick(dt){const N=G.net;N.pump(dt);if(G.ended)return;
+function mpTick(dt){const N=G.net,F=G.frames;N.pump(dt);if(G.ended)return;
+ // a guest sends its steering at a steady pace; the host fits it into the next moment it hands out
+ if(!G.host){G.sa=Math.min((G.sa||0)+dt,.2);while(G.sa>=TDT){G.sa-=TDT;if(!G.away&&N.welcome)N.input(0,inputNow())}
+  // keep a few moments in hand so an uneven connection plays smoothly; more after a stall, fewer once it runs calm
+  if(G.hold){if(F.size<G.buf){G.acc=0;return}G.hold=0}
+  if((G.calm=(G.calm||0)+dt)>5){G.calm=0;if(G.buf>2)G.buf--}}
  G.acc+=dt;let n=0;
- while(G.acc>=TDT&&n<6){if(!G.away&&G.inTick<=G.S.tick+G.D){N.input(G.inTick,inputNow());G.inTick++}
-  const f=G.frames.get(G.S.tick+1);if(!f){G.acc=Math.min(G.acc,TDT);break}
-  G.frames.delete(G.S.tick+1);KS.step(G.S,f);N.check&&N.check();after();G.acc-=TDT;n++}
+ while(G.acc>=TDT&&n<6){if(G.host&&!G.away&&G.inTick<=G.S.tick+1){N.input(G.inTick,inputNow());G.inTick++}
+  const f=F.get(G.S.tick+1);if(!f){G.acc=Math.min(G.acc,TDT);if(!G.host&&N.welcome){G.hold=1;G.calm=0;G.buf=Math.min(G.buf+2,15)}break}
+  F.delete(G.S.tick+1);KS.step(G.S,f);N.check&&N.check();after();G.acc-=TDT;n++}
  // fall behind? catch up quietly
- while(G.frames.size>3&&G.frames.has(G.S.tick+1)&&n<14){const f=G.frames.get(G.S.tick+1);G.frames.delete(G.S.tick+1);KS.step(G.S,f);after();n++}
+ while(F.size>G.buf+4&&F.has(G.S.tick+1)&&n<14){const f=F.get(G.S.tick+1);F.delete(G.S.tick+1);KS.step(G.S,f);after();n++}
  const w=N.waiting();waitE.hidden=!w;if(w)waitE.textContent=w}
 // a connection to the host or to one player: a direct phone-to-phone channel when it can be made, the database otherwise
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
@@ -3729,59 +3734,62 @@ function Net(lid,host,ids,hid){// ids: player ids in battle order; hid: the host
  const seen={},q=()=>Date.now()*100+(++qc%100),posted=[],took=[];// relay batches carry a rising stamp; old ones get tidied away
  const n={go,pump,input,waiting,close,check:null,saveNow,peers};
  // --- host side
- let next=1;const IN=new Map,ring=new Map,aw=new Set,gone=new Set;
- function hostGot(pi,k,v){if(k<next)return;let r=IN.get(k);if(!r)IN.set(k,r=new Array(ids.length).fill(null));if(!r[pi])r[pi]=v;emit()}
- function emit(){const out=[];for(;;){const r=IN.get(next);if(r)for(const gi of gone)if(!r[gi])r[gi]=[0,0,8];if(!r||r.some(x=>!x))break;IN.delete(next);ring.set(next,r);ring.delete(next-900);G.frames.set(next,r);out.push(r);next++}
+ // the host never waits for late steering: each guest's newest steering goes into the next moment (taps and dashes are never dropped).
+ // It only stops for a guest who stepped away or has gone quiet.
+ let next=1;const own=new Map,ring=new Map,aw=new Set,gone=new Set,Q=ids.map(()=>[]),last=ids.map(()=>[0,0,0]),heard={};
+ const stuck=()=>{const t=Date.now();return ids.filter((id,i)=>i!==seat&&!gone.has(i)&&(aw.has(id)||!(t-heard[id]<2500)))};
+ function take(i){const q=Q[i];while(q.length>2){const j=!q[0][2]?0:!q[1][2]?1:-1;if(j<0)break;q.splice(j,1)}
+  const v=q.shift();if(!v)return[last[i][0],last[i][1],0];if(!v[2])last[i]=v;return v}
+ function emit(){if(stuck().length)return;const out=[];while(own.has(next)){const r=ids.map((id,i)=>i===seat?own.get(next):gone.has(i)?[0,0,8]:take(i));
+  own.delete(next);ring.set(next,r);ring.delete(next-900);G.frames.set(next,r);out.push(r);next++}
   if(out.length){const m={t:'f',s:next-out.length,v:out};if(G.S.tick%90<out.length)m.h=[G.S.tick,KS.hash(G.S)];bcast(m)}}
  function bcast(m){let rel=false;for(const id in peers){const p=peers[id];if(p.dc&&p.dc.readyState==='open')p.dc.send(JSON.stringify(m));else rel=true}if(rel)dn.push(m)}
  function to(id,m){const p=peers[id];if(p&&p.dc&&p.dc.readyState==='open')p.dc.send(JSON.stringify(m));else dn.push({...m,to:id})}
- async function sendSnap(id){const need=next;await jput('/l/'+lid+'/sn/'+id,{S:JSON.stringify(G.S),k:G.S.tick});
-  const fr=[];for(let k=G.S.tick+1;k<next;k++)if(ring.has(k))fr.push(ring.get(k));to(id,{t:'sn',need,s:G.S.tick+1,v:fr})}
- function hostMsg(from,m){const pi=ids.indexOf(from);if(pi<0)return;const p=peers[from]||(peers[from]={});p.seen=Date.now();
-  if(m.t==='i'){m.v.forEach((v,j)=>hostGot(pi,m.s+j,v))}
-  else if(m.t==='hi'){aw.delete(from);if(m.k===G.S.tick||(m.k>0&&m.k<G.S.tick&&ring.has(m.k+1)&&m.k>=G.S.tick-600)){const fr=[];for(let k=m.k+1;k<next;k++)fr.push(ring.get(k));to(from,{t:'wl',need:needOf(pi),s:m.k+1,v:fr})}else sendSnap(from)}
+ async function sendSnap(id){await jput('/l/'+lid+'/sn/'+id,{S:JSON.stringify(G.S),k:G.S.tick});
+  const fr=[];for(let k=G.S.tick+1;k<next;k++)if(ring.has(k))fr.push(ring.get(k));to(id,{t:'sn',s:G.S.tick+1,v:fr})}
+ function hostMsg(from,m){const pi=ids.indexOf(from);if(pi<0)return;peers[from]=peers[from]||{};heard[from]=Date.now();
+  if(m.t==='i'){Q[pi].push(...m.v);emit()}
+  else if(m.t==='hi'){aw.delete(from);if(m.k===G.S.tick||(m.k>0&&m.k<G.S.tick&&ring.has(m.k+1)&&m.k>=G.S.tick-600)){const fr=[];for(let k=m.k+1;k<next;k++)fr.push(ring.get(k));to(from,{t:'wl',s:m.k+1,v:fr})}else sendSnap(from)}
   else if(m.t==='aw'){if(m.v)aw.add(from);else aw.delete(from)}
   else if(m.t==='bye'){aw.add(from)}}
- const needOf=pi=>{let k=next;while(IN.get(k)&&IN.get(k)[pi])k++;return k};
  // --- client side
  function cliMsg(m){lastHost=Date.now();
   if(m.to&&m.to!==me)return;
   if(m.t==='f'){m.v.forEach((v,j)=>{const k=m.s+j;if(k>G.S.tick)G.frames.set(k,v)});if(m.h)hashes.set(m.h[0],m.h[1])}
-  else if(m.t==='wl'){m.v.forEach((v,j)=>{const k=m.s+j;if(k>G.S.tick)G.frames.set(k,v)});G.inTick=Math.max(m.need,G.S.tick+1);n.welcome=1}
-  else if(m.t==='sn'){jget('/l/'+lid+'/sn/'+me).then(o=>{if(!o||!G)return;G.S=JSON.parse(o.S);KV.use(G.S,G.me);KV.reset();G.frames.clear();m.v.forEach((v,j)=>G.frames.set(m.s+j,v));G.inTick=m.need;n.welcome=1;cardsHide()})}
+  else if(m.t==='wl'){m.v.forEach((v,j)=>{const k=m.s+j;if(k>G.S.tick)G.frames.set(k,v)});n.welcome=1}
+  else if(m.t==='sn'){jget('/l/'+lid+'/sn/'+me).then(o=>{if(!o||!G)return;G.S=JSON.parse(o.S);KV.use(G.S,G.me);KV.reset();G.frames.clear();m.v.forEach((v,j)=>G.frames.set(m.s+j,v));n.welcome=1;cardsHide()})}
   else if(m.t==='st'){n.st=m;n.stAt=Date.now()}
   else if(m.t==='save'){toast0('The host saved the game. You can carry on together later');G.saved=1;leaveRun(true)}}
  const hashes=new Map;
  n.check=host?null:()=>{const hh=hashes.get(G.S.tick);if(hh!==undefined){hashes.delete(G.S.tick);if(hh!==KS.hash(G.S)){send({t:'hi',k:-1});n.welcome=0}}};
  function send(m){if(host)return;const p=peers.h;if(p&&p.dc&&p.dc.readyState==='open')p.dc.send(JSON.stringify(m));else up.push(m)}
  let pend=null;
- function input(k,v){if(host){hostGot(seat,k,v);return}if(!pend||pend.s+pend.v.length!==k){if(pend)send(pend);pend={t:'i',s:k,v:[]}}pend.v.push(v)}
+ function input(k,v){if(host){own.set(k,v);emit();return}(pend||(pend={t:'i',v:[]})).v.push(v)}
  // --- links
  function onMsg(from,s){let m;try{m=JSON.parse(s)}catch(e){return}if(host)hostMsg(from,m);else cliMsg(m)}
  function relayIn(path,d){if(!d||typeof d!=='object')return;const L=path==='/'?d:{[path.slice(1).split('/')[0]]:d};for(const k in L){const x=L[k];if(!x||!x.m)continue;const f=x.f||'h';if(host)took.push(k);if(x.q<=(seen[f]||0))continue;seen[f]=x.q;
    for(const m of x.m){if(host)hostMsg(f,m);else if(!(peers.h&&peers.h.dc&&peers.h.dc.readyState==='open')||m.to||m.t==='sn')cliMsg(m)}}}
  async function dial(){// a client asks the host for a direct channel
   const pc=new RTCPeerConnection(ICE),dc=pc.createDataChannel('k',{ordered:true}),nonce=Math.random().toString(36).slice(2,8);peers.h={pc,dc};
-  dc.onopen=()=>{G.D=4;send({t:'hi',k:G.S.tick})};dc.onmessage=e=>onMsg('h',e.data);dc.onclose=()=>{if(!G||G.net!==n)return;G.D=9;if(started&&G)setTimeout(()=>{if(G&&G.net===n)dial()},3000)};
+  dc.onopen=()=>send({t:'hi',k:G.S.tick});dc.onmessage=e=>onMsg('h',e.data);dc.onclose=()=>{if(!G||G.net!==n)return;if(started)setTimeout(()=>{if(G&&G.net===n)dial()},3000)};
   await pc.setLocalDescription(await pc.createOffer());await gathered(pc);
   await jput('/l/'+lid+'/sig/'+hid+'/'+me,{o:pc.localDescription.sdp,n:nonce});
   const ss=stream('/l/'+lid+'/sig/'+me+'/'+hid,(p,d)=>{if(d&&d.a&&d.n===nonce&&pc.signalingState==='have-local-offer'){pc.setRemoteDescription({type:'answer',sdp:d.a}).catch(()=>{});ss.close()}});
   setTimeout(()=>ss.close(),20000)}
  async function answer(from,d){if(!ids.includes(from)||!d||!d.o)return;const old=peers[from];if(old&&old.nonce===d.n)return;if(old&&old.pc)try{old.pc.close()}catch(e){}
-  const pc=new RTCPeerConnection(ICE),p=peers[from]={pc,nonce:d.n,seen:Date.now()};pc.ondatachannel=e=>{p.dc=e.channel;p.dc.onmessage=x=>onMsg(from,x.data)};
+  const pc=new RTCPeerConnection(ICE),p=peers[from]={pc,nonce:d.n};pc.ondatachannel=e=>{p.dc=e.channel;p.dc.onmessage=x=>onMsg(from,x.data)};
   await pc.setRemoteDescription({type:'offer',sdp:d.o});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);jput('/l/'+lid+'/sig/'+from+'/'+me,{a:pc.localDescription.sdp,n:d.n})}
- function go(){started=true;G.D=host?2:9;next=G.S.tick+1;
+ function go(){started=true;next=G.S.tick+1;
   relS=stream('/l/'+lid+(host?'/up':'/dn'),relayIn);
   if(host){sigS=stream('/l/'+lid+'/sig/'+me,(p,d)=>{if(p==='/'){for(const f in d||{})answer(f,d[f])}else answer(p.slice(1).split('/')[0],d)})}
   else{dial();send({t:'hi',k:G.S.tick})}}
- function pump(dt){if(pend&&pend.v.length>=3){send(pend);pend=null}
-  if(!host&&pend&&pend.v.length){send(pend);pend=null}
+ function pump(dt){if(pend){send(pend);pend=null}if(host)emit();
   upT+=dt;if(upT>.1){upT=0;
    if(up.length){jput('/l/'+lid+'/up',{f:me,q:q(),m:up.splice(0)},'POST')}
    if(dn.length){jput('/l/'+lid+'/dn',{q:q(),m:dn.splice(0)},'POST').then(r=>{if(r&&r.name)posted.push([r.name,Date.now()])})}
    if(host&&(posted.length||took.length)&&Math.random()<.02){const t=Date.now(),o={},u={};while(posted.length&&t-posted[0][1]>30000)o[posted.shift()[0]]=null;for(const k of took.splice(0))u[k]=null;
     if(Object.keys(o).length)jput('/l/'+lid+'/dn',o,'PATCH');if(Object.keys(u).length)jput('/l/'+lid+'/up',u,'PATCH')}}
-  if(host){stT+=dt;if(stT>.5){stT=0;const wt=[];if(G.S.tick+1>=next)ids.forEach((id,i)=>{if(i!==seat&&!gone.has(i)&&!(IN.get(next)&&IN.get(next)[i]))wt.push(id)});n.wt=wt;bcast({t:'st',aw:[...aw],wt})}
+  if(host){stT+=dt;if(stT>.5){stT=0;const wt=G.S.tick+1>=next?stuck():[];n.wt=wt;bcast({t:'st',aw:[...aw],wt})}
    snapT+=dt;if(snapT>20){snapT=0;saveNow()}}
   if(!host&&!n.welcome&&started&&(n.hiT=(n.hiT||0)+dt)>2){n.hiT=0;send({t:'hi',k:G.S.tick})}}
  function nm(id){const i=ids.indexOf(id);return i>=0?G.S.pl[i].n:'a player'}
@@ -4038,7 +4046,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.4.0'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.4.1'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
