@@ -2,7 +2,7 @@
 
 Two single-file web apps on GitHub Pages (ogxboss.github.io/Apps). Whatever is on `main` is live, so merging = shipping.
 
-- `lovecraft/` – Lovecraft, a game launcher: Iron Fall, Door Wars, and Crimson (code name, in progress).
+- `lovecraft/` – Lovecraft, a game launcher: Iron Fall, Door Wars, Crimson (code name) and Knights (working name).
 - `street-sheet/` – Street Sheet, a door-to-door sales tracker. It also opens Door Wars from Lovecraft (see below).
 - `.github/workflows/` – push-notification watchers (`lovecraft-alerts.yml`, `street-sheet-alerts.yml`) that run on a 5-minute cron.
 
@@ -19,7 +19,7 @@ Two single-file web apps on GitHub Pages (ogxboss.github.io/Apps). Whatever is o
   - Lovecraft: `VER="x.y.z"` in `lovecraft/index.html`.
   - Street Sheet: `const VER="x.y.z",LOG=[...]` plus `<div id="ver">` in `street-sheet/index.html`.
 - Patch notes are written for players and users: plain language, no code talk.
-- Try to Keep `lovecraft/index.html` small. It is about 1.66 MB now.
+- Keep `lovecraft/index.html` lean: efficient code, no bloat. It is about 1.94 MB now (the owner does not mind the size itself).
 - Coins come only from games and wagers. No other way to earn coins.
 - Nothing paid: no paid services, APIs or hosting. No second app.
 - Performance matters on phones. Nothing may keep running in the background:
@@ -80,3 +80,32 @@ A new game inside Lovecraft. Record design decisions here as they are made, so l
 - Hub: title reads "code name" over "CRIMSON". Buttons sit at the bottom for reach, with cycling "how it works" tips above them.
 - Summons play a charge-up (tap to skip) and then a reveal. Formation tiles glow in the character's element color.
 - Sound is synthesized in code (WebAudio), with an on/off switch on the hub. The audio is suspended when the game closes.
+
+## Knights (working name, will be renamed)
+
+A survivors-style game for phones, dark fantasy, full 3D on the GPU (WebGL2). Record design decisions here as they are made.
+
+### Where it lives
+- All inside the `/*IF{*/` block, after Crimson, in this order: `KD` (every balance number, one table) + `KS` (simulation), `KB` (model builder), `KM` (models and poses), `KG` (WebGL renderer), `KV` (view: effects, gore, sound), `KN` (screens, controls, multiplayer). CSS (`.kn*`) at the end of the `/*IFC{*/` block.
+- Launcher tile key `kn`; `KN.open()` / `LC.back('kn')`; body class `knon` while open. Version `GV.kn`.
+- Save: localStorage `lovecraft.kn` (profile: gold, discovered and unlocked weapons, chosen look, settings) and `/teams/twonadt/kn/p/{id}`. Solo run in progress: `lovecraft.kn.run`. Multiplayer rejoin record: `lovecraft.kn.mp`.
+- Multiplayer: `/kn/ix/{lid}` (lobby list), `/kn/l/{lid}` (lobby, signalling `sig`, relay `up`/`dn`, snapshots `sn`/`snap`). Clean old lobbies up; the database is shared.
+
+### How it works (keep these)
+- The simulation is deterministic lockstep at 30 ticks a second: its own random numbers and its own sin/cos (no `Math.sin`/`Math.random` in `KS`), plain JSON state, `KS.hash` to check sync. Any change to `KS` must keep this.
+- Multiplayer is a star: clients send input to the host; the host sends one frame per tick with everyone's input. WebRTC data channel when it connects, Firebase relay otherwise. Input delay: host 2 ticks, direct 4, relay 9 (0.1–0.3s, which the owner accepted).
+- Models are 3D point clouds built from shapes in code, built in small time slices on open. Capes are cloth moved on the GPU. Detail drops by using fewer, bigger points when the frame gets slow; the screen resolution is never lowered.
+- Leaving the screen always pauses (solo and multiplayer). In multiplayer, if a player leaves, everyone waits with "Waiting for (name) to reconnect". The host can save and stop; the lobby can be resumed later.
+- The renderer releases its GPU context when a run ends, so every run gets a fresh canvas.
+
+### Design decisions (v0.1.0)
+- One-thumb joystick that appears where you touch (WASD/arrows too). Weapons attack on their own. Portrait and landscape both play; the camera slowly zooms out over the run.
+- 4 starting knights on horses with capes (Pole Arm, Greatsword, Flail, Crossbow); 12 player colors. Other weapons become starters once found in a run and bought with Knights gold (its own currency; Lovecraft coins are not used).
+- Each extra weapon is a companion knight riding in your color, no cape, its own helmet. Max 6 weapons with the starter. Level-up cards only upgrade weapons you own, never offer new ones.
+- New weapons come from bosses and roaming mini-bosses: each player gets a private pickup that stays until taken, which shows 3 knight cards (model, name, one sentence).
+- Hearts: a normal hit costs half a heart, a boss hit a whole heart. A hit on any companion counts. The company dies together. Your hits knock enemies back and reset their wind-up.
+- XP is per player. Solo level-ups pause the game; in multiplayer the cards show small and see-through at the top while play goes on.
+- Soul shards with magnet pull; rerolls only drop from enemies; elites drop chests; heal flasks; a rare map-wide magnet.
+- Bosses at 5, 10 and 15 minutes (beating the 15-minute boss wins). Elites every 40s, mini-bosses every 100s. Duplicate bosses are fine.
+- Full gore with a Full/Reduced/Off setting, plus screen shake and sound switches. Sound is synthesized (WebAudio).
+- No "what's new" list in this game.
