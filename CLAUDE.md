@@ -91,6 +91,17 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
 - Camera: tilted, fixed angle (no rotation). Drag to move, pinch to zoom.
 - When 3D covers everything, remove the old flat look and the 2.5D mode. Until then, "3D" is a third option on the view button (Classic / 2.5D / 3D) so Iron Fall is never broken in between.
 
+### Decisions (owner, v0.38.11)
+- Two speeds replace 1×–30×: **Battle** (today's 10×, 0.4 s steps, plays like a real-time RTS) and **War** (today's 2×, the marathon). Picked when a war starts, fixed for that war. Running wars keep their speed. All timers are in game steps, so they already shrink with speed; no retiming needed.
+- Support powers (artillery, recon, smoke barrage, orbital laser) cost supplies instead of a once-a-day cooldown.
+- 3D only: remove the Classic and 2.5D views. Raise the camera (the 0.88 rad tilt looked too low). Every object still drawn flat must get a real 3D model. Graphics should look more real, in the spirit of Defilade. Cosmetics (skins) can wait.
+- New rules (next engine version): trenches (squads dig a drawn line, about half damage inside, mechs cave them in), buildings you can enter (1–3 floors, soldiers fire from windows and roofs, floors cave in as the building breaks), helicopters (bought at the bunker, about a medium mech's price, max 2, fly anywhere, auto-fire on squads to pin them; mech guns, anti-tank rockets, the bunker and AA guns shoot them down).
+
+### Engine versions (rules)
+- `IFE` is the current engine (readable). Older ones are frozen minified copies `IFE14`…`IFE21` in the same `/*IFE*/` block, listed in `engOf` and `ENGS` in `IF`. A rules change bumps `ENG` in `IFE` and freezes the previous one first (copy `IFE`, rename, minify with terser, insert before `const IFE=`, add to `engOf`/`ENGS`). Check the frozen copy matches the old engine on the same seed.
+- Running wars move to the newest engine a little after someone opens them (`engUp`, `/rooms/{rid}/sw`), and `G.v` becomes the new `ENG`. So new rules reach running wars too; gate behaviour changes on `G.v>=N`.
+- Engine 22 (v0.39.0): support powers cost supply (`PW[w].cost`: recon 2,000, smoke 2,500, artillery 6,000, orbital laser 15,000; `pwOk`). Computer players fire one only with twice its price in hand. Speeds: new wars pick Battle (`sp` 10) or War (`sp` 2) in the lobby; the in-game speed sheet is gone (the top button only says which).
+
 ### How it's built
 - Module `IF3` inside the `/*IF{*/` block, between `/*IF3{*/ … /*}IF3*/` markers, just before `const IF=`. WebGL2 canvas under the 2D canvas.
 - Camera is orthographic and tilted: screen x = ox + x·z, screen y = oy + y·z·cos(tilt) − height·z·sin(tilt). Because x and y stay separable, the existing 2D overlay code (`sx`/`sy`: selection rings, routes, bars, lasso, tags) keeps working on the 2D canvas on top. `toMap`/`toScr` divide y by cos(tilt).
