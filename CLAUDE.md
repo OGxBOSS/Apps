@@ -101,7 +101,10 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
   - In `IF`: `D3()` is true only when 3D is chosen and ready; `G25()` is also true in 3D so the 2.5D effects still draw on the overlay. `draw()` uses `K3` (cos tilt) in `sy`, `HY(q)` lifts units by the ground height, `a3()` hands the map to IF3, `dec3()` draws blood/scorch decals flat on the overlay, `fogCalc()` is shared by the 2D fog and the GPU fog.
   - Trees: real models when zoomed in; below zoom 9 the forest is painted as canopy in the ground shader. Felled trees vanish because the tree shader checks the tile type.
   - Buildings: damage stage 1 holes in roofs, 2 jagged walls and no roof, 3 rubble. Rebuilt when any stage, car or terrain tile changes.
-  - Units, HQ, structures and effects are still the flat 2D drawings on the overlay (stage 2 replaces them).
+- Done in v0.38.9 (stage 2): soldiers, mechs (biped, strider, quad, crab, tread; weapons cg/ac/rk/mo/fl/rg), zombie dogs, husks, trucks, paratroopers and the bunker are 3D.
+  - Built each frame from simple parts (instanced boxes, cylinders along x, spheres) in `unitsBuild`; `units3()`/`hqs3()` in `IF` hand over what is visible. Mechs scale with `MSZ` (×0.8 tiles), soldiers are about 0.5 tiles tall.
+  - Units behind trees or buildings show as a faint see-through outline (drawn after the trees with the depth test reversed).
+  - The overlay still draws selection rings, health bars, names, stars, tags, decals and effects. Structures, crates and points of interest are still 2D.
 
 ## Knights (working name, will be renamed)
 
