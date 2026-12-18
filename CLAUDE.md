@@ -139,6 +139,12 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
 - Grenadier (`gren`): rifle plus a grenade launcher (`gl`) fired at soldiers 2.2–7 tiles away on its own timer (`cd3`).
 - Formations (`FMS`, buttons Spread/Tight/Stack in the selection bar, op `fm`): Spread (default) 1.3 apart, rows of 4, blasts do ×0.8; Tight 0.6 apart, aim ×0.87 spread, blasts ×1.15; Stack single file 0.5 apart, blasts ×1.1, within 3 tiles +30% damage and half the target's cover (storming buildings). Squad members walk to their own spot (`sqWalk`); before, everyone ended on the leader's tile.
 - Retreat defaults to 20%. The whole squad falls back in formation when squad health drops below it and heals at the bunker; after that `sh0` shrinks to the survivors. Tap selects the whole squad; the lasso takes whole squads; no merge/split for squads.
+- Engine 23 is changed in place while the squad steps land (no freeze per step: running wars don't matter to the owner, and a frozen copy per step would add about 100 KB each). Freeze 23 once the squad work is done, before the next rules change after it.
+- Wounded (v0.45.0): a squad soldier whose hit would kill him by less than 30 HP goes down instead (`st:"down"`, hp 1, `dn` tick, `dbu` who downed him). Downed soldiers can't shoot, move, capture, fetch or take orders; aimed fire, stray bullets and the bunker guns skip them, blasts, trampling and dogs still kill. They bleed out after `BLEED` (150 steps) unless dragged; the bleed-out kill goes to whoever downed them.
+- Medics (`wounded()`): a medic with no order, Hold or Attack-move walks to the nearest downed friend within 7 tiles (op `aid`) and gets him up after `RVT` (12) steps with 30% HP.
+- Dragging only on a retreat: each downed squad member is given a free retreating squadmate (`ld` on the carrier, `drg` on the carried, carrier at 55% speed). Squad members count as home within 5.5 tiles. A downed soldier who reaches home is carried into the medical wing: `P.med` record (name, class, squad, rank, xp), the unit becomes `gone`.
+- Medical tab lists `P.med`. Treat (`{k:"tm",id}`) costs 40% of the class price (`tCost`) and takes 90 steps; he then rejoins his squad at the door if there is room under CAP (`wardTick`). Squad pool on return: max(old `sh0`, roster HP). Computer players treat their wounded when they can afford it.
+- 3D: a downed soldier lies on the ground and slowly crawls in place (`dn` in IF3 `soldier`). Selection chip shows "Down".
 
 ## Knights (working name, will be renamed)
 
