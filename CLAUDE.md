@@ -161,6 +161,12 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
   - Take cover on a trench spreads the squad along that trench line (nearest squares first). Computer squads near enemies also hop into their own trenches (`garSpot`), and computer engineers dig a 5-square trench in front of held outposts and the town, facing the nearest enemy bunker.
   - Test (`duelT.js`): a rifle squad in a trench at 6 tiles loses about a third as many men as in the open.
   - 3D: dark pit with dirt berms (`st3` trench); soldiers in one are drawn .2 lower (`trIn` in IF).
+- Helicopters (v0.50.0): `HELI` (1,000 hp, armor 40, speed .36, sight 10, ⛁8,000, max 2, flies at height 2.2). Bought in the Armory tab (`{k:"bh"}` → `heliBuy`, event `hb`); units `k:"h"`, `cl:"heli"`, named Hawk N, weapon `hg` (door gun: range 8, 4 damage, bursts, suppresses soldiers within 1.8 of the target). `heliStep` flies straight to the order spot, firing on the way, repairs within 3.5 of its own bunker when idle, crashes at 0 hp (blast, event `hdn`). Orders: move, attack-move, hold, fall back.
+  - Only `AAW` weapons (mech chaingun, autocannon, rockets, railgun, RPG, door gun) can target one; the door gun never targets mechs. Blasts and stray bullets skip helicopters; a splash shot that lands within .8 hurts it directly. AA guns shoot hostile helicopters within 11 tiles. Cover against air fire (`airCov`): building .9, forest .6, trench .4, rubble .2.
+  - Fixed in the same version: a bullet stopped by cover could still hit its target through the stray-bullet check (`blk` in `fire`), so cover now really protects.
+  - Computer players buy one late (step 3000+, with ⛁6,000 to spare), send it at the nearest soldiers and pull it back below 35%.
+  - Test (`heli2.js`): a rifle squad in the open lasts about 210 steps against one, in forest 600+; an anti-mech team downs it in about 80.
+  - 3D: `heli` in IF3 (spinning rotor with blur disc, tail rotor, team stripe, wreck when dead). `ipos` gives the height, taps pick it at its height.
 
 ## Knights (working name, will be renamed)
 
