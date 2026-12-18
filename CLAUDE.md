@@ -149,6 +149,14 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
 - Map crates in new wars hold supply, keycards, hazmat suits and flare guns (plus the usual blueprints, gold, cores, hot caches); no gear. The black market and the 🎒 screen still work for what is in the shared stock.
 - AT mines are plantable now (before, only normal mines were): Plant AT mine on the wheel, mechs and trucks set them off (60% of a mech's HP before armor), soldiers walk over them.
 - Long firefights (v0.47.0, about 3× time-to-kill at rifle range from misses, not more HP): squad soldiers' shots spread `SPR` 1.2× wider; a pinned soldier who isn't walking goes prone (`u.pr`, tick; up again `PRT` 12 steps after the last near miss): hit radius `PRH` .29 instead of .38, stray bullets almost never find him, blasts do ×0.6, he aims ×0.85 tighter; suppressed squad soldiers fire `SCD` 1.25× slower. Measured with a duel test (two rifle squads at 6 tiles, ends at a retreat or one man left): 30 → 86 steps; at 4 tiles 14 → 22 (close assaults stay decisive). Re-run that kind of test after any balance change. 3D: prone soldiers lie flat, rifle forward (`o.pr`).
+- Buildings (v0.48.0): floors per building `flOf` (block 3 if 6+ tiles else 2; shop, house, church 2; barn, silo, ruin, reactor 1). Floors left `flNow` = share of building health (a 3-floor block at 60% has 2). Each floor holds `bCap` = tiles (min 2) soldiers.
+  - A soldier with a Take cover/Enter order standing still on a live building's tile is garrisoned; `garr()` each step sets `u.fl` (top floor first). A shelter order on a building spreads the squad over its tiles (`sqWalk` also covers `shelter`).
+  - Floor bonuses: cover .7+.05×floor (max .9), sight +1.5 and range +.6 per floor above the ground, upper floors see over trees, blasts ×.7 inside. Enemies already see a soldier in a building only within 4 tiles.
+  - When floors are lost, soldiers above the new top floor take `CAVE` (35) damage (event `bf`); a collapse still does 70.
+  - Computer squads with enemies within 26 tiles garrison a building within 3 tiles of a point they hold (`garSpot`) and stay while all are inside.
+  - Test (`garr.js`): a rifle squad in a house against a rifle squad holding at 4–6 tiles wins every time, losing 0–3 men; walking up across open ground is suicide; an AT team caves the top floor in within ~16 steps.
+  - Map cover: a house or ruin next to most outposts, ruins (`ruin`, 900 hp, broken walls, no roof), hedgerows (tree lines 4–8 long) and rubble patches in open fields.
+  - 3D: floors are .5 high (window rows match). Garrisoned soldiers are drawn at their floor (`flZ` in IF; on the roof of a flat-roofed block or shop when on the top floor); `ipos` returns the height as a third value, which `HY` and `o.fz` use. The chip says "Inside" or "Floor N".
 
 ## Knights (working name, will be renamed)
 
