@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.38.6">
+<meta name="lcver" content="0.38.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1471,11 +1471,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.38.6</div>
+<div id="ver">v0.38.7</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.38.6";
+const LCVER="0.38.7";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -3728,6 +3728,7 @@ function mpTick(dt){const N=G.net,F=G.frames;N.pump(dt);if(G.ended)return;
   // keep a few moments in hand so an uneven connection plays smoothly; more after a stall, fewer once it runs calm
   if(G.hold){if(F.size<G.buf){G.acc=0;return}G.hold=0}
   if((G.calm=(G.calm||0)+dt)>5){G.calm=0;if(G.buf>2)G.buf--}}
+ if(!G.host&&N.welcome&&F.size&&!F.has(G.S.tick+1)){if((G.gap=(G.gap||0)+dt)>1){G.gap=0;N.ask()}}else G.gap=0;
  G.acc+=dt;let n=0;
  while(G.acc>=TDT&&n<6){if(G.host&&!G.away&&G.inTick<=G.S.tick+1){N.input(G.inTick,inputNow());G.inTick++}
   const f=F.get(G.S.tick+1);if(!f){G.acc=Math.min(G.acc,TDT);if(!G.host&&N.welcome){G.hold=1;G.calm=0;G.buf=Math.min(G.buf+2,15)}break}
@@ -3763,7 +3764,7 @@ function Net(lid,host,ids,hid){// ids: player ids in battle order; hid: the host
   const fr=[];for(let k=G.S.tick+1;k<next;k++)if(ring.has(k))fr.push(ring.get(k));to(id,{t:'sn',s:G.S.tick+1,v:fr})}
  function hostMsg(from,m){const pi=ids.indexOf(from);if(pi<0)return;peers[from]=peers[from]||{};heard[from]=Date.now();
   if(m.t==='i'){Q[pi].push(...m.v);emit()}
-  else if(m.t==='hi'){aw.delete(from);if(m.k===G.S.tick||(m.k>0&&m.k<G.S.tick&&ring.has(m.k+1)&&m.k>=G.S.tick-600)){const fr=[];for(let k=m.k+1;k<next;k++)fr.push(ring.get(k));to(from,{t:'wl',s:m.k+1,v:fr})}else sendSnap(from)}
+  else if(m.t==='hi'){aw.delete(from);if(m.k>=0&&m.k<=G.S.tick&&(m.k===G.S.tick||ring.has(m.k+1))){const fr=[];for(let k=m.k+1;k<next;k++)fr.push(ring.get(k));to(from,{t:'wl',s:m.k+1,v:fr})}else sendSnap(from)}
   else if(m.t==='aw'){if(m.v)aw.add(from);else aw.delete(from)}
   else if(m.t==='bye'){aw.add(from)}}
  // --- client side
@@ -3771,7 +3772,7 @@ function Net(lid,host,ids,hid){// ids: player ids in battle order; hid: the host
   if(m.to&&m.to!==me)return;
   if(m.t==='f'){m.v.forEach((v,j)=>{const k=m.s+j;if(k>G.S.tick)G.frames.set(k,v)});if(m.h)hashes.set(m.h[0],m.h[1])}
   else if(m.t==='wl'){m.v.forEach((v,j)=>{const k=m.s+j;if(k>G.S.tick)G.frames.set(k,v)});n.welcome=1}
-  else if(m.t==='sn'){jget('/l/'+lid+'/sn/'+me).then(o=>{if(!o||!G)return;G.S=JSON.parse(o.S);KV.use(G.S,G.me);KV.reset();G.frames.clear();m.v.forEach((v,j)=>G.frames.set(m.s+j,v));n.welcome=1;cardsHide()})}
+  else if(m.t==='sn'){jget('/l/'+lid+'/sn/'+me).then(o=>{if(!o||!G)return;G.S=JSON.parse(o.S);KV.use(G.S,G.me);KV.reset();for(const k of G.frames.keys())if(k<=G.S.tick)G.frames.delete(k);m.v.forEach((v,j)=>G.frames.set(m.s+j,v));n.welcome=1;cardsHide()})}
   else if(m.t==='st'){n.st=m;n.stAt=Date.now()}
   else if(m.t==='save'){toast0('The host saved the game. You can carry on together later');G.saved=1;leaveRun(true)}}
  const hashes=new Map;
@@ -3814,6 +3815,7 @@ function Net(lid,host,ids,hid){// ids: player ids in battle order; hid: the host
  function saveNow(){if(!host||!G)return;try{localStorage.setItem(LK+'.mp',JSON.stringify({lid,S:G.S,hid}))}catch(e){}jput('/l/'+lid+'/snap',{S:JSON.stringify(G.S),k:G.S.tick,u:Date.now()})}
  function close(){for(const id in peers){const p=peers[id];try{p.dc&&p.dc.close();p.pc&&p.pc.close()}catch(e){}}if(sigS)sigS.close();if(relS)relS.close()}
  n.away=v=>{if(host){if(v)bcast({t:'st',aw:[me],wt:[]});else n.wt=[]}else{send({t:'aw',v:v?1:0});if(pend){send(pend);pend=null}const m=up.splice(0);if(m.length)jput('/l/'+lid+'/up',{f:me,q:q(),m},'POST')}};
+ n.ask=()=>send({t:'hi',k:G.S.tick});
  n.kick=id=>{const pi=ids.indexOf(id);if(pi<0)return;gone.add(pi);aw.delete(id);emit()};
  n.save=async()=>{saveNow();G.saved=1;await jput('/ix/'+lid,{st:'saved',u:Date.now()},'PATCH');await jput('/l/'+lid,{st:'saved'},'PATCH');bcast({t:'save'});setTimeout(()=>leaveRun(true),300)};
  return n}
@@ -3859,7 +3861,7 @@ function cards(){const P=myP(),co=P.co,kind=P.ck;cardE._co=co;
 function cardsHide(){cardE.hidden=true;cardE._co=null;cardE.classList.remove('kngone')}
 // ---- the heads-up display
 let hudR={};
-function hudBuild(){hudR={hearts:h('div',{class:'knhearts'}),time:h('div',{class:'kntime'}),lv:h('b',{}),xp:h('i',{}),kills:h('span',{}),gold:h('span',{}),rr:h('span',{}),dash:h('span',{class:'kndash'}),run:h('button',{class:'knrun',type:'button',onclick:()=>{pro.set.run=pro.set.run===0?1:0;savePro();runBtn()}},'Auto-run'),wp:h('div',{class:'knwps'}),boss:h('div',{class:'knboss',hidden:true},h('small',{},''),h('div',{},h('i',{})))};
+function hudBuild(){hudK='';hudR={hearts:h('div',{class:'knhearts'}),time:h('div',{class:'kntime'}),lv:h('b',{}),xp:h('i',{}),kills:h('span',{}),gold:h('span',{}),rr:h('span',{}),dash:h('span',{class:'kndash'}),run:h('button',{class:'knrun',type:'button',onclick:()=>{pro.set.run=pro.set.run===0?1:0;savePro();runBtn()}},'Auto-run'),wp:h('div',{class:'knwps'}),boss:h('div',{class:'knboss',hidden:true},h('small',{},''),h('div',{},h('i',{})))};
  hudE.replaceChildren(h('div',{class:'kntop'},hudR.hearts,hudR.time,hudR.run,h('button',{class:'knpause',type:'button','aria-label':'Pause',onclick:pause},'❚❚')),
   h('div',{class:'knxp'},hudR.xp,hudR.lv),h('div',{class:'knstat'},hudR.kills,hudR.gold,hudR.rr,hudR.dash),hudR.wp,hudR.boss);runBtn()}
 function runBtn(){hudR.run.classList.toggle('on',pro.set.run!==0)}
@@ -3953,11 +3955,15 @@ let lob=null;// {lid, host, L (live copy), s (stream), hb}
 const pdat=()=>({n:meName(),c:pro.c,w:pro.w,rd:0,t:Date.now()});
 async function host(resLid){const lid=resLid||Math.random().toString(36).slice(2,8),me=meId();
  if(resLid){const sn=await jget('/l/'+lid+'/snap');if(!sn||!sn.S){toast0('That saved battle could not be found');title();return}
-  const S=JSON.parse(sn.S),pl={};pl[me]={...pdat(),c:S.pl.find(p=>p.id===me).c};await jput('/l/'+lid,{h:me,st:'open',res:1,pl,ord:S.pl.map(p=>p.id)},'PATCH');await jput('/l/'+lid+'/go',null,'PUT');
+  const S=JSON.parse(sn.S),pl={};pl[me]={...pdat(),c:S.pl.find(p=>p.id===me).c};await jput('/l/'+lid,{h:me,st:'open',res:1,v:LCVER,pl,ord:S.pl.map(p=>p.id)},'PATCH');await jput('/l/'+lid+'/go',null,'PUT');
   await jput('/ix/'+lid,{hn:meName(),st:'open',ts:Date.now()},'PATCH')}
- else{await jput('/l/'+lid,{h:me,st:'open',pl:{[me]:pdat()}});await jput('/ix/'+lid,{hn:meName(),st:'open',ts:Date.now(),pl:{[me]:meName()}})}
+ else{await jput('/l/'+lid,{h:me,st:'open',v:LCVER,pl:{[me]:pdat()}});await jput('/ix/'+lid,{hn:meName(),st:'open',ts:Date.now(),pl:{[me]:meName()}})}
  enter(lid,true)}
 async function join(lid){const L=await jget('/l/'+lid);if(!L||L.st!=='open'){toast0('That battle has already started or closed');title();return}
+ // both phones must run the same version, or their battles drift apart
+ if(L.v!==LCVER){const vn=v=>String(v||'0').split('.').reduce((a,x)=>a*1000+(+x||0),0);
+  if(vn(L.v)>vn(LCVER)){if(confirm('This battle runs a newer version of Lovecraft. Update now? Lovecraft reloads.'))location.replace(location.href.split('#')[0].split('?')[0]+'?u='+Date.now())}
+  else toast0('The host has an older version of Lovecraft. They need to close Lovecraft fully, open it again and host a new battle');return}
  const n=Object.keys(L.pl||{}).length;if(n>=4){toast0('That battle is full');return}
  if(L.res&&L.ord&&!L.ord.includes(meId())){toast0('Only the knights of this saved battle can join it');return}
  const taken=Object.values(L.pl||{}).map(p=>p.c);let c=pro.c;if(taken.includes(c))c=COLS.find(x=>!taken.includes(x));
@@ -4062,7 +4068,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.4.6'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.4.7'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
