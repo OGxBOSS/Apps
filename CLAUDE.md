@@ -104,7 +104,13 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
 - Done in v0.38.9 (stage 2): soldiers, mechs (biped, strider, quad, crab, tread; weapons cg/ac/rk/mo/fl/rg), zombie dogs, husks, trucks, paratroopers and the bunker are 3D.
   - Built each frame from simple parts (instanced boxes, cylinders along x, spheres) in `unitsBuild`; `units3()`/`hqs3()` in `IF` hand over what is visible. Mechs scale with `MSZ` (×0.8 tiles), soldiers are about 0.5 tiles tall.
   - Units behind trees or buildings show as a faint see-through outline (drawn after the trees with the depth test reversed).
-  - The overlay still draws selection rings, health bars, names, stars, tags, decals and effects. Structures, crates and points of interest are still 2D.
+  - The overlay still draws selection rings, health bars, names, stars and tags. Structures, crates and points of interest are still 2D.
+- Done in v0.38.10 (stage 3): war effects on the GPU. The effect lists stay in `IF` (`P2`, `tracers`, `FIRES`, `LIT`, decals); `a3()` hands them over and IF3 draws them. In 3D the 2D drawing of particles, fires and tracers is skipped (`d3_` in `gfxDraw`/`fxDraw`), but spawning, expiry and the boom/impact triggers still run there.
+  - Decals (craters, scorch, blood) are painted into pages of 32×32 tiles at 16 px per tile (4×4 atlas of 16 pages, LRU) and mixed into the ground shader. New decals repaint only the box they touch. Off below zoom 7. A body decal paints only its blood pool.
+  - Bodies: every body decal near the view is a lasting 3D corpse (`corpses`, its own instance buffers, rebuilt when the view moves 8 tiles or a body appears; cap 700). Gibbed bodies lose head and legs, which lie nearby (`limbs`); burnt ones are charred.
+  - Thrown bodies: in 3D, a soldier killed by a blast is thrown 1.2–2.8 tiles away from it, tumbling (`rag3` in IF moves the body decal to the landing spot, `RAG`/`RGM`; `rags` in IF3 draws the flight). Other deaths fall over in place. The dead unit itself is hidden while it has a ragdoll.
+  - Particles: smoke, dust and blood mist are sorted soft billboards (heavier and longer-lived than in 2D); flashes, fireballs, fire tongues and shockwaves are additive; tracers, sparks and rail beams are streaks with real start and end heights (shooter found by `hgtNear`); clods, debris, casings, blood drops, gibs, rockets, shells and falling trees are lit 3D parts. Burning wrecks smoke and flame.
+  - Up to 8 point lights (blasts, muzzle flashes, fires from `LIT`/`FIRES`) light the ground, models and smoke (`uPL`/`uPC` in `lit()`).
 
 ## Knights (working name, will be renamed)
 
