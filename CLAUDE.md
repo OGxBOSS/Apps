@@ -82,6 +82,27 @@ A new game inside Lovecraft. Record design decisions here as they are made, so l
 - Summons play a charge-up (tap to skip) and then a reveal. Formation tiles glow in the character's element color.
 - Sound is synthesized in code (WebAudio), with an on/off switch on the hub. The audio is suspended when the game closes.
 
+## Iron Fall 3D overhaul (in progress, started v0.38.8)
+
+The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, unforgiving tone. The reference feel is the RTS Defilade (Dec 2026): heavy smoke, explosions with physics, soldiers thrown by blasts, tracers, gunfire you hear at the speed of sound, trenches. Take the qualities, not Defilade's art or look.
+
+### Decisions (owner, v0.38.8)
+- Look and trenches together: 3D graphics plus trenches as real gameplay (draw trench lines, soldiers take cover). Trenches change the rules, so they need a new engine version (new wars only; running wars keep their engine).
+- Camera: tilted, fixed angle (no rotation). Drag to move, pinch to zoom.
+- When 3D covers everything, remove the old flat look and the 2.5D mode. Until then, "3D" is a third option on the view button (Classic / 2.5D / 3D) so Iron Fall is never broken in between.
+
+### How it's built
+- Module `IF3` inside the `/*IF{*/` block, between `/*IF3{*/ … /*}IF3*/` markers, just before `const IF=`. WebGL2 canvas under the 2D canvas.
+- Camera is orthographic and tilted: screen x = ox + x·z, screen y = oy + y·z·cos(tilt) − height·z·sin(tilt). Because x and y stay separable, the existing 2D overlay code (`sx`/`sy`: selection rings, routes, bars, lasso, tags) keeps working on the 2D canvas on top. `toMap`/`toScr` divide y by cos(tilt).
+- The game rules (`IFE` engines) don't change for the look. Ragdolls, debris and smoke physics are view-side only (not deterministic, never sent over the network).
+- Stages: (1) terrain, hills, roads, water, fog, trees, buildings, camera; (2) soldiers and mechs as 3D models; (3) war feel: smoke, explosions, craters, ragdolls, gore, tracers, muzzle flashes; (4) sound: shot crack and boom delayed by distance at the speed of sound; (5) trenches gameplay; (6) remove 2D.
+- Done in v0.38.8 (stage 1, opt-in "3D" on the graphics button): `IF3.warm/frame/hAt/free/ready/can`, tilt 0.88 rad (`IF3.CT`/`IF3.ST`).
+  - Built in small steps over several frames (heights, mesh, tile texture, road/track/water/forest mask at 4 px per tile, trees sorted into 16×16 chunks, buildings/cars/bridges/logs). Until ready, the 2.5D picture shows.
+  - In `IF`: `D3()` is true only when 3D is chosen and ready; `G25()` is also true in 3D so the 2.5D effects still draw on the overlay. `draw()` uses `K3` (cos tilt) in `sy`, `HY(q)` lifts units by the ground height, `a3()` hands the map to IF3, `dec3()` draws blood/scorch decals flat on the overlay, `fogCalc()` is shared by the 2D fog and the GPU fog.
+  - Trees: real models when zoomed in; below zoom 9 the forest is painted as canopy in the ground shader. Felled trees vanish because the tree shader checks the tile type.
+  - Buildings: damage stage 1 holes in roofs, 2 jagged walls and no roof, 3 rubble. Rebuilt when any stage, car or terrain tile changes.
+  - Units, HQ, structures and effects are still the flat 2D drawings on the overlay (stage 2 replaces them).
+
 ## Knights (working name, will be renamed)
 
 A survivors-style game for phones, dark fantasy, full 3D on the GPU (WebGL2). Record design decisions here as they are made.
