@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.38.4">
+<meta name="lcver" content="0.38.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1316,7 +1316,7 @@ body.ifon{overflow:hidden}
 .knjoy[hidden]{display:none}
 .kntags{position:absolute;inset:0;pointer-events:none}
 .kntag{position:absolute;transform:translate(-50%,-100%);font:800 12px system-ui,sans-serif;text-shadow:0 1px 2px #000,0 0 6px #000;white-space:nowrap}
-.knarr{position:absolute;font-size:22px;color:#ffd36b;text-shadow:0 0 10px #ffb02e;animation:knpulse 1s infinite alternate}
+.knparr{position:absolute;font-size:20px;text-shadow:0 0 4px #000,0 0 8px #000;pointer-events:none}.knarr{position:absolute;font-size:22px;color:#ffd36b;text-shadow:0 0 10px #ffb02e;animation:knpulse 1s infinite alternate}
 @keyframes knpulse{to{opacity:.45}}
 .knwait{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#000c;border:1px solid #ffffff30;border-radius:14px;padding:14px 18px;font-weight:700;text-align:center;max-width:80%}
 .knwait[hidden]{display:none}
@@ -1471,11 +1471,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.38.4</div>
+<div id="ver">v0.38.5</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.38.4";
+const LCVER="0.38.5";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -2577,7 +2577,11 @@ function weapons(S,P,pi){const hs=haste(P),rc=reach(P),vol=fl((il(P,'volley')+1)
   const aim=(r)=>{const e=nearest(K.x,K.y,r);if(e){const dx=e.x-K.x,dy=e.y-K.y,d=sq(dx*dx+dy*dy)||1;w.ax=dx/d;w.ay=dy/d}return e};
   const did=()=>{w.a=S.tick;w.c++;ev('atk',{p:pi,w:wi,k:w.k,x:K.x,y:K.y,ax:w.ax,ay:w.ay,n:w.c})};
   switch(w.k){
-  case'pole':{if(--w.cd>0)break;const L=lv(Wd.len,l)*rc,e=aim(L+30);if(!e){w.cd=4;break}w.cd=cdT;did();
+  case'pole':{if(--w.cd>0)break;const L=lv(Wd.len,l)*rc;
+   // with a lunge stored (or this thrust about to store one) it thrusts at the nearest foe ahead first, so the lunge fires whenever it can
+   let e=null;if(w.lg>0||w.c%3===2){let bd=(L+30)*(L+30);near(K.x,K.y,L+30,q=>{const dx=q.x-K.x,dy=q.y-K.y,d=dx*dx+dy*dy;if(d<bd&&dx*K.fx+dy*K.fy>Wd.lungeCos*sq(d)){bd=d;e=q}});
+    if(e){const dx=e.x-K.x,dy=e.y-K.y,d=sq(dx*dx+dy*dy)||1;w.ax=dx/d;w.ay=dy/d}}
+   if(!e)e=aim(L+30);if(!e){w.cd=4;break}w.cd=cdT;did();
    near(K.x+w.ax*L/2,K.y+w.ay*L/2,L/2+30,q=>{const rx=q.x-K.x,ry=q.y-K.y,t=rx*w.ax+ry*w.ay;if(t<-q.r||t>L+q.r)return;const px=rx-t*w.ax,py=ry-t*w.ay;if(px*px+py*py<(14+q.r)*(14+q.r))hitE(S,q,lv(Wd.dmg,l),pi,wi,w.ax,w.ay,Wd.kb)});
    // every third thrust stores a lunge; stored lunges fire one per thrust, only toward where you're riding, never sideways or back
    if(w.c%3===0)w.lg=(w.lg|0)+1;if(w.lg>0&&w.ax*K.fx+w.ay*K.fy>Wd.lungeCos){w.lg--;const n=fl(Wd.lungeT*TK);K.dh=n;K.dx=w.ax*Wd.lunge/n;K.dy=w.ay*Wd.lunge/n;if(wi===0)P.inv=Math.max(P.inv,n+12);ev('lunge',{p:pi,w:wi})}break}
@@ -3251,10 +3255,11 @@ let groundT=null,bloodT=null,bloodF=null,ownT=null,shT=null,shF=null,shW=0,shH=0
 const own=new Int32Array(64).fill(-1),ownData=new Uint8Array(64*4);
 const models=[];
 const cam={x:0,y:0,s:3};
-function init(canvas){cv=canvas;gl=cv.getContext('webgl2',{antialias:false,alpha:false,depth:true,stencil:false,premultipliedAlpha:true,powerPreference:'high-performance',desynchronized:false});
+function init(canvas){cv=canvas;lost=false;gl=cv.getContext('webgl2',{antialias:false,alpha:false,depth:true,stencil:false,premultipliedAlpha:true,powerPreference:'high-performance',desynchronized:false});
  if(!gl)return false;
- cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;ok=false},false);
- cv.addEventListener('webglcontextrestored',()=>{lost=false;setup();for(const m of models)upload(m)},false);
+ // only the surface in use counts: a released menu surface reports its loss a moment later and must not switch off the battle's
+ const c=cv;c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(cv!==c)return;lost=true;ok=false},false);
+ c.addEventListener('webglcontextrestored',()=>{if(cv!==c)return;lost=false;setup();for(const m of models)upload(m)},false);
  setup();return true}
 function setup(){
  P.pt=prog(PTV_MAIN,PTF,'');P.sh=prog(PTV_SH,SHF,'');P.fx=prog(FXV,FXF,'');P.gr=prog(QV,GRF,'');P.gt=prog(QV,GTF,'');P.po=prog(QV,POF,'');
@@ -3863,9 +3868,11 @@ function hud(){const S=G.S,P=myP();if(!P)return;
  const t=Math.floor(S.tick/TK);hudR.time.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');hudR.lv.textContent='Lv '+P.lv;
  hudR.kills.textContent='☠ '+P.kills;hudR.gold.textContent='⛀ '+P.gold;hudR.rr.textContent=P.rr?'⟳ '+P.rr:'';const dc=Math.ceil((P.dc|0)/TK);hudR.dash.textContent=dc?'Dash '+dc+'s':'Dash ready';hudR.dash.classList.toggle('on',!dc);
  hudR.wp.replaceChildren(...P.W.map(w=>{const d=h('span',{class:'knwi'});d.innerHTML=icon(w.k)+'<b>'+w.lv+'</b>';return d}),...Object.keys(P.I).map(k=>{const d=h('span',{class:'knwi kni'});d.innerHTML=icon(k)+'<b>'+P.I[k]+'</b>';return d}))}
-// names over your friends, arrows toward weapons waiting for you
+// names over your friends (an arrow in their colour at the screen edge when they're off screen), arrows toward weapons waiting for you
 function tags(){const S=G.S,out=[];const W=cv.clientWidth,Hh=cv.clientHeight;
- S.pl.forEach((P,i)=>{if(i===G.me||P.dead)return;const L=P.K[0],[x,y]=KV.toScreen(L.x,L.y,78);if(x>0&&y>0&&x<W&&y<Hh)out.push(h('span',{class:'kntag',style:'left:'+x+'px;top:'+y+'px;color:'+css(P.c)},P.n))});
+ S.pl.forEach((P,i)=>{if(i===G.me||P.dead)return;const L=P.K[0],[x,y]=KV.toScreen(L.x,L.y,78);if(x>0&&y>0&&x<W&&y<Hh){out.push(h('span',{class:'kntag',style:'left:'+x+'px;top:'+y+'px;color:'+css(P.c)},P.n));return}
+  const cx=W/2,cy=Hh/2,dx=x-cx,dy=y-cy,t=Math.min((W/2-24)/Math.abs(dx||1e-6),dy<0?(cy-100)/-dy:(cy-24)/Math.abs(dy||1e-6));
+  out.push(h('span',{class:'knparr',style:'left:'+(cx+dx*t)+'px;top:'+(cy+dy*t)+'px;color:'+css(P.c)+';transform:translate(-50%,-50%) rotate('+Math.atan2(dy,dx)+'rad)'},'➤'))});
  for(const k of S.pk){if(k.k!=='wp'||k.o!==G.me)continue;const[x,y]=KV.toScreen(k.x,k.y,20);if(x>10&&y>60&&x<W-10&&y<Hh-10)continue;
   const cx=W/2,cy=Hh/2,a=Math.atan2(y-cy,x-cx),r=Math.min(W,Hh)/2-34;out.push(h('span',{class:'knarr',style:'left:'+(cx+Math.cos(a)*r)+'px;top:'+(cy+Math.sin(a)*r)+'px;transform:translate(-50%,-50%) rotate('+a+'rad)'},'➤'))}
  tagE.replaceChildren(...out)}
@@ -4050,7 +4057,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.4.4'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'5.0.0',cnc:'0.3.0',kn:'0.4.5'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
