@@ -89,7 +89,6 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
 ### Decisions (owner, v0.38.8)
 - Look and trenches together: 3D graphics plus trenches as real gameplay (draw trench lines, soldiers take cover). Trenches change the rules, so they need a new engine version (new wars only; running wars keep their engine).
 - Camera: tilted, fixed angle (no rotation). Drag to move, pinch to zoom.
-- When 3D covers everything, remove the old flat look and the 2.5D mode. Until then, "3D" is a third option on the view button (Classic / 2.5D / 3D) so Iron Fall is never broken in between.
 
 ### Decisions (owner, v0.38.11)
 - Two speeds replace 1×–30×: **Battle** (today's 10×, 0.4 s steps, plays like a real-time RTS) and **War** (today's 2×, the marathon). Picked when a war starts, fixed for that war. Running wars keep their speed. All timers are in game steps, so they already shrink with speed; no retiming needed.
@@ -107,9 +106,9 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
 - Camera is orthographic and tilted: screen x = ox + x·z, screen y = oy + y·z·cos(tilt) − height·z·sin(tilt). Because x and y stay separable, the existing 2D overlay code (`sx`/`sy`: selection rings, routes, bars, lasso, tags) keeps working on the 2D canvas on top. `toMap`/`toScr` divide y by cos(tilt).
 - The game rules (`IFE` engines) don't change for the look. Ragdolls, debris and smoke physics are view-side only (not deterministic, never sent over the network).
 - Stages: (1) terrain, hills, roads, water, fog, trees, buildings, camera; (2) soldiers and mechs as 3D models; (3) war feel: smoke, explosions, craters, ragdolls, gore, tracers, muzzle flashes; (4) sound: shot crack and boom delayed by distance at the speed of sound; (5) trenches gameplay; (6) remove 2D.
-- Done in v0.38.8 (stage 1, opt-in "3D" on the graphics button): `IF3.warm/frame/hAt/free/ready/can`, tilt 0.88 rad (`IF3.CT`/`IF3.ST`).
-  - Built in small steps over several frames (heights, mesh, tile texture, road/track/water/forest mask at 4 px per tile, trees sorted into 16×16 chunks, buildings/cars/bridges/logs). Until ready, the 2.5D picture shows.
-  - In `IF`: `D3()` is true only when 3D is chosen and ready; `G25()` is also true in 3D so the 2.5D effects still draw on the overlay. `draw()` uses `K3` (cos tilt) in `sy`, `HY(q)` lifts units by the ground height, `a3()` hands the map to IF3, `dec3()` draws blood/scorch decals flat on the overlay, `fogCalc()` is shared by the 2D fog and the GPU fog.
+- Done in v0.38.8 (stage 1): `IF3.warm/frame/hAt/free/ready/can`, tilt `IF3.CT`/`IF3.ST` (0.76 rad since v0.40.0).
+  - Built in small steps over several frames (heights, mesh, tile texture, road/track/water/forest mask at 4 px per tile, trees sorted into 16×16 chunks, buildings/cars/bridges/logs). Until ready, `loading()` shows "Building the battlefield…" (or a message if the phone has no WebGL2).
+  - In `IF`: `D3()` is true once IF3 is ready. In `draw()`, `sy(y,x)` gives the screen y with the ground height when x is passed, `HY(q)` does the same for a unit, `a3()` hands everything to IF3, `fogCalc()` feeds the GPU fog.
   - Trees: real models when zoomed in; below zoom 9 the forest is painted as canopy in the ground shader. Felled trees vanish because the tree shader checks the tile type.
   - Buildings: damage stage 1 holes in roofs, 2 jagged walls and no roof, 3 rubble. Rebuilt when any stage, car or terrain tile changes.
 - Done in v0.38.9 (stage 2): soldiers, mechs (biped, strider, quad, crab, tread; weapons cg/ac/rk/mo/fl/rg), zombie dogs, husks, trucks, paratroopers and the bunker are 3D.
@@ -123,6 +122,10 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
   - Particles: smoke, dust and blood mist are sorted soft billboards (heavier and longer-lived than in 2D); flashes, fireballs, fire tongues and shockwaves are additive; tracers, sparks and rail beams are streaks with real start and end heights (shooter found by `hgtNear`); clods, debris, casings, blood drops, gibs, rockets, shells and falling trees are lit 3D parts. Burning wrecks smoke and flame.
   - Up to 8 point lights (blasts, muzzle flashes, fires from `LIT`/`FIRES`) light the ground, models and smoke (`uPL`/`uPC` in `lit()`).
 - Done in v0.38.11 (stage 4, all views): each gunshot sound starts with its muzzle flash (`SHT` maps a shot to its tracer time in `spawnFx`), rocket and mortar blasts sound when the shell lands, and every placed sound waits for distance from the screen centre × `SOS` (0.012 s per tile, about 4 m per tile at the speed of sound). Sounds more than 5 tiles away are muffled more the farther they are (lowpass in `sout`).
+- Done in v0.40.0: 3D only. The Classic and 2.5D views, the graphics button and all flat map painting are gone (`gfxTick`/`fxTick` only spawn, expire and trigger effects now). Camera raised to 0.76 rad.
+  - Every object is now a 3D model built per frame: `props3()` in IF lists capture points (all kinds, owned/ruined/burned out, owner flag), crates, field works (wall, wire, sandbags, foxhole, watchtower, AA gun aiming at its target), own mines, C4, radiation zones (tint, signs, motes), smoke screens, jump-jet trails, team mist (ground discs, z≥6), bombers, recon planes and drones, artillery rockets and the bunker launcher, flares, supply drops with parachute, surrender flag, orbital laser beam. `props()` in IF3 draws them (`cp3`, `cr3`, `st3`, `air3`, …); `PX` adds their point lights.
+  - Mech shield is a bubble billboard (type 7) and jumps get a jet flame. Billboard types 5/6 are flat ground discs (alpha/additive). Aircraft cast sun shadows (shadow box goes to height 7 when any fly).
+  - Grid lines are drawn in the ground shader (`uGr`). Only UI stays flat on the 2D canvas: rings, bars, tags, routes, lasso, capture/build progress, strike markers, sweep, weather/night overlay. Help pictures still use `soldierDraw`/`mechDraw`/`zDraw`/`hqDraw`/`crateDraw`.
 
 ## Knights (working name, will be renamed)
 
