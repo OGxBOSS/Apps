@@ -145,6 +145,9 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
 - Dragging only on a retreat: each downed squad member is given a free retreating squadmate (`ld` on the carrier, `drg` on the carried, carrier at 55% speed). Squad members count as home within 5.5 tiles. A downed soldier who reaches home is carried into the medical wing: `P.med` record (name, class, squad, rank, xp), the unit becomes `gone`.
 - Medical tab lists `P.med`. Treat (`{k:"tm",id}`) costs 40% of the class price (`tCost`) and takes 90 steps; he then rejoins his squad at the door if there is room under CAP (`wardTick`). Squad pool on return: max(old `sh0`, roster HP). Computer players treat their wounded when they can afford it.
 - 3D: a downed soldier lies on the ground and slowly crawls in place (`dn` in IF3 `soldier`). Selection chip shows "Down".
+- Kits (v0.46.0): each squad member spawns with items in `u.inv` from `KIT[sk][i]` (`kitGive` also sets armor for vests and the big magazine); `u.kit` remembers them and a soldier at home gets one missing kit item back every 40 steps, free. Treated soldiers come back with their kit, rank, perks and max HP. The order wheel already follows what the picked soldiers carry, so it differs per squad (smoke, C4, mines, AT mines, suppress for machine guns, salvage for engineers).
+- Map crates in new wars hold supply, keycards, hazmat suits and flare guns (plus the usual blueprints, gold, cores, hot caches); no gear. The black market and the 🎒 screen still work for what is in the shared stock.
+- AT mines are plantable now (before, only normal mines were): Plant AT mine on the wheel, mechs and trucks set them off (60% of a mech's HP before armor), soldiers walk over them.
 
 ## Knights (working name, will be renamed)
 
