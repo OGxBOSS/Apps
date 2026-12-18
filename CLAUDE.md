@@ -111,6 +111,7 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
   - Thrown bodies: in 3D, a soldier killed by a blast is thrown 1.2–2.8 tiles away from it, tumbling (`rag3` in IF moves the body decal to the landing spot, `RAG`/`RGM`; `rags` in IF3 draws the flight). Other deaths fall over in place. The dead unit itself is hidden while it has a ragdoll.
   - Particles: smoke, dust and blood mist are sorted soft billboards (heavier and longer-lived than in 2D); flashes, fireballs, fire tongues and shockwaves are additive; tracers, sparks and rail beams are streaks with real start and end heights (shooter found by `hgtNear`); clods, debris, casings, blood drops, gibs, rockets, shells and falling trees are lit 3D parts. Burning wrecks smoke and flame.
   - Up to 8 point lights (blasts, muzzle flashes, fires from `LIT`/`FIRES`) light the ground, models and smoke (`uPL`/`uPC` in `lit()`).
+- Done in v0.38.11 (stage 4, all views): each gunshot sound starts with its muzzle flash (`SHT` maps a shot to its tracer time in `spawnFx`), rocket and mortar blasts sound when the shell lands, and every placed sound waits for distance from the screen centre × `SOS` (0.012 s per tile, about 4 m per tile at the speed of sound). Sounds more than 5 tiles away are muffled more the farther they are (lowpass in `sout`).
 
 ## Knights (working name, will be renamed)
 
