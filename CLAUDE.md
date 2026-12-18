@@ -157,6 +157,10 @@ The owner wants Iron Fall in 3D, keeping its threatening mechs and grim, gory, u
   - Test (`garr.js`): a rifle squad in a house against a rifle squad holding at 4–6 tiles wins every time, losing 0–3 men; walking up across open ground is suicide; an AT team caves the top floor in within ~16 steps.
   - Map cover: a house or ruin next to most outposts, ruins (`ruin`, 900 hp, broken walls, no roof), hedgerows (tree lines 4–8 long) and rubble patches in open fields.
   - 3D: floors are .5 high (window rows match). Garrisoned soldiers are drawn at their floor (`flZ` in IF; on the roof of a flat-roofed block or shop when on the top floor); `ipos` returns the height as a third value, which `HY` and `o.fz` use. The chip says "Inside" or "Floor N".
+- Trenches (v0.49.0): field work `trench` in `BLDS` (⛁60 a square, 14 steps, drawn as a line like walls). `any:1` lets any squad soldier dig (`canB`). Inside (`trAt`/`inTr`, done and within .6 of the square): cover .55, seen only within 3.2 tiles, blasts ×.5. Blasts and shots never destroy one; an enemy mech stepping on a square caves it in (`trample`: hp 0, 40 damage to soldiers there, event `tcv`).
+  - Take cover on a trench spreads the squad along that trench line (nearest squares first). Computer squads near enemies also hop into their own trenches (`garSpot`), and computer engineers dig a 5-square trench in front of held outposts and the town, facing the nearest enemy bunker.
+  - Test (`duelT.js`): a rifle squad in a trench at 6 tiles loses about a third as many men as in the open.
+  - 3D: dark pit with dirt berms (`st3` trench); soldiers in one are drawn .2 lower (`trIn` in IF).
 
 ## Knights (working name, will be renamed)
 
