@@ -26,7 +26,7 @@ Two single-file web apps on GitHub Pages (ogxboss.github.io/Apps). Whatever is o
 - Game text (menus, help, buttons) says what the player needs, in natural words. Never copy wording from design talk into the game ("working name", "menacing", rule-like phrasing such as "soldiers often go down instead of dying").
 - Keep `lovecraft/index.html` lean: efficient code, no bloat. It is about 1.94 MB now (the owner does not mind the size itself).
 - Coins come only from games and wagers. No other way to earn coins.
-- Nothing paid: no paid services, APIs or hosting. No second app.
+- Prefer free: avoid paid services, APIs or hosting where a free option works (a preference, not a hard rule). No second app.
 - Performance matters on phones. Nothing may keep running in the background:
   - stop animation loops when their screen is hidden;
   - no work while a game isn't open;
