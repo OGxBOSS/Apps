@@ -1395,6 +1395,7 @@ body.lcon .lcfab,body.dwon .lcfab,body.ifon .lcfab{display:none}
 .lccap em{font-style:normal;font-family:'Bungee','Impact',sans-serif;font-size:12px;letter-spacing:.06em;color:var(--soon);text-shadow:0 1px 0 #000}
 .lct.soon .lcart{filter:saturate(.35) brightness(.62)}
 .lct.soon::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(0,0,0,.12) 14px 28px);pointer-events:none}
+.lcpl{justify-self:start;margin-top:3px;padding:2px 8px 2px 6px;border-radius:999px;background:rgba(0,0,0,.6);color:#b9f5c4;font:700 11px/1.3 system-ui,sans-serif;font-style:normal}.lcpl::before{content:'';display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#3ddc68;box-shadow:0 0 6px #3ddc68;vertical-align:1px}.lcpl[hidden]{display:none}
 .lcbd{position:absolute;top:8px;right:8px;z-index:2;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:#ff2d3a;color:#fff;font:900 15px/28px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 3px #0f0c13,0 0 18px rgba(255,45,58,.7);animation:lcthump 2.4s ease-in-out infinite}
 .lcbd[hidden]{display:none}
 @keyframes lcthump{0%,80%,100%{transform:scale(1)}88%{transform:scale(1.18)}}
@@ -4669,7 +4670,7 @@ const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const GAMES=[{k:'dw',n:'Door Wars',sub:'Turn your doors into an empire'},{k:'if',n:'Iron Fall',sub:'Mechs, fog and ruined farmland'},{k:'rsf',n:'Ready Set Fight',soon:1},{k:'7sp',n:'7 Samurai',soon:1},{k:'mm',n:'Myth and Metal',soon:1},{k:'cnc',n:'Code Name Crimson',sub:'Auto battles. You time the abilities'},{k:'kn',n:'Knights',sub:'Ride, slay the horde, grow your company'}];
 function build(){el=h('div',{class:'lcw',hidden:true},h('div',{class:'lctop'},INSS||EMB?h('button',{class:'lcbk',type:'button','aria-label':'Back to Street Sheet',onclick:()=>{if(EMB)PAR.GP.hide();else hide()}},'‹'):null,h('div',{class:'lcbrand'},h('img',{src:LCA.logo,alt:'Lovecraft',class:'lclogo'}),h('span',{},'GAMES')),h('button',{class:'lcme',type:'button',onclick:profile})),
- h('div',{class:'lcgrid'},...GAMES.map(gm=>h('button',{class:'lct lct-'+gm.k+(gm.soon?' soon':''),type:'button',onclick:()=>play(gm.k)},h('div',{class:'lcart'}),h('i',{class:'lcup',hidden:true},'UPDATED'),h('div',{class:'lccap'},h('b',{},gm.n),gm.soon?h('em',{},'COMING SOON'):h('small',{},gm.sub)),h('i',{class:'lcbd',hidden:true})))),
+ h('div',{class:'lcgrid'},...GAMES.map(gm=>h('button',{class:'lct lct-'+gm.k+(gm.soon?' soon':''),type:'button',onclick:()=>play(gm.k)},h('div',{class:'lcart'}),h('i',{class:'lcup',hidden:true},'UPDATED'),h('div',{class:'lccap'},h('b',{},gm.n),gm.soon?h('em',{},'COMING SOON'):h('small',{},gm.sub),h('i',{class:'lcpl',hidden:true})),h('i',{class:'lcbd',hidden:true})))),
  h('div',{class:'lcfoot'},h('button',{class:'lcshop',type:'button',onclick:shop},'🪙 Cosmetics shop')));document.body.append(el);arts()}
 function arts(){for(const gm of GAMES){const a=el.querySelector('.lct-'+gm.k+' .lcart');if(!a)continue;a.innerHTML=ART[gm.k]||''}
  const a=el.querySelector('.lct-if .lcart'),c=document.createElement('canvas');c.width=300;c.height=324;a.prepend(c);try{ifArt(c)}catch(e){}}
@@ -4773,7 +4774,7 @@ function draw(){if(!el)return;const m=me(),b=el.querySelector('.lcme');b.replace
 async function refreshBadges(){try{if(window.DW&&DW.badge)badges.dw=DW.badge()|0}catch(e){}try{localStorage.setItem('lovecraft.bdg',JSON.stringify(badges))}catch(e){}draw();try{if(window.IF){const n=await IF.badge();if(n<0)return;badges.if=n|0;try{localStorage.setItem('lovecraft.bdg',JSON.stringify(badges))}catch(e){}draw()}}catch(e){}}
 function show(){if(DWO){let o=true;try{o=PAR.GP.isOpen()}catch(e){}if(!o){try{gbtn()}catch(e){}return}if(me().id)play('dw',1);else setup();return}if(!el)build();el.hidden=false;open=true;document.body.classList.add('lcon');if(!me().id){setup();return}
  {const w=warAsked();if(w){openWar(w);return}}
- {let rs=null;try{rs=JSON.parse(localStorage.getItem('lovecraft.resume')||'null')}catch(e){}if(rs&&Date.now()-rs.t<120000&&(rs.k==='if'||rs.k==='dw')){try{localStorage.removeItem('lovecraft.resume')}catch(e){}el.hidden=true;open=false;document.body.classList.remove('lcon');play(rs.k,1,rs);return}}el.classList.remove('lcnew');const w=el.querySelector('.lcwel');if(w)w.remove();draw();pull();refreshBadges()}
+ {let rs=null;try{rs=JSON.parse(localStorage.getItem('lovecraft.resume')||'null')}catch(e){}if(rs&&Date.now()-rs.t<120000&&(rs.k==='if'||rs.k==='dw')){try{localStorage.removeItem('lovecraft.resume')}catch(e){}el.hidden=true;open=false;document.body.classList.remove('lcon');play(rs.k,1,rs);return}}el.classList.remove('lcnew');const w=el.querySelector('.lcwel');if(w)w.remove();draw();pull();refreshBadges();pres()}
 function hide(){if(el)el.hidden=true;open=false;document.body.classList.remove('lcon')}
 // a tapped alert opens its war: either as ?war= when Lovecraft starts, or as a message from the alert worker when it is already open
 function warAsked(){try{const u=new URL(location.href),w=u.searchParams.get('war');if(!w)return'';u.searchParams.delete('war');history.replaceState(null,'',u.pathname+u.search+u.hash);return w}catch(e){return''}}
@@ -4783,9 +4784,9 @@ if(!EMB&&'serviceWorker' in navigator)try{navigator.serviceWorker.register('sw.j
 async function play(k,direct,rs){const gm=GAMES.find(x=>x.k===k);if(gm.soon){toast0(gm.n+' is coming soon');return}if(!me().id){if(DWO){setup();return}if(!el)build();el.hidden=false;open=true;setup();return}
  if(rs){hide();ret=direct?'^'+k:k;if(k==='dw')DW.open();else if(k==='if')IF.open(rs.rid||null);setTimeout(()=>{try{toast0('Updated to v'+LCVER)}catch(e){}},900);return}
  try{if(EMB&&PAR.GP&&PAR.GP.load)PAR.GP.load().catch(()=>{})}catch(e){}
- hide();ret=direct?'^'+k:k;markSeen(k);if(k==='dw')DW.open();else if(k==='if')IF.open();else if(k==='cnc')CR.open();else if(k==='kn')KN.open()}
+ hide();ret=direct?'^'+k:k;markSeen(k);if(k==='dw')DW.open();else if(k==='if')IF.open();else if(k==='cnc')CR.open();else if(k==='kn')KN.open();setTimeout(pres,800)}
 // a game closed: come back here if it was opened from here
-function back(k){if(DWO){ret='';try{if(!document.getElementById('ov').hidden)close()}catch(e){}try{PAR.GP.hide()}catch(e){}return}if(ret===k){ret='';show()}else if(ret==='^'+k){ret='';try{if(!document.getElementById('ov').hidden)close()}catch(e){}show();if(EMB)try{PAR.GP.hide()}catch(e){}}}
+function back(k){setTimeout(pres,800);if(DWO){ret='';try{if(!document.getElementById('ov').hidden)close()}catch(e){}try{PAR.GP.hide()}catch(e){}return}if(ret===k){ret='';show()}else if(ret==='^'+k){ret='';try{if(!document.getElementById('ov').hidden)close()}catch(e){}show();if(EMB)try{PAR.GP.hide()}catch(e){}}}
 // what is on screen right now: the launcher, a game, or nothing
 function where(){if(updating)return'upd';if(document.body.classList.contains('dwon'))return'dw';if(document.body.classList.contains('ifon'))return'if';if(document.body.classList.contains('cron'))return'cr';if(document.body.classList.contains('knon'))return'kn';return open?'lc':''}
 // ---- profile and the big badge
@@ -4923,7 +4924,16 @@ async function updGo(v){if(updating)return;const k=where();if(k!=='if'&&k!=='dw'
  // still here: the new version could not be fetched. Carry on with this one
  try{if(PAR.GP.ver&&PAR.GP.ver()!==LCVER)return}catch(e){}updating=false;ov.remove();try{localStorage.removeItem('lovecraft.resume')}catch(e){}play(k,1,{k,rid:r_})}
 setInterval(()=>{const w=where();if(w==='if'||w==='dw')updCheck()},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){const w=where();if(w==='if'||w==='dw')updCheck(20000)}});
+document.addEventListener('visibilitychange',()=>{pres();if(!document.hidden){const w=where();if(w==='if'||w==='dw')updCheck(20000)}});
+// players online: whoever is in a game writes /lc/on/{id} every 50 s (gone when they leave or hide the app); the menu counts entries under 2.5 min old every 30 s while it shows
+const PG={dw:'dw',if:'if',cr:'cnc',kn:'kn'};let onT=0,onG='',plN={};
+function pres(){clearTimeout(onT);onT=0;const id=me().id;if(!id)return;const vis=!document.hidden,g=vis&&PG[where()]||'';
+ if(g||onG)fetch(lcBase('/on/'+id),g?{method:'PUT',body:JSON.stringify({g,t:{'.sv':'timestamp'}})}:{method:'DELETE'}).catch(()=>{});onG=g;
+ if(g)onT=setTimeout(pres,50000);else if(open&&vis&&!DWO){plPull();onT=setTimeout(pres,30000)}}
+async function plPull(){let d;try{d=await fetch(lcBase('/on')).then(r=>r.json())}catch(e){return}const n={},now=Date.now(),old={};
+ for(const[id,v]of Object.entries(d&&typeof d==='object'?d:{})){const a=now-(v&&+v.t||0);if(a>150000){if(a>864e5)old[id]=null;continue}if(id!==me().id)n[v.g]=(n[v.g]|0)+1}
+ plN=n;if(Object.keys(old).length)fetch(lcBase('/on'),{method:'PATCH',body:JSON.stringify(old)}).catch(()=>{});if(!el)return;
+ for(const gm of GAMES){const e=el.querySelector('.lct-'+gm.k+' .lcpl');if(!e)continue;const k=plN[gm.k]|0;e.hidden=!k;e.textContent=k+(k>1?' players':' player')+' on now'}}
 return{updCheck,_av:(n,p,xp)=>avatar(n,p,xp,96),show,hide,back,play,where,me,coins,skins,addXp,shop,profile,deals,doorsAll,door,led,pullLed,settleRace,isOpen:()=>open}})();
 window.LC=LC;
 
