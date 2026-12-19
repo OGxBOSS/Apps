@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcver" content="0.57.0">
+<meta name="lcver" content="0.58.0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1478,11 +1478,11 @@ body.lcsa .dwss{display:none!important}
 </head>
 <body>
 <div id="main" hidden></div>
-<div id="ver">v0.57.0</div>
+<div id="ver">v0.58.0</div>
 <div id="ov" hidden></div>
 <div id="toast" hidden></div>
 <script>
-const LCVER="0.57.0";
+const LCVER="0.58.0";
 // ===== Lovecraft standalone: the bits of Street Sheet the games lean on =====
 // Inside Street Sheet these come from the app itself. Here they are small stand-ins: no street sheet, no team chat.
 window.LC_SA=1;
@@ -1818,18 +1818,34 @@ function gun(W,cl){if(cl==='at'){pt(W,1,.05,0,.035,.46,.075,.075,[.24,.29,.17]);
 if(cl==='mg'){pt(W,0,.04,0,-.005,.08,.03,.045,GUN);pt(W,0,.16,0,.005,.18,.045,.05,GUN);pt(W,1,.34,0,.01,.2,.024,.024,GUN);pt(W,0,.15,-.035,-.03,.06,.05,.055,[.23,.23,.16]);for(const sd of[-1,1])pt(W,0,.4,sd*.015,-.035,.008,.008,.07,GUN,0,0,sd*.3);return}
 if(cl==='sniper'){pt(W,0,.04,0,-.005,.09,.028,.045,[.3,.24,.16]);pt(W,0,.17,0,.005,.18,.03,.035,GUN);pt(W,1,.34,0,.01,.18,.016,.016,GUN);pt(W,1,.16,0,.045,.12,.028,.028,DK);return}
 const sm=cl==='eng'||cl==='medic';pt(W,0,.04,0,-.005,sm?.05:.08,.026,.04,sm?GUN:[.28,.22,.15]);pt(W,0,sm?.11:.14,0,.005,sm?.1:.12,.03,.04,GUN);pt(W,1,sm?.2:.27,0,.012,sm?.08:.14,.016,.016,GUN);pt(W,0,sm?.11:.15,0,-.04,.025,.022,.055,GUN,0,.25);if(cl==='gren')pt(W,1,.22,0,-.018,.1,.03,.03,DK);else if(cl==='red')pt(W,0,.02,0,-.01,.09,.03,.045,[.4,.25,.15])}
+const WHT=[.84,.84,.8],RED=[.7,.1,.08],OD=[.24,.29,.17],sph=(P,d,c)=>pushP(2,[d,0,0,0,d,0,0,0,d,P[0],P[1],P[2]],c,0);
+// body, vest and the kit that tells the classes apart (seen mostly from above: back, shoulders, head)
+function gear(T,cl,c0,c1,c2,id){const vest=cl!=='medic'&&cl!=='sniper'&&cl!=='red',b=cl==='mg'?1.08:1,dk=shd_(c2,-.15);
+pt(T,2,0,0,.025,.1,.135,.085,c1);pt(T,1,0,0,.07,.08,.125,.09,c0,0,0,Math.PI/2);pt(T,2,0,0,.12,.1,.15,.13,c0);pt(T,1,0,0,.044,.016,.132,.097,shd_(c1,-.3),0,0,Math.PI/2);
+if(vest){pt(T,2,.004,0,.112,.108*b,.158*b,.115,c2);if(cl==='gren')for(const y of[-.05,-.017,.017,.05])pt(T,2,.058,y,.13,.028,.028,.03,OD);else for(const y of[-.045,0,.045])pt(T,2,.056,y,.075,.03,.036,.04,dk)}
+if(cl==='medic'){pt(T,2,-.075,0,.11,.06,.11,.12,WHT);pt(T,0,-.106,0,.12,.004,.06,.018,RED);pt(T,0,-.106,0,.12,.004,.018,.06,RED)}
+else if(cl==='eng'){pt(T,2,-.075,0,.1,.065,.115,.13,[.35,.29,.2]);const A=wp(T,-.11,.07,-.02),B=wp(T,-.11,-.03,.3);seg(1,A,B,.018,.018,[.36,.27,.17]);const d=[B[0]-A[0],B[1]-A[1],B[2]-A[2]];seg(0,B,[B[0]+d[0]*.25,B[1]+d[1]*.25,B[2]+d[2]*.25],.06,.012,GUN);pt(T,0,.05,.06,.04,.03,.025,.05,GUN)}
+else if(cl==='mg'){pt(T,0,-.08,0,.1,.075,.12,.1,OD);pt(T,0,-.08,0,.155,.05,.04,.012,GUN);seg(1,wp(T,.05,.075,.17),wp(T,.065,-.065,.03),.022,.022,[.66,.5,.2])}
+else if(cl==='at'){pt(T,2,-.07,0,.1,.06,.115,.12,shd_(c1,.1));for(const sd of[1,-1]){const A=wp(T,-.09,sd*.045,-.03),B=wp(T,-.12,sd*.045,.33);seg(1,A,B,.046,.046,OD);sph(B,.042,[.45,.18,.12])}}
+else if(cl==='sniper'){for(let i=0;i<14;i++){const h=k=>fh(id*31+i*7+k);pt(T,2,-.07+h(1)*.13,(h(2)-.5)*.2,.05+h(3)*.15,.07,.05,.035,[.2+h(4)*.12,.25+h(5)*.1,.13],0,h(6)*6.28,(h(7)-.5)*1.2)}}
+else if(cl==='para')pt(T,2,-.085,0,.1,.085,.135,.14,shd_(c1,-.1));
+else if(cl!=='red'){pt(T,2,-.07,0,.1,.055,.105,.11,shd_(c1,.1));pt(T,1,-.07,0,.172,.13,.036,.036,[.33,.31,.24],0,Math.PI/2)}
+pt(T,1,.005,0,.19,.04,.042,.042,SKIN,0,0,Math.PI/2)}
+function hat(Hd,cl,c0,c1,tc){if(cl==='sniper'){const c=shd_(c0,.05);pt(Hd,2,0,0,.03,.095,.092,.055,c);pt(Hd,1,0,0,.016,.008,.17,.165,c,0,0,Math.PI/2);for(let i=0;i<5;i++){const a=i*1.26;pt(Hd,2,Math.cos(a)*.05,Math.sin(a)*.05,.05,.04,.03,.02,[.22,.27,.13],0,a)}return}
+if(cl==='red'){pt(Hd,1,0,0,.034,.045,.088,.088,c1,0,0,Math.PI/2);pt(Hd,0,.048,0,.016,.04,.065,.007,shd_(c1,-.2));return}
+const c=cl==='medic'?WHT:c1;pt(Hd,2,0,0,.024,.108,.103,.072,c);pt(Hd,1,0,0,.004,.01,.124,.12,c,0,0,Math.PI/2);pt(Hd,1,0,0,.014,.012,.107,.103,cl==='medic'?RED:tc,0,0,Math.PI/2);
+if(cl==='medic'){pt(Hd,0,0,0,.06,.05,.014,.004,RED);pt(Hd,0,0,0,.06,.014,.05,.004,RED)}else if(cl==='eng')for(const sd of[1,-1])pt(Hd,1,.047,sd*.022,.042,.014,.026,.026,[.2,.32,.34],2)}
 function soldier(o,t){const g=hAt(o.x,o.y)+(o.fz||0),sk=o.sk||['#4e5338','#2c3020','#6a6e4a'],c0=rgb(sk[0]),c1=rgb(sk[1]),c2=shd_(rgb(sk[2]||sk[0]),-.35),tc=rgb(o.tc),dead=o.st==='dead',dn=o.st==='down',air=o.al>.01,cl=o.cl,drg=dn&&o.drg;let R=root(o.x,o.y,g+(air?o.al*3.2:0),o.a+(drg?Math.PI:0));
 const r2=(o.id*.7549+.3)%1,r3=(o.id*.5699+.6)%1,dp=dead?Math.floor(r2*4):-1;if(dead||dn){const r=(o.id*.618)%1,k=dn||o.rk==null?1:o.rk,P_=dp===1?[1.48,(r-.5)*.4,.07]:dp===2?[-.15,(r3>.5?1.45:-1.45),.08]:dp===3?[-1.4,r>.5?.45:-.45,.06]:[-1.45,(r-.5)*.6,.05];R=nd(R,-.05*k,0,P_[2]*k+(dn?0:o.rh||0),drg?0:(r-.5)*1.4*k,P_[0]*k+(dn?0:o.rs||0),P_[1]*k+(dn&&!drg?Math.sin(t*1.7+o.id)*.05:0))}const pr=o.pr&&!dead&&!dn&&!air;if(pr)R=nd(R,-.1,0,.07,0,1.42,0);
 const live=!dead&&!dn&&!pr&&!air,mv=o.mv&&live,hold=live&&!mv&&(o.cv||o.pl)&&!(o.fi&&!o.pl);let s=null,c=hold?1:0;if(live&&o.id!=null){s=SPM.get(o.id);if(!s){s={c:c,t:t};SPM.set(o.id,s)}s.c+=(c-s.c)*Math.min(1,Math.max(0,t-s.t)*7);s.t=t;c=s.c}
 const pin=mv&&(o.pin||o.ld),ph=dn&&!drg?Math.sin(t*2.6+o.id)*.35:mv?t*(pin?8:10)+o.id:0,sw=mv?Math.sin(ph):0,st=pin?.06:.085;let hip=.22-c*.09-(pin?.06:0)-(mv?Math.abs(Math.cos(ph))*.012:0),lean=(mv?.16:0)+(pin?.42:0)+c*.18+(o.pl?.3:0);
 if(!o.gb)for(const sd of[1,-1]){const q=mv?Math.sin(ph+(sd>0?0:Math.PI)):0,lf=mv?Math.max(0,Math.cos(ph+(sd>0?0:Math.PI)))*.05:0,H=[0,sd*.042,hip],F=c>.01?[(sd>0?.085:-.1)*c+(1-c)*.01,sd*.055,(sd>0?0:.03)*c]:air?[.06*sd,sd*.05,.02]:dn&&!drg?[ph*.05*sd,sd*.055,0]:dead?(b_=>[b_*.9,sd*(.055+(dp===0?.05*r3:0)),b_])((dp===2?.1+(sd>0?.05:0):dp===3&&sd>0?.13:dp===1&&sd<0?.06:0)*(o.rk==null?1:o.rk)):[q*st,sd*.055,lf],K=ik(H,F,.115,.115,[1,0,.25]),Hw=wp(R,...H),Kw=wp(R,...K),Fw=wp(R,...F);
-seg(0,Hw,Kw,.058,.06,c1);seg(0,Kw,Fw,.048,.05,c1);pt(R,0,F[0]+.02,F[1],F[2]+.012,.085,.052,.03,DK)}
-const T=nd(R,0,0,hip,mv?sw*.08:0,lean,0);pt(T,0,0,0,.015,.11,.13,.06,c1);pt(T,0,0,0,.1,.095,.14,.15,c0);pt(T,0,.006,0,.1,.088,.146,.11,c2);for(const y of[-.04,.04])pt(T,0,.05,y,.065,.025,.035,.045,shd_(c2,-.15));
-if(cl==='medic'){pt(T,0,-.075,0,.11,.05,.1,.12,[.82,.8,.75]);pt(T,0,-.102,0,.12,.004,.06,.018,[.7,.1,.08]);pt(T,0,-.102,0,.12,.004,.018,.06,[.7,.1,.08])}else if(cl==='eng'){pt(T,0,-.075,0,.1,.06,.11,.13,[.35,.29,.2]);pt(T,1,-.1,.04,.13,.22,.012,.012,[.3,.24,.16],0,1.2)}else if(cl!=='at')pt(T,0,-.07,0,.11,.045,.1,.11,shd_(c1,.1));
-pt(T,1,.005,0,.19,.03,.04,.04,SKIN,0,Math.PI/2);if(o.gb){pt(T,2,0,0,.19,.07,.07,.05,[.42,.05,.04]);pt(T,2,0,0,-.01,.09,.13,.06,[.42,.05,.04])}else{const Hd=nd(T,.005,0,.235,dead?(r3-.5)*1.6:0,-lean*.6,0);pt(Hd,2,.008,0,0,.072,.07,.08,o.bt?[.1,.085,.07]:SKIN);pt(Hd,2,0,0,.022,.105,.1,.068,c1);pt(Hd,1,0,0,.006,.012,.125,.12,c1,0,Math.PI/2);pt(Hd,0,0,0,.018,.1,.102,.012,tc)}
+seg(1,Hw,Kw,.066,.066,c1);sph(Kw,.054,c1);seg(1,Kw,Fw,.052,.052,c1);pt(R,2,F[0]+.024,F[1],F[2]+.024,.1,.06,.05,DK);pt(R,0,F[0]+.022,F[1],F[2]+.006,.096,.056,.012,DK)}
+const T=nd(R,0,0,hip,mv?sw*.08:0,lean,0);gear(T,cl,c0,c1,c2,o.id|0);
+pt(T,1,.005,0,.19,.03,.04,.04,SKIN,0,Math.PI/2);if(o.gb){pt(T,2,0,0,.19,.07,.07,.05,[.42,.05,.04]);pt(T,2,0,0,-.01,.09,.13,.06,[.42,.05,.04])}else{const Hd=nd(T,.005,0,.235,dead?(r3-.5)*1.6:0,-lean*.6,0);pt(Hd,2,.008,0,0,.072,.07,.08,o.bt?[.1,.085,.07]:SKIN);hat(Hd,cl,c0,c1,tc)}
 const ld=o.ld&&live,G_=GRIP[cl]||[.1,-.03,.2,-.012],aim=live&&!ld&&(!mv||pin&&o.fi)&&c<.6||pr;let W;if(dead)W=nd(T,.03+(r2-.5)*.25,(r3>.5?1:-1)*(.14+r2*.12),.04,(r3-.5)*1.5,1.5,.5);else if(dn)W=nd(T,.03,-.12,.06,0,1.5,.5);else if(ld)W=nd(T,-.08,.02,.02,0,-1.1,0);else if(aim)W=nd(T,.02,-.065,cl==='at'?.17:.155,0,pr?-1.3:-lean,0);else W=nd(T,.06,-.07,.06,.55,-lean-.35+c*.25,0);gun(W,cl);
 for(const sd of[1,-1]){const S=wp(T,0,sd*.072,.165);let Hn;if(dead)Hn=dp===0&&sd>0?wp(T,.02,.28,.2):dp===1&&sd>0?wp(T,0,.1,.36):dp===2?wp(T,.15,sd*.04,.1):dp===3?(sd<0?wp(T,0,-.13,.38):wp(T,.1,.02,.12)):wp(T,.03,sd*.1,.01);else if(dn&&!drg)Hn=wp(T,.03,sd*.1,.01);else if(drg)Hn=wp(T,.02,sd*.05,.4);else if(ld&&sd>0&&o.dx!=null){Hn=[o.dx,o.dy,hAt(o.dx,o.dy)+.08]}else if(ld)Hn=wp(T,.05,-.1,.03);else Hn=wp(W,sd>0?G_[2]:G_[0],0,sd>0?G_[3]:-.03);const P=dv(R,.2,sd*.6,-1),E=ik(S,Hn,.11,.11,P),d=[Hn[0]-E[0],Hn[1]-E[1],Hn[2]-E[2]],dl=Math.hypot(...d)||1,Hh=[E[0]+d[0]/dl*.11,E[1]+d[1]/dl*.11,E[2]+d[2]/dl*.11];
-seg(0,S,E,.045,.045,c0);seg(0,S,[S[0]+(E[0]-S[0])*.45,S[1]+(E[1]-S[1])*.45,S[2]+(E[2]-S[2])*.45],.05,.05,tc);seg(0,E,Hh,.038,.038,c0);pushP(2,[.036,0,0,0,.036,0,0,0,.036,Hh[0],Hh[1],Hh[2]],SKIN,0)}
+sph(S,.058,c0);seg(1,S,E,.05,.05,c0);seg(1,[S[0]+(E[0]-S[0])*.25,S[1]+(E[1]-S[1])*.25,S[2]+(E[2]-S[2])*.25],[S[0]+(E[0]-S[0])*.55,S[1]+(E[1]-S[1])*.55,S[2]+(E[2]-S[2])*.55],.054,.054,cl==='medic'&&sd<0?WHT:tc);sph(E,.045,c0);seg(1,E,Hh,.042,.042,c0);pushP(2,[.036,0,0,0,.036,0,0,0,.036,Hh[0],Hh[1],Hh[2]],SKIN,0)}
 if(air&&!dead){const C=nd(R,0,0,1.05,0,0,0);pt(C,2,0,0,0,.95,.95,.42,[.55,.55,.48]);for(const[x,y]of[[.4,.4],[.4,-.4],[-.4,.4],[-.4,-.4]])seg(0,wp(T,0,y*.2,.17),wp(C,x,y,-.05),.008,.008,DK)}}
 function zed(o,t){const g=hAt(o.x,o.y),dead=o.st==='dead';let R=root(o.x,o.y,g,o.a);const ph=o.mv&&!dead?Math.sin(t*(o.chg?22:9)+o.id):0;
 if(o.cl==='dog'){const c=[.29,.24,.2];if(dead){const k=o.rk==null?1:o.rk;R=nd(R,0,0,.05*k+(o.rh||0),0,o.rs||0,1.5*k)}if(o.slp){pt(R,2,0,0,.07,.36,.3,.14,c);pt(R,2,.15,.06,.1,.14,.12,.1,c);return}
@@ -4639,7 +4655,7 @@ function addXp(k,v){v=Math.round(+v||0);k=String(k).replace(/[.#$\[\]\/]/g,'_');
 function skins(){const e=rec.eq||{};return{s:e.s||'woodland',m:e.m||'factory',t:e.t||'standard',h:e.h||'concrete'}}
 // ---- the screen
 // bump a game's version here whenever it changes: its tile shows UPDATED until you open it
-const GV={dw:'0.42.0',if:'5.23.0',cnc:'0.3.0',kn:'0.4.8'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
+const GV={dw:'0.42.0',if:'5.24.0',cnc:'0.3.0',kn:'0.4.8'};let seenV=null;try{seenV=JSON.parse(localStorage.getItem('lovecraft.seen')||'null')}catch(e){}
 function seenInit(){if(seenV)return;seenV=me().id?{}:{...GV};try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
 const isNew=k=>GV[k]&&seenV&&seenV[k]!==GV[k];
 function markSeen(k){if(!GV[k])return;seenInit();seenV[k]=GV[k];try{localStorage.setItem('lovecraft.seen',JSON.stringify(seenV))}catch(e){}}
