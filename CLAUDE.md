@@ -13,6 +13,10 @@ Two single-file web apps on GitHub Pages (ogxboss.github.io/Apps). Whatever is o
 - Discuss first when a request is a big change or has more than one sensible design. Don't add features nobody asked for.
 - No fluff and no dead code. Remove what a change makes unused.
 
+## To-do list
+
+- The owner's to-do list is a Claude artifact: slug `100547be-7fc5-4c88-9350-d049a295189b` (https://claude.ai/artifact/2yjz8fdSeSZsR9hVhVShrz). Keep it current without being asked: move items to "Done recently" when shipped, and add any idea or wish the owner mentions that isn't built right away ("not now", "later", unfinished asks). Use `edit_version` on it.
+
 ## Rules for every change
 
 - Bump the version (semver) on every change, and add a patch-note entry.
