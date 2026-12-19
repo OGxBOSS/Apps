@@ -33,8 +33,11 @@ Two single-file web apps on GitHub Pages (ogxboss.github.io/Apps). Whatever is o
   - long work goes in small slices.
   A past lag bug came from exactly this.
 - "Mac" in the owner's dictation means "mech".
+- Test only what could break a game or the app (rules, saves, sync, crashes). Skip tests for small or visual-only changes; the owner reports those. Then ship.
 
 ## Lovecraft structure (`lovecraft/index.html`)
+
+- Players online (v0.67.0): while a game is open and visible, `pres` in `LC` writes `/lc/on/{id}` = `{g,t}` every 50 s and deletes it on leaving or hiding. The menu reads `/lc/on` every 30 s while it shows (`plPull`) and puts "N players on now" on each tile (`.lcpl`); entries older than 2.5 min don't count, older than a day are pruned.
 
 - The built `index.html` is the source of truth. The old source tree and build script are gone, so edit this file directly.
 - It is too big to read whole. Search for what you need.
