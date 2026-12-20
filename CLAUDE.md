@@ -60,6 +60,17 @@ Two single-file web apps on GitHub Pages (ogxboss.github.io/Apps). Whatever is o
   - The Firebase rules only allow folders they list by name. A new game folder needs its own entry (`".read": true, ".write": true`) under `teams/$team`, which the owner pastes into the Firebase console. Without it every read and write there is refused. `cr` and `kn` were added in Lovecraft v0.36.0.
 - Web Push uses VAPID. The public key is in the app code. The private key exists only as the repo secret `LC_VAPID_PRIVATE`. This repo is public: never put the private key or any secret in code, commits or logs.
 
+## Street Sheet: Street view (map mode, planned for 1.0)
+
+The owner's design (Dec 2026). 1.0 ships when Street view is done and polished. Names: the current screen is the **Sheet view**; the new map is the **Street view**. The menu tab still says Street. A button in the bottom panel switches views and names the other one ("Sheet" in Street view, "Street" in Sheet view).
+- No NEW DOOR. Every house you walk to or past while working counts as a knocked door (with guard rails). Houses on the map are light grey, knocked ones a whiter grey, answered ones take their response colour.
+- Stopping 2+ min at a house pops up the response panel for it (closes itself after a minute, like the NEW DOOR panel). About 30 s at an address means you are working.
+- Break check: passing many houses at under ~30 s each, moving at car speed, or turning up in a new area asks "On a break?" and suggests when it started (from the last time you were working).
+- When unsure which house (tight trailer parks), a pop-up offers about 3 addresses, like the Sheet view does now.
+- GPS: a quick fix about every 30 s (60 s if that costs too much), plus one on every house tap and every response. The screen must stay on.
+- Tap a house: the camera centres it with a ring of responses around it (sizes shrink to fit more), plus Edit and Add response. The top ~40% shows the goals strip and a house panel (address, owner, earlier responses, teammates' too). Tap off: the map fills the screen under the top stats bar.
+- Map: street map by default, with a button for satellite.
+
 ## Crimson (code name, will be renamed)
 
 A new game inside Lovecraft. Record design decisions here as they are made, so later sessions know them.
