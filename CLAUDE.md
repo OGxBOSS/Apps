@@ -70,6 +70,8 @@ The owner's design (Dec 2026). 1.0 ships when Street view is done and polished. 
 - GPS: a quick fix about every 30 s (60 s if that costs too much), plus one on every house tap and every response. The screen must stay on.
 - Tap a house: the camera centres it with a ring of responses around it (sizes shrink to fit more), plus Edit and Add response. The top ~40% shows the goals strip and a house panel (address, owner, earlier responses, teammates' too). Tap off: the map fills the screen under the top stats bar.
 - Map: street map by default, with a button for satellite.
+- One side of the street at a time, never both: the side you are closer to. Starting or turning onto a street (new street, cross street) asks which side, with both sides highlighted. Crossing over asks "Switched sides?" (yes/no). Tapping any house, either side, counts it.
+- Web app limit: iPhone freezes it when another app is in front, so GPS stops. On reopening, take a fix and fill in the route from the last known spot (houses between count as knocked); if far away, ask about a break with a suggested time, like now. Revisit when it becomes a real app.
 
 ## Crimson (code name, will be renamed)
 
