@@ -55,7 +55,7 @@ Two single-file web apps on GitHub Pages (ogxboss.github.io/Apps). Whatever is o
 ## Data and secrets
 
 - Firebase Realtime Database over REST: `https://street-sheet-default-rtdb.firebaseio.com/teams/{team}/...`. The team is `twonadt`.
-  - Existing paths: `dw`, `if`, `lc`, `cr`, `kn`, `members`, `deals`, `chat`, `shared`, `accounts`, `lc/sn`.
+  - Existing paths: `dw`, `if`, `lc`, `cr`, `kn`, `members`, `deals`, `chat`, `shared`, `accounts`, `lc/sn`, `sv` (Street view team doors, Street Sheet 0.62.0; rule: `"sv": {".read": true, ".write": true, "$cell": {".indexOn": ["m"]}}`).
   - The database is open, so never store anything private there.
   - The Firebase rules only allow folders they list by name. A new game folder needs its own entry (`".read": true, ".write": true`) under `teams/$team`, which the owner pastes into the Firebase console. Without it every read and write there is refused. `cr` and `kn` were added in Lovecraft v0.36.0.
 - Web Push uses VAPID. The public key is in the app code. The private key exists only as the repo secret `LC_VAPID_PRIVATE`. This repo is public: never put the private key or any secret in code, commits or logs.
@@ -81,7 +81,9 @@ The owner's design (Dec 2026). 1.0 ships when Street view is done and polished. 
 - Tap a house (`tapAt`): `select` centres it under the house panel (`panel`, `.svhp`) and puts the response ring around it (`ring`, `.svrb`, positioned with left/top because `button:active` transforms break taps). `opts` gives up to 3 addresses when a building has several or houses are close; the panel shows them as "Which house?" (`alts`, `b.k` = chosen address of a building).
 - Doors: `mkDoor` adds a row (fill `'w'` walked past, `'m'` from the map) and turns onto the street with `turnTo` when needed. `doorFor` returns today's door for a house.
 - Auto doors (`auto`, each GPS fix; `fix1` also runs on taps and responses, `ping` every 30 s): ignores fixes worse than 40 m and breaks; street changes after 2 fixes (asks the side, `askSide`, odd cyan / even pink); side kept in the sheet as `s.svSide={st,par}`; opposite side within 16 m twice asks "Switched sides?"; 25 s at a house = working (`A.work`), 2 minutes opens it (`prompt`, closes after 60 s); houses on your side within 32 m of the path become doors in walking order; long jumps, car speed, or under 30 s per house twice ask "On a break?" (`brkMaybe`; Yes removes unanswered walked doors since `A.work`). Last spot in localStorage `streetsheet.svlast`; `catchUp` fills in the gap after reopening (same sheet, under 3 h).
-- Not built yet: teammates' responses in the house panel (needs a shared store; see the to-do list).
+- Teammates' doors (0.62.0): `share(r)` (called from `pick`, note and name edits, owner Confirm) queues the row (localStorage `streetsheet.svq`) and `shFlush` PUTs `/teams/{team}/sv/{area}/{member}_{row}` = `{n,s,t,m,u,w,r,ty,nm,no}` (area = lat/lng floored to 0.01°; `m` = when written; `{m,x:1}` when taken back). `tmPull` (from `need`) reads the areas within 450 m of the camera at most every 3 min, only `m` newer than last seen (needs `.indexOn` `m`), and clears entries older than 180 days. `tmRows` lists the others' entries in the panel with `avatarEl` pictures from `cMem`.
+- Skip (0.62.0): ring button toggles `S.skip[n|core(st)]` (all sheets). A skipped house is drawn dark, never counted by `auto`, never pops up, and its blank door on today's sheet is removed.
+- Needed later (owner, Dec 2026, more notes coming): when a manager sets up a campaign (new team setup), teams opt in separately to sharing their door data with other teams (other campaigns) and to seeing other teams' data. Today everything is shared within one team only.
 
 ## Crimson (code name, will be renamed)
 
